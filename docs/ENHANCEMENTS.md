@@ -802,11 +802,13 @@ reflow the grid. The list row and the story sheet keep the full wording.
 
 ---
 
-## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — ROOT-CAUSED, largely fixed
+## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — PARTIALLY fixed, still OPEN
 
-**Status:** Root cause found and fixed 2026-11-28. **App code unchanged** — this
-was a test-harness defect, not a product defect. Two residual failures remain
-(see [Residual](#residual-after-the-fix)); they are not the same cause.
+**Status:** **OPEN.** One root cause found and fixed 2026-11-28; the flake is
+reduced in cause but **not eliminated**, and CI's failure count is unchanged
+(1 failed / 5 flaky before and after). Do not read this section as "closed".
+**App code unchanged** — what was fixed is a test-harness defect, not a product
+defect. See [Residual](#residual-after-the-fix--measured-on-ci-and-not-improved).
 
 **Original symptom.** Pre-existing; not caused by B-031 or B-032. A *different*
 subset of this spec failed on each full-spec run. Observed across runs: lines
@@ -861,29 +863,67 @@ app's own signal, `await expect(brand).toHaveCSS("visibility", "hidden")` —
 deterministic, and it asserts more rather than less. **8/8 consecutive passes**
 after the change.
 
-### Residual after the fix
+### Residual after the fix — measured on CI, and NOT improved
 
-Full WebKit spec, single worker: **2 failures of 41.**
+This is stated plainly because the local numbers were better and CI is what
+gates the repo.
 
-- `a genuine miss is reported as a miss` — also fails roughly **1 in 6 in
-  isolation**, so it is a distinct issue, not the load-dependent signature.
-- `the starred list survives clearing the search` — fails under full-spec load.
+| Run | Failed | Flaky | Passed |
+| --- | --- | --- | --- |
+| `1fb7449` (before the fix) | 1 | 5 | 447 |
+| `eb73ce0` (after the fix) | 1 | 5 | 444 |
 
-An isolated probe of the input→submit path (5 reloads, logging `input`,
-`submit` and the network calls) showed the typed text **does** survive to submit
-and the miss state **does** render, so the residual cause is elsewhere. **Not
-root-caused.** The failure snapshot shows the page back at `idle-hint` with an
-empty search box, which points at a state reset rather than a search failure —
-the next step is to instrument `setState` calls on that path.
+**The aggregate outcome did not change.** The fix removed one proven defect —
+that `search()` waited for an element that was not present — and the local
+full-WebKit failure count fell from 9 to 2. But the same *family* of failures
+appears in CI before and after, so the flake is **reduced in cause, not
+eliminated in effect.** `retries: 1` still absorbs it.
 
-**Why this mattered beyond the flake:** `retries: 1` absorbed these as
-"flaky", which means a *real* regression in the search path would also have been
-swallowed. That is now much less likely, but not impossible while these two
-remain.
+### What the residual actually is (evidence, not a hypothesis)
+
+A 12-iteration probe alternating an exact miss (`"Zzzz nonexistent"`) and a hit
+(`"Martin Ericsson"`) on WebKit, polling the DOM every 100 ms, caught the
+failure signature directly **2 times out of 12**:
+
+```
+I0  q="Zzzz nonexistent"  final={"input":"","idle":true,...,"rows":0}  calls=[]
+I7  q="Martin Ericsson"   final={"input":"","idle":true,...,"rows":0}  calls=[]
+```
+
+Read it precisely: the search box is **empty**, the page is back at
+`idle-hint`, and **no network request was ever issued**. That is not a slow
+search and not a missing assertion — the app ended up in a state where the user
+had typed nothing.
+
+Two follow-up probes narrowed the shape of the problem:
+
+- **Not a remount.** Stamping the live `.searchbar` and `#player-search` nodes
+  and checking the stamp 1.2 s after typing: `stampOk=true`, `formStampOk=true`,
+  one `.layer`, in **12/12** navigations.
+- **Rare outside the suite.** A further 30 attempts (15 `reload()`, 15
+  `goto()`) with `input`/`submit` logging did not reproduce it once, so it needs
+  the full-spec context — several preceding tests, cache writes, persisted
+  favourites — to appear.
+
+`setDraft("")` exists in exactly two places: the clear-search button, and a
+`submit("")` path guarded by `?` on `inputRef.current`. Neither is reachable by
+the click, so the reset is not yet explained. **Not root-caused.**
+
+**Next step, concrete:** instrument `setDraft` and `runSearch` with a
+`console.trace`-style breadcrumb, then run the *full* spec (not an isolated
+probe) and read the breadcrumb from the failing test's page. The isolated probe
+is the wrong instrument — it does not reproduce.
+
+### Why this matters beyond the flake
+
+`retries: 1` absorbs these as "flaky", which means a *real* regression in the
+search path would also be swallowed. That remains true.
 
 **No product behaviour changed.** `git diff` for this work touches only
 `.github/skills/fix-nightly-deploy-gap/SKILL.md`, `e2e/former-players.spec.ts`
-and `e2e/header.spec.ts`. Chromium re-run after the edits: **49/49 passed**.
+and `e2e/header.spec.ts`. No `app/`, `pipeline/`, `public/` or config code.
+Chromium after the edits: **49/49 passed**. Deployed and byte-verified:
+`data-build="eb73ce0.720a8c6"`.
 Not committed, not deployed, not verified on a device.
 
 ---
