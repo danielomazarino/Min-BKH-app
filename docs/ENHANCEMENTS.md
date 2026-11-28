@@ -802,13 +802,17 @@ reflow the grid. The list row and the story sheet keep the full wording.
 
 ---
 
-## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — PARTIALLY fixed, still OPEN
+## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — RESOLVED
 
-**Status:** **OPEN.** One root cause found and fixed 2026-11-28; the flake is
-reduced in cause but **not eliminated**, and CI's failure count is unchanged
-(1 failed / 5 flaky before and after). Do not read this section as "closed".
-**App code unchanged** — what was fixed is a test-harness defect, not a product
-defect. See [Residual](#residual-after-the-fix--measured-on-ci-and-not-improved).
+**Status:** **RESOLVED 2026-11-28**, by two test-harness fixes. Full e2e suite:
+**454 passed, 0 failed** on both engines — the first green suite in this record.
+Unit tests 741 passed. Lint and typecheck clean.
+
+**App code unchanged.** Both defects were in the tests, not the product. Nothing
+in `app/`, `pipeline/`, `public/` or config was touched for this.
+
+It took three passes to get here, and the first two were wrong in an instructive
+way, so the order is preserved below rather than rewritten.
 
 **Original symptom.** Pre-existing; not caused by B-031 or B-032. A *different*
 subset of this spec failed on each full-spec run. Observed across runs: lines
@@ -863,7 +867,55 @@ app's own signal, `await expect(brand).toHaveCSS("visibility", "hidden")` —
 deterministic, and it asserts more rather than less. **8/8 consecutive passes**
 after the change.
 
-### Residual after the fix — measured on CI, and NOT improved
+### The third pass — what actually fixed it
+
+The first two passes addressed real defects but CI did not improve (1 failed /
+5 flaky before and after). That is recorded here because it is the honest state
+of those attempts: **a plausible cause and a fixed cause are different things.**
+What finally worked came from instrumenting the app against the **full** spec —
+the only context in which it reproduces — not from isolated probes.
+
+#### former-players: the input was being clobbered
+
+`FormerPlayers` is a controlled input. The shell is still booting when a test
+types: `loadAppData()` resolves and re-commits `<input value="">`, which React
+writes over the DOM value a native `fill` had just set. Breadcrumb from a
+failing full-spec run:
+
+```
+effect arm draft=""          <- a commit carrying the stale state
+setDraft("") from onSubmit   <- submit read "" from the DOM
+runSearch("")                <- no request; page returns to idle
+```
+
+No `onChange` at all, so React never saw the fill. That is the exact signature
+an earlier probe caught 2/12 times: empty box, `idle-hint`, no network. The
+helper now verifies the fill stuck and re-fills if it did not. **No amount of
+waiting for a signal could have fixed this** — passes 1 and 2 both tried that.
+
+Also: the pending marker is not a usable dispatch signal here. The stubbed
+`fetch` answers before React paints `searching`, so entering the pending state
+was `false` on every call measured. `idle-hint` is used instead — it is the
+app's own "nothing has been asked" state.
+
+Spec runtime fell from 5.9m to 1.6m, because the helper no longer waits out a
+5s bound for a state that never appears.
+
+#### matches: a null dereference, not a spacing regression
+
+`next-match` renders from the data payload, so it does not exist until
+`loadAppData()` resolves — but `-page` is attached before that, because it is
+the page shell, not the banner. The test read the rect immediately:
+
+```
+TypeError: null is not an object (evaluating
+  'document.querySelector('[data-testid="next-match"]')...')
+```
+
+The measured gap is identical on both pages (**24px**), so the assertion was
+never wrong — only premature. It now waits for what it measures.
+
+### Residual — measured on CI during the second pass, since superseded
 
 This is stated plainly because the local numbers were better and CI is what
 gates the repo.
@@ -879,7 +931,7 @@ full-WebKit failure count fell from 9 to 2. But the same *family* of failures
 appears in CI before and after, so the flake is **reduced in cause, not
 eliminated in effect.** `retries: 1` still absorbs it.
 
-### What the residual actually is (evidence, not a hypothesis)
+### What the residual was (evidence that produced the final fix)
 
 A 12-iteration probe alternating an exact miss (`"Zzzz nonexistent"`) and a hit
 (`"Martin Ericsson"`) on WebKit, polling the DOM every 100 ms, caught the
