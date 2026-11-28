@@ -279,39 +279,81 @@ async function stubWikidata(page: Page, mode: Mode = "ok") {
  * wait for the pending state to begin, then for it to end. No enumeration, no
  * per-call-site knowledge, and a new outcome state needs no change here.
  *
- * 5. **Waiting only for the END, which is a 5th variant of the same mistake.**
- *    The paragraph above described "wait for the pending state to begin, then
- *    for it to end", but the code only did the second half. `state: "hidden"`
- *    is satisfied by an element that is NOT IN THE DOM YET, so the wait
- *    resolved in ~40ms against a search that had not started. The callers then
- *    raced the app: a `searchForHit` could begin its own 15s wait before the
- *    request was even issued, and under load that budget ran out. Measured on
- *    the full WebKit spec: `attachedAtStart=0` on all 41 searches and helper
+ * 5. **Waiting only for the END.** The paragraph above described "wait for the
+ *    pending state to begin, then for it to end", but the code only did the
+ *    second half. `state: "hidden"` is satisfied by an element that is NOT IN
+ *    THE DOM YET, so the wait resolved in ~40ms against a search that had not
+ *    started. Measured: `attachedAtStart=0` on all 41 searches and helper
  *    durations of 16-370ms, i.e. it usually waited for nothing.
  *
- *    Entering the pending state is therefore awaited EXPLICITLY. It is allowed
- *    to be absent — a cached answer, or a query below `MIN_QUERY`, renders a
- *    terminal state without ever going pending — so a miss is tolerated rather
- *    than failed. The bound only costs time on those two paths.
+ * 6. **Waiting for the pending marker at all.** Fixing (5) revealed that the
+ *    marker is not a usable signal in this suite: the stubbed `fetch` answers
+ *    before React paints `searching`, so entering the pending state was
+ *    observed `false` on **every** call. That is a property of the stub, not of
+ *    the app, so the marker cannot gate anything here.
+ *
+ * 7. **The real residual, which no amount of awaiting would fix.** The input is
+ *    CONTROLLED (`value={draft}`), and the shell is still booting when a test
+ *    types: `loadAppData()` resolves and re-commits `<input value="">`, which
+ *    React writes over the DOM value a native `fill` had just set. Breadcrumb
+ *    from a failing full-spec run:
+ *
+ *        effect arm draft=""          <- a commit carrying the stale state
+ *        setDraft("") from onSubmit   <- submit read "" from the DOM
+ *        runSearch("")                <- no request; page returns to idle
+ *
+ *    No `onChange` at all, so React never saw the fill. The test then failed
+ *    waiting for a result of a search that never happened. Verifying the fill
+ *    stuck — and re-filling if it did not — is the actual fix; waiting for a
+ *    signal could never have helped.
+ *
+ *    For the dispatch signal, `idle-hint` is used instead of the pending
+ *    marker: it is the app's own "nothing has been asked" state, so its
+ *    disappearance means the query really was sent.
  */
-const PENDING = '[data-testid="searching"]';
-
-/** Long enough for a state commit on a loaded runner (measured max: 370ms). */
-const PENDING_ENTER_MS = 5_000;
-
 async function search(page: Page, query: string) {
   const input = page.getByLabel("Sök fotbollsspelare");
-  await input.fill(query);
+
+  // THE CLOBBER.
+  //
+  // `FormerPlayers` is a controlled input (`value={draft}`). The app is still
+  // booting: `loadAppData()` resolves shortly after mount and re-renders the
+  // whole shell, which re-commits `<input value="">` and — by React's own
+  // rule — writes that empty state back over the DOM value a native fill had
+  // just set. Measured breadcrumb from a failing full-spec run:
+  //
+  //   effect arm draft=""                  <- a commit with the stale state
+  //   setDraft("") from onSubmit           <- submit read "" from the DOM
+  //   runSearch("")                        <- no request, page returns to idle
+  //
+  // No `onChange` appears at all, so React never saw the fill: it was wiped
+  // before the event was processed. The test then failed on something that
+  // was never searched for.
+  //
+  // Verifying the value stuck, and re-filling if it did not, is deterministic
+  // and is what a human does anyway (they type after the page settles).
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await input.fill(query);
+    const stuck = await expect(input)
+      .toHaveValue(query, { timeout: 1_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (stuck) break;
+  }
+  await expect(input).toHaveValue(query);
   await input.press("Enter");
 
-  const pending = page.locator(PENDING).first();
-  const entered = await pending
-    .waitFor({ state: "attached", timeout: PENDING_ENTER_MS })
-    .then(() => true)
-    .catch(() => false);
-  if (!entered) return; // answered from cache, or refused before the network
+  // Below `MIN_QUERY` the app stays idle on purpose (that is what the
+  // one-character test asserts), so there is no terminal state to await.
+  if (query.trim().length < 2) return;
 
-  await pending.waitFor({ state: "detached", timeout: 15_000 });
+  // Wait for the app to LEAVE idle rather than for the pending marker.
+  //
+  // The marker is not a usable signal here: the stubbed fetch answers before
+  // React paints `searching`, so `entered` was `false` on every single call
+  // measured. `idle-hint` is the app's own "nothing has been asked" state, so
+  // its disappearance means the query was actually dispatched.
+  await expect(page.getByTestId("idle-hint")).toHaveCount(0, { timeout: 15_000 });
 }
 
 /**

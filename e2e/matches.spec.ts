@@ -31,21 +31,33 @@ test("Matcher opens the shared next-match card with kickoff time", async ({ page
 });
 
 test("Matcher banner has the same top spacing as Home", async ({ page }) => {
-  await page.goto("/#/");
-  await expect(page.getByTestId("brief-page")).toBeAttached({ timeout: 20_000 });
-  const homeGap = await page.evaluate(() => {
+  // The banner is rendered from `nextMatch` in the data payload, so it does not
+  // exist until `loadAppData()` resolves — and `-page` is attached BEFORE that,
+  // because it is the page shell, not the banner. Reading the rect right after
+  // the shell appeared dereferenced null on both engines:
+  //
+  //   TypeError: null is not an object (evaluating
+  //     'document.querySelector('[data-testid="next-match"]')...')
+  //
+  // This asserts SPACING, so it must wait for the thing it measures. The gap
+  // it reads is identical on both pages (measured 24px on each), so the
+  // assertion was never wrong — only premature.
+  const gap = async () => {
     const header = document.querySelector(".app-header")!.getBoundingClientRect();
     const banner = document.querySelector('[data-testid="next-match"]')!.getBoundingClientRect();
     return banner.top - header.bottom;
-  });
+  };
+
+  await page.goto("/#/");
+  await expect(page.getByTestId("brief-page")).toBeAttached({ timeout: 20_000 });
+  await expect(page.getByTestId("next-match")).toBeVisible();
+  const homeGap = await page.evaluate(gap);
 
   await page.goto("/#/matcher");
   await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
-  const matcherGap = await page.evaluate(() => {
-    const header = document.querySelector(".app-header")!.getBoundingClientRect();
-    const banner = document.querySelector('[data-testid="next-match"]')!.getBoundingClientRect();
-    return banner.top - header.bottom;
-  });
+  await expect(page.getByTestId("next-match")).toBeVisible();
+  const matcherGap = await page.evaluate(gap);
+
   expect(matcherGap).toBe(homeGap);
 });
 
