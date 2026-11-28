@@ -108,7 +108,15 @@ test.describe("Header", () => {
     await page.evaluate(() => {
       (document.querySelector(".layer") as HTMLElement).scrollTop = 400;
     });
-    await page.waitForTimeout(300);
+    // WHY NOT `waitForTimeout(300)`: setting `scrollTop` from script does not
+    // synchronously update hit-testing. The header's scroll handler paints the
+    // wordmark's `visibility` from a listener, and a fixed delay occasionally
+    // expired first — WebKit then still hit-tested the (invisible-by-intent but
+    // not yet painted) wordmark and reported the header as covering the point.
+    // Waiting on the app's OWN signal for "the scroll was processed" is
+    // deterministic and asserts more, not less.
+    await expect(page.getByTestId("brand")).toHaveCSS("visibility", "hidden");
+
     const covered = await page.evaluate(() => {
       const header = document.querySelector(".app-header")!.getBoundingClientRect();
       // Sample a point in the header band that is NOT one of the buttons.

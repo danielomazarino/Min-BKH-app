@@ -137,8 +137,6 @@ passed.
 - The `t7` fixture URL, which is a hard 404 in both ASCII and `ä` spellings.
 - Any refactor of `data-update.yml`'s pipeline stage.
 - Unrelated doc edits, dependency changes, or formatting churn.
-- Committing `.github/prompts/*.prompt.md` — those are intentionally untracked
-  local files.
 
 ## Report back
 

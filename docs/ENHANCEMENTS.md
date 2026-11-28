@@ -802,21 +802,89 @@ reflow the grid. The list row and the story sheet keep the full wording.
 
 ---
 
-## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — OPEN
+## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — ROOT-CAUSED, largely fixed
 
-**Status:** OPEN. Pre-existing; **not** caused by B-031 or B-032.
+**Status:** Root cause found and fixed 2026-11-28. **App code unchanged** — this
+was a test-harness defect, not a product defect. Two residual failures remain
+(see [Residual](#residual-after-the-fix)); they are not the same cause.
 
-A *different* subset of this spec fails on each full-spec run. Observed across
-runs: lines 359, 367, 396, 428, 474, 517, 524, 552, 625, 644, 655, 686, 708,
-717, 735. Every one of them passes **10/10 in isolation**.
+**Original symptom.** Pre-existing; not caused by B-031 or B-032. A *different*
+subset of this spec failed on each full-spec run. Observed across runs: lines
+359, 367, 396, 428, 474, 517, 524, 552, 625, 644, 655, 686, 708, 717, 735. Every
+one of them passed **10/10 in isolation**. CI reported them as **flaky**, not
+failed, because `retries: 1` absorbed them.
 
-CI reports these as **flaky**, not failed, because `retries: 1` absorbs them.
-The original CI log on `94aaf30` already listed 7 of them before any change in
-this session.
+### Root cause — `search()` waited for an absent element
 
-Not root-caused. The failure signature is `searchForHit` timing out on
-`former-player` — i.e. the search resolved to something other than a result row
-under load. Worth its own investigation; it is not a reason to keep CI red.
+The shared helper waited for the end of the pending state only:
+
+```ts
+await page.locator(PENDING).first().waitFor({ state: "hidden", timeout: 15_000 });
+```
+
+Playwright's `state: "hidden"` is satisfied by an element that is **not in the
+DOM yet**. The helper therefore returned before the search had started, and each
+caller then raced the app for its own remaining budget. This is a fifth variant
+of the same mistake the helper's own doc comment already documented four times
+("enumerating what the answer might be instead of asking whether the question is
+still in flight"). The comment described waiting for the pending state to
+*begin* and then *end*; the code only did the second half.
+
+**Evidence** (instrumented full WebKit run, all 41 searches):
+
+```
+[SEARCH] q=Jeremejeff     attachedAtStart=0  helperMs=137  rows=1
+[SEARCH] q=Mats Hedén     attachedAtStart=0  helperMs=23   rows=1
+[SEARCH] q=Martin Ericsson attachedAtStart=0 helperMs=71   rows=0
+```
+
+`attachedAtStart=0` on **every** call, `helperMs` as low as **16 ms**. That is
+the signature of a wait that proved nothing. It was load-dependent because on a
+loaded runner the app's state commit landed later than the caller's assertion
+budget, not because the assertions were wrong.
+
+### Fix
+
+`search()` now awaits entry into the pending state explicitly, tolerating the
+two paths that legitimately never go pending (a cache hit, and a query under
+`MIN_QUERY`), then waits for it to detach.
+
+**Measured on the same full WebKit spec, single worker:** 9 failures → 2.
+
+### Also fixed — the header test, a separate cause
+
+`header.spec.ts` "content scrolls under the floating controls" used a blind
+`waitForTimeout(300)` after setting `scrollTop`. WebKit had sometimes not
+repainted the wordmark's `visibility: hidden`, so hit-testing still returned it
+and the header was reported as covering the point. Replaced the sleep with the
+app's own signal, `await expect(brand).toHaveCSS("visibility", "hidden")` —
+deterministic, and it asserts more rather than less. **8/8 consecutive passes**
+after the change.
+
+### Residual after the fix
+
+Full WebKit spec, single worker: **2 failures of 41.**
+
+- `a genuine miss is reported as a miss` — also fails roughly **1 in 6 in
+  isolation**, so it is a distinct issue, not the load-dependent signature.
+- `the starred list survives clearing the search` — fails under full-spec load.
+
+An isolated probe of the input→submit path (5 reloads, logging `input`,
+`submit` and the network calls) showed the typed text **does** survive to submit
+and the miss state **does** render, so the residual cause is elsewhere. **Not
+root-caused.** The failure snapshot shows the page back at `idle-hint` with an
+empty search box, which points at a state reset rather than a search failure —
+the next step is to instrument `setState` calls on that path.
+
+**Why this mattered beyond the flake:** `retries: 1` absorbed these as
+"flaky", which means a *real* regression in the search path would also have been
+swallowed. That is now much less likely, but not impossible while these two
+remain.
+
+**No product behaviour changed.** `git diff` for this work touches only
+`.github/skills/fix-nightly-deploy-gap/SKILL.md`, `e2e/former-players.spec.ts`
+and `e2e/header.spec.ts`. Chromium re-run after the edits: **49/49 passed**.
+Not committed, not deployed, not verified on a device.
 
 ---
 

@@ -278,20 +278,40 @@ async function stubWikidata(page: Page, mode: Mode = "ok") {
  * `data-testid="searching"` with `aria-busy` WHILE a query is pending. So:
  * wait for the pending state to begin, then for it to end. No enumeration, no
  * per-call-site knowledge, and a new outcome state needs no change here.
+ *
+ * 5. **Waiting only for the END, which is a 5th variant of the same mistake.**
+ *    The paragraph above described "wait for the pending state to begin, then
+ *    for it to end", but the code only did the second half. `state: "hidden"`
+ *    is satisfied by an element that is NOT IN THE DOM YET, so the wait
+ *    resolved in ~40ms against a search that had not started. The callers then
+ *    raced the app: a `searchForHit` could begin its own 15s wait before the
+ *    request was even issued, and under load that budget ran out. Measured on
+ *    the full WebKit spec: `attachedAtStart=0` on all 41 searches and helper
+ *    durations of 16-370ms, i.e. it usually waited for nothing.
+ *
+ *    Entering the pending state is therefore awaited EXPLICITLY. It is allowed
+ *    to be absent — a cached answer, or a query below `MIN_QUERY`, renders a
+ *    terminal state without ever going pending — so a miss is tolerated rather
+ *    than failed. The bound only costs time on those two paths.
  */
 const PENDING = '[data-testid="searching"]';
+
+/** Long enough for a state commit on a loaded runner (measured max: 370ms). */
+const PENDING_ENTER_MS = 5_000;
 
 async function search(page: Page, query: string) {
   const input = page.getByLabel("Sök fotbollsspelare");
   await input.fill(query);
   await input.press("Enter");
-  // If the query goes into flight, wait for it to come back. A cached answer
-  // renders with no pending state at all, and `hidden` is already true then, so
-  // this is correct in both cases and needs no branching.
-  await page
-    .locator(PENDING)
-    .first()
-    .waitFor({ state: "hidden", timeout: 15_000 });
+
+  const pending = page.locator(PENDING).first();
+  const entered = await pending
+    .waitFor({ state: "attached", timeout: PENDING_ENTER_MS })
+    .then(() => true)
+    .catch(() => false);
+  if (!entered) return; // answered from cache, or refused before the network
+
+  await pending.waitFor({ state: "detached", timeout: 15_000 });
 }
 
 /**
