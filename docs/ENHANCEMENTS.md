@@ -804,9 +804,19 @@ reflow the grid. The list row and the story sheet keep the full wording.
 
 ## B-033 · WebKit `former-players.spec.ts` is load-dependent flaky — RESOLVED
 
-**Status:** **RESOLVED 2026-11-28**, by two test-harness fixes. Full e2e suite:
-**454 passed, 0 failed** on both engines — the first green suite in this record.
-Unit tests 741 passed. Lint and typecheck clean.
+**Status:** **RESOLVED 2026-11-28.** Verified on CI, not only locally.
+
+| Where | Result |
+| --- | --- |
+| CI run `46199801854` (`79e7267`) | **452 passed, 12 skipped, 0 failed, 0 flaky** |
+| Local full suite, both engines | 454 passed, 10 skipped, 0 failed |
+| Unit tests | 741 passed |
+| Deploy | success; served `data-build="79e7267.40985c0"` |
+
+The two runs reconcile exactly: 452 + 12 = 464 and 454 + 10 = 464, the collected
+total. The difference is **two extra conditional skips on CI, not failures** —
+`test.skip(true, …)` guards for data that happens to be absent, so no test is
+unaccounted for.
 
 **App code unchanged.** Both defects were in the tests, not the product. Nothing
 in `app/`, `pipeline/`, `public/` or config was touched for this.
@@ -966,17 +976,25 @@ the click, so the reset is not yet explained. **Not root-caused.**
 probe) and read the breadcrumb from the failing test's page. The isolated probe
 is the wrong instrument — it does not reproduce.
 
-### Why this matters beyond the flake
+### Why this mattered beyond the flake
 
-`retries: 1` absorbs these as "flaky", which means a *real* regression in the
-search path would also be swallowed. That remains true.
+`retries: 1` was absorbing these as "flaky", which meant a *real* regression in
+the search path would also have been swallowed. That is the actual cost of
+leaving this open, and it is now largely removed: the suite is green without
+relying on a retry to mask it.
 
-**No product behaviour changed.** `git diff` for this work touches only
-`.github/skills/fix-nightly-deploy-gap/SKILL.md`, `e2e/former-players.spec.ts`
-and `e2e/header.spec.ts`. No `app/`, `pipeline/`, `public/` or config code.
-Chromium after the edits: **49/49 passed**. Deployed and byte-verified:
-`data-build="eb73ce0.720a8c6"`.
-Not committed, not deployed, not verified on a device.
+**What is still masked, honestly:** `retries: 1` remains set in CI. It is worth
+keeping for genuine infrastructure noise, but it can still hide a rarely-firing
+regression. Removing it was not part of this fix and was not attempted.
+
+**No product behaviour changed.** The commits for this work touch only
+`.github/skills/fix-nightly-deploy-gap/SKILL.md`, `docs/ENHANCEMENTS.md`,
+`e2e/former-players.spec.ts`, `e2e/matches.spec.ts` and `e2e/header.spec.ts`.
+No `app/`, `pipeline/`, `public/` or config code. Verified in production:
+`data-build="79e7267.40985c0"`.
+
+**Not verified on a real device.** These are test-harness fixes; no device
+behaviour was under test, so none was claimed.
 
 ---
 
