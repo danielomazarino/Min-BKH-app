@@ -215,7 +215,15 @@ test.describe("Squad card uses pre-resolved enrichment", () => {
     await expect(career).toBeVisible();
     await expect(career).toContainText("BK Häcken");
     await expect(career).toContainText("Kalmar FF");
-    // The narrative is present too.
-    await expect(page.getByTestId("wiki-extract")).toContainText("albansk målvakt");
+    // The narrative is present too — but CONDENSED, and that is the point.
+    // `condenseWikiExtract` strips the leading "X är en …" so the card shows a
+    // summary instead of repeating the player's name, then capitalises what is
+    // left. The fixture says "Etrit Berisha är en albansk målvakt." and the
+    // card renders "Albansk målvakt." — so asserting the raw lowercase string
+    // failed on EVERY run from 3085e62 onward, which is what kept CI red for a
+    // month. Assert the condensed form, and assert the name was stripped.
+    const extract = page.getByTestId("wiki-extract");
+    await expect(extract).toContainText("Albansk målvakt");
+    await expect(extract).not.toContainText("Etrit Berisha");
   });
 });
