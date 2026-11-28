@@ -1,10 +1,9 @@
 ---
-name: BKH — Fix prefilter false-negative and the Gemini eval fixture
-description: Two tight fixes. (1) The deterministic prefilter discards genuine Häcken articles that name a current player but never say "Häcken". (2) The Gemini evaluation fixture has a one-character URL typo and no dead-URL guard. No Gemini request is spent.
+name: bkh-fix-prefilter-false-negative-and-the-gemini-eval-fixture
+description: "Two tight fixes. (1) The deterministic prefilter discards genuine Häcken articles that name a current player but never say \"Häcken\". (2) The Gemini evaluation fixture has a one-character URL typo and no dead-URL guard. No Gemini request is spent."
+disable-model-invocation: true
 argument-hint: "Two contained fixes. No Gemini calls, no workflow dispatch, no scope creep."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository. Two contained fixes. Both
 are small. Do not expand either into a redesign.
 

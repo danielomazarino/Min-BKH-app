@@ -3932,8 +3932,11 @@ semantically wrong merges.
 - **Try to make AI Studio's error explain our 503.** Explicitly withdrawn above.
 - **Hand-edit `app.json`.** Generated file. Editing it destroys the evidence.
 
-## Prompt files
+## Reusable task runbooks
 
-`.github/prompts/` — numbered, reusable, each self-contained with its own
-constraints and verification steps. `012` (GP feed) and `013` (diagnostics) were
-written this session and are **untracked**; commit them if you want them kept.
+`.github/skills/` — numbered, reusable, each self-contained with its own
+constraints and verification steps. These were converted from
+`.github/prompts/*.prompt.md` (2026-11-28) because the Copilot agent host does not
+load `*.prompt.md` files; the prompt bodies were preserved byte-for-byte and each
+skill sets `disable-model-invocation: true` to keep explicit-invocation-only
+behaviour. `012` (GP feed) and `013` (diagnostics) are included.

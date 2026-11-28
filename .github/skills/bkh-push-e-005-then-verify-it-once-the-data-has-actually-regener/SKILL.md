@@ -1,10 +1,9 @@
 ---
-name: BKH — Push E-005, then verify it once the data has actually regenerated
-description: Pushes the merged E-005 discipline fix and its data-driven e2e tests, then sets up the production verification for the 2026-10-01 nightly. Carries one documented correction: the "self-corrects on the next nightly" claim was wrong, and the fix is not observable until the night AFTER the push. Zero Gemini requests.
+name: bkh-push-e-005-then-verify-it-once-the-data-has-actually-regener
+description: "Pushes the merged E-005 discipline fix and its data-driven e2e tests, then sets up the production verification for the 2026-10-01 nightly. Carries one documented correction: the \"self-corrects on the next nightly\" claim was wrong, and the fix is not observable until the night AFTER the push. Zero Gemini requests."
+disable-model-invocation: true
 argument-hint: "Push-only, then arm the verification. No pipeline run, no Gemini, no data regeneration."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository. This task is mostly
 **sequencing and verification discipline**, not new code. The interesting
 engineering already happened; the risk now is verifying it at the wrong moment

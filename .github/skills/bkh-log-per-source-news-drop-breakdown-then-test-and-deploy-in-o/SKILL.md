@@ -1,10 +1,9 @@
 ---
-name: BKH — Log per-source news drop breakdown, then test and deploy in one pass
-description: Adds per-source and per-reason news-ingest diagnostics to the nightly pipeline log, so a source silently contributing zero articles is distinguishable from a source that failed. Includes the offline test and the deploy in the same task, because the change is log-output only and cannot alter data or spend Gemini requests.
+name: bkh-log-per-source-news-drop-breakdown-then-test-and-deploy-in-o
+description: "Adds per-source and per-reason news-ingest diagnostics to the nightly pipeline log, so a source silently contributing zero articles is distinguishable from a source that failed. Includes the offline test and the deploy in the same task, because the change is log-output only and cannot alter data or spend Gemini requests."
+disable-model-invocation: true
 argument-hint: "Add drop diagnostics + test + deploy in one pass. Log-only change, zero Gemini cost."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository (`/home/lm/Dev/BKH pwa app`).
 This is a **small, additive, log-only change** followed immediately by a test
 and a deploy. The change cannot affect user-visible output — but it *matters*,

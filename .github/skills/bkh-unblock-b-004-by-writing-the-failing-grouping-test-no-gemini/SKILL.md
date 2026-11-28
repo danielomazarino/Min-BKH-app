@@ -1,10 +1,9 @@
 ---
-name: BKH — Unblock B-004 by writing the failing grouping test (no Gemini request)
-description: B-004's blocker is mislabelled in the log. It is NOT capacity-blocked — the failing half of the fix (a fixture assertion that t1 must not group with t3-t6) can be written, committed, and made to fail WITHOUT any live Gemini call. Writes only that test. Does not edit SYSTEM_INSTRUCTION. Zero Gemini requests.
+name: bkh-unblock-b-004-by-writing-the-failing-grouping-test-no-gemini
+description: "B-004's blocker is mislabelled in the log. It is NOT capacity-blocked — the failing half of the fix (a fixture assertion that t1 must not group with t3-t6) can be written, committed, and made to fail WITHOUT any live Gemini call. Writes only that test. Does not edit SYSTEM_INSTRUCTION. Zero Gemini requests."
+disable-model-invocation: true
 argument-hint: "Test-only. Writes the regression test that proves the false merge, then stops."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository. This is a **test-only**
 task. You will add one failing test and stop. You will not fix anything.
 

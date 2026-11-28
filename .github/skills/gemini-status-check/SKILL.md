@@ -1,7 +1,8 @@
 ---
+name: gemini-status-check
 description: Run the one-request Gemini reachability check and report the classification
+disable-model-invocation: true
 ---
-
 # Task: run the Gemini status check, report the result, change nothing
 
 ## Goal

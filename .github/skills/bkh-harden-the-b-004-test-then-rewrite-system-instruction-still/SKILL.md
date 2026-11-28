@@ -1,10 +1,9 @@
 ---
-name: BKH — Harden the B-004 test, then rewrite SYSTEM_INSTRUCTION (still zero Gemini requests)
-description: Turns the failing test green. First fixes a real defect I found in the test's own extraction logic (silent garbage on rename), then adds the missing pre/post-match rule to SYSTEM_INSTRUCTION. Zero Gemini requests. Does NOT re-enable Gemini and does NOT dispatch the eval — a live call is a separate, explicitly-authorised task.
+name: bkh-harden-the-b-004-test-then-rewrite-system-instruction-still
+description: "Turns the failing test green. First fixes a real defect I found in the test's own extraction logic (silent garbage on rename), then adds the missing pre/post-match rule to SYSTEM_INSTRUCTION. Zero Gemini requests. Does NOT re-enable Gemini and does NOT dispatch the eval — a live call is a separate, explicitly-authorised task."
+disable-model-invocation: true
 argument-hint: "Red-to-green, offline. Harden the assertion, then fix the prompt. No Gemini, no deploy."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository. The previous task made B-004's
 false merge **reproducible**. This task makes the prompt **correct** — offline.
 

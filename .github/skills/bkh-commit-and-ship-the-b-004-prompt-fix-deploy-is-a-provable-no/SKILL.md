@@ -1,10 +1,9 @@
 ---
-name: BKH — Commit and ship the B-004 prompt fix (deploy is a provable no-op)
-description: Commits the B-004 prompt fix plus the test hardening and doc corrections, then pushes. The deploy is USER-INVISIBLE by construction — gemini.ts is pipeline-only and never enters the client bundle — so this is verified by bundle-hash equality, not merely by a green run. Zero Gemini requests.
+name: bkh-commit-and-ship-the-b-004-prompt-fix-deploy-is-a-provable-no
+description: "Commits the B-004 prompt fix plus the test hardening and doc corrections, then pushes. The deploy is USER-INVISIBLE by construction — gemini.ts is pipeline-only and never enters the client bundle — so this is verified by bundle-hash equality, not merely by a green run. Zero Gemini requests."
+disable-model-invocation: true
 argument-hint: "Commit + push, with byte-level proof the deploy changes nothing users can see."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository. This is a **commit-and-verify**
 task. The engineering is already done and reviewed. Your job is to land it
 cleanly and prove the deploy did what was intended — which is *almost nothing*.

@@ -1,7 +1,8 @@
 ---
+name: e005-scope-discipline-ledger
 description: Move the departed-player exclusion for discipline risk from the UI layer into the pipeline (E-005)
+disable-model-invocation: true
 ---
-
 # E-005 — Scope the discipline ledger to the current squad, in the pipeline
 
 ## HARD BUDGET CEILING: **0 Gemini API requests. State this before you start.**

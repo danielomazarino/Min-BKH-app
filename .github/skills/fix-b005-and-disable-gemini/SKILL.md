@@ -1,7 +1,8 @@
 ---
+name: fix-b005-and-disable-gemini
 description: Fix the nightly deploy gap and disable Gemini in the production pipeline
+disable-model-invocation: true
 ---
-
 # Task: fix the nightly deploy gap (B-005), then disable Gemini (Option A)
 
 Two changes, **in this order**. The order is not cosmetic — see "Why this order"

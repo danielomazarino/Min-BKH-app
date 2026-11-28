@@ -1,7 +1,8 @@
 ---
+name: e005-data-driven-e2e-discipline
 description: Make the Brief e2e discipline assertions data-driven instead of keyed to one player's name (E-005 follow-up)
+disable-model-invocation: true
 ---
-
 # Replace the name-keyed e2e discipline assertion with a data-driven one
 
 ## HARD BUDGET CEILING: **0 Gemini API requests. State this before you start.**

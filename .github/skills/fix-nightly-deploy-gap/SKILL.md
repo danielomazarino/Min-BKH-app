@@ -1,7 +1,8 @@
 ---
+name: fix-nightly-deploy-gap
 description: Fix the deploy gap so nightly data updates actually reach production
+disable-model-invocation: true
 ---
-
 # Task: fix the deploy gap — nightly data updates never reach production
 
 ## The confirmed root cause

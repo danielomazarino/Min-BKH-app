@@ -1,10 +1,9 @@
 ---
-name: BKH — Add Göteborgs-Posten RSS feed and prove the deploy is data-neutral
-description: Commits the gp.se news source (regional Häcken coverage), pushes it, then verifies the deployed artifact. The push is USER-INVISIBLE by construction — RSS_SOURCES is pipeline-only and never enters the client bundle, and no workflow runs the Gemini pipeline — so this is verified by bundle-hash equality, not by a green run. Zero Gemini requests.
+name: bkh-add-g-teborgs-posten-rss-feed-and-prove-the-deploy-is-data-n
+description: "Commits the gp.se news source (regional Häcken coverage), pushes it, then verifies the deployed artifact. The push is USER-INVISIBLE by construction — RSS_SOURCES is pipeline-only and never enters the client bundle, and no workflow runs the Gemini pipeline — so this is verified by bundle-hash equality, not by a green run. Zero Gemini requests."
+disable-model-invocation: true
 argument-hint: "Commit + push the GP feed, with byte-level proof production shows no user-visible change."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository (`/home/lm/Dev/BKH pwa app`).
 This is a **commit-and-verify** task. The engineering is already done and
 reviewed. Your job is to land it cleanly and prove the deploy did what was

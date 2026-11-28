@@ -1,10 +1,9 @@
 ---
-name: BKH — Realistic fixture summaries + session closeout
+name: bkh-realistic-fixture-summaries-session-closeout
 description: Final pass of the night. (1) Add realistic summary values to the Gemini evaluation fixture so the deterministic baseline is a fair comparison. (2) Update the documentation so the next session resumes without rediscovery. Zero Gemini requests.
+disable-model-invocation: true
 argument-hint: "Fixture-only correction + documentation closeout. No Gemini, no production change."
-agent: agent
 ---
-
 You are working in the **Min BKH-app** repository. This is the **final pass of
 the working session**: a fixture correction followed by a documentation closeout.
 
