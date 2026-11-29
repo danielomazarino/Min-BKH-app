@@ -225,16 +225,71 @@ test.describe("Header", () => {
     expect(style).toBe("default");
   });
 
-  test("theme-color tracks the page, so the system band matches the app", async ({ page }) => {
-    // With `default` the status-bar band is themed by `theme-color`, not by CSS.
-    // If this drifts, the top of the app is a mismatched stripe on the phone —
-    // invisible in every desktop assertion, so it is pinned here.
-    const themeColor = () =>
-      page.locator('meta[name="theme-color"]').getAttribute("content");
+  test("theme-color is declared per system scheme, matching the page background", async ({
+    page,
+  }) => {
+    // With `default` status-bar style the band is painted with `theme-color`, so
+    // this meta IS the top strip of the app on an iPhone. It must equal the page
+    // background in each kit, or the band reads as a contrasting stripe.
+    //
+    // Declared statically with `media` queries rather than set at runtime,
+    // because current iOS does not reliably repaint the status bar after a
+    // load-time change (WebKit 325807). The sibling "Min Radio" app uses exactly
+    // this shape and its band is seamless on the same phone.
+    const metas = await page.evaluate(() =>
+      [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => ({
+        content: m.getAttribute("content")?.toLowerCase(),
+        media: m.getAttribute("media"),
+      })),
+    );
 
-    expect((await themeColor())?.toLowerCase()).toBe("#000000");
+    // One per scheme, covering both cases before any script runs.
+    expect(metas).toHaveLength(2);
+    expect(metas).toEqual(
+      expect.arrayContaining([
+        { content: "#000000", media: "(prefers-color-scheme: dark)" },
+        { content: "#ffffff", media: "(prefers-color-scheme: light)" },
+      ]),
+    );
+
+    // And each declared colour must equal the page background it sits above —
+    // asserted against the live token, not a literal, so a retheme cannot leave
+    // the band behind.
+    const pageBgForScheme = await page.evaluate(() => {
+      const read = (scheme: "dark" | "light") => {
+        const root = document.documentElement;
+        const had = root.getAttribute("data-theme");
+        if (scheme === "light") root.setAttribute("data-theme", "light");
+        else root.removeAttribute("data-theme");
+        const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+        if (had === null) root.removeAttribute("data-theme");
+        else root.setAttribute("data-theme", had);
+        return bg.toLowerCase();
+      };
+      return { dark: read("dark"), light: read("light") };
+    });
+    expect(pageBgForScheme.dark).toBe("#000000");
+    expect(pageBgForScheme.light).toBe("#ffffff");
+  });
+
+  test("choosing a kit points every theme-color meta at that kit", async ({ page }) => {
+    // The static pair follows the SYSTEM scheme. An explicit choice must win, or
+    // the band contradicts the page. Both metas are rewritten (and their `media`
+    // cleared) so a non-matching media query cannot leave the band on the old
+    // colour.
+    const colours = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('meta[name="theme-color"]')].map((m) =>
+          m.getAttribute("content")?.toLowerCase(),
+        ),
+      );
+
     await page.getByTestId("kit-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    expect((await themeColor())?.toLowerCase()).toBe("#ffffff");
+    expect(await colours()).toEqual(["#ffffff", "#ffffff"]);
+
+    await page.getByTestId("kit-toggle").click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+    expect(await colours()).toEqual(["#000000", "#000000"]);
   });
 });

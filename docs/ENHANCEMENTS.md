@@ -96,45 +96,75 @@ false on current hardware. Retuning the alpha, the colour or the blur cannot fix
 it, and neither can `border: 0` alone (that removes the line but leaves the
 system band we never controlled anyway).
 
-### The replacement
+### The replacement, and the second correction
 
-Both apps now work the same way, which is why the sibling SR app looks right:
-`apple-mobile-web-app-status-bar-style=default` lets iOS draw the band and
-reserve the space, and `theme-color` makes it match the page. `kitTheme.ts`
-already flipped `theme-color` per kit; the meta now simply points at the
-supported value.
+`apple-mobile-web-app-status-bar-style=default` lets iOS draw the band and reserve
+the space. That part was right.
+
+**The `theme-color` wiring was wrong on the first attempt.** It was a single
+`<meta name="theme-color" content="#000000">` that `kitTheme.ts` rewrote at
+runtime, so it was `#000000` in *both* kits. Reported after reinstall: "the band
+is solid black in both dark and light mode."
+
+The sibling **Min Radio** app is semi-transparent-looking on the same phone, and
+reading it settles the mechanism:
+
+- it declares **two** static metas keyed on the system scheme, and **never**
+  rewrites them from JavaScript:
+  ```html
+  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)" />
+  ```
+- those values are **exactly its page background** (`--bg`), so the band and the
+  page are the same colour and the join disappears — that is what reads as
+  "seamless", not a translucent surface. It has **no `backdrop-filter` and no
+  page-painted surface anywhere**.
+- BKH's values are also exactly its own `--bg` (#000000 / #ffffff), so the same
+  rule applies.
+
+Current iOS does not reliably repaint the status bar after a load-time
+`theme-color` change (WebKit 325807). A single runtime-driven meta therefore
+locks the band to whatever was parsed statically — `#000000`, in both kits. That
+is the defect exactly.
+
+So `index.html` now declares the same media-keyed pair, and `kitTheme.ts` only
+touches those metas when the user makes an **explicit** choice (a stored kit),
+where the choice must beat the system scheme. In the default
+following-the-system state the document keeps the untouched pair, which is the
+state SR is always in.
 
 **Install-time caveat.** `apple-mobile-web-app-status-bar-style` is read when the
 app is *added to the Home Screen* (WebKit 260508). An icon that is already
-installed keeps the old style until it is **deleted and re-added**. A correct
-deploy alone will not change it.
+installed keeps the old style until it is **deleted and re-added**.
 
 ### Verification
 
 - `npm run build`, `npm run typecheck`, `npm run lint` — clean.
 - `npm test` — 741 unit tests pass.
-- `npx playwright test e2e/header.spec.ts` — **26 pass** (both engines). The
-  three tests that asserted the withdrawn design were **replaced**, not
-  weakened: one asserts no `::before` box and no hairline exists; one asserts the
-  meta is `default` and not `black-translucent`; one asserts `theme-color`
-  tracks the kit in both directions.
-- The built artifact was inspected directly: `grep -c glass-shelf` on the emitted
-  CSS returns **0**, and the emitted HTML carries `content="default"`.
-- Full `npx playwright test` — see the run recorded with the commit.
+- `npx playwright test e2e/header.spec.ts` — **28 pass** (both engines), now
+  including: the declared pair covers both schemes with the right `media`
+  queries and each colour **equals the live `--bg` token** (not a literal, so a
+  retheme cannot leave the band behind), and an explicit kit choice rewrites
+  every meta in both directions.
+- The built artifact was inspected directly: the emitted HTML carries both
+  media-keyed metas, `content="default"`, and `grep -c glass-shelf` on the
+  emitted CSS returns **0**.
 
 ### What is not verified
 
-**The status-bar appearance on the user's iPhone.** It cannot be verified from
-here, and two things block it:
+**The band on the user's iPhone, again.** The declared values now match the page
+background in both kits, which is the condition that makes SR seamless. But this
+still needs a device check, and the install-time caveat means a **delete and
+re-add of the Home Screen icon** is required before judging it.
 
-1. The meta is install-time. The user must delete and re-add the Home Screen icon
-   before the new status-bar style takes effect.
-2. Which iOS version they run was never confirmed. The evidence (47pt opaque
-   band, inset 0) matches the documented 26.1+ regression exactly, but it is
-   inference from screenshots plus Apple's bug reports, not a device readout.
+### Lesson
 
-What **is** established: the page cannot paint in that strip on 26.1+; the shelf
-background never painted; the 1pt line was ours and is now gone.
+The first conclusion — "the platform cannot do this" — was **wrong**, and it was
+wrong in an expensive way: it nearly closed the item. One app doing the thing on
+the same phone is proof the platform can, and the reference implementation
+already existed on disk. **Read the working sibling before concluding something
+is impossible**, and prefer a static declaration over a runtime rewrite whenever
+a platform surface is involved.
 
 ### Lesson
 

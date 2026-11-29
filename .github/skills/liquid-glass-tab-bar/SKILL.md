@@ -330,17 +330,36 @@ Let the system draw the band and make it **match your page**:
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <!-- `default`. NOT `black`. NOT `black-translucent`. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="theme-color" content="#000000" />
+
+<!-- TWO static metas, keyed on the system scheme. NOT one meta rewritten by JS. -->
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 ```
 
 - `default` is the **non-deprecated** value. It lets iOS draw the band and
-  reserve the space, so your content starts below it and nothing is clipped.
-- `theme-color` makes the band match the page. **Update it at runtime** whenever
-  the visible theme changes, or a black band sits over a white app:
+  reserve the space, so content starts below it and nothing is clipped.
+- **Set each `theme-color` to your page background for that scheme.** Not a
+  "nice" brand colour — the actual `--bg`. Then the band and the page are the
+  same colour and the join disappears, which is what reads as seamless /
+  "semi-transparent" to a user even though nothing is translucent.
+- **Declare them, do not set them at runtime.** Current iOS does not reliably
+  repaint the status bar after a load-time `theme-color` change (WebKit 325807).
+  A single meta rewritten by JS locks the band to whatever was parsed statically,
+  so a light theme still shows a dark band — measured, after a full reinstall, as
+  "solid black in both dark and light mode".
+
+  Runtime updates are still worth having for an **explicit** user choice that
+  must beat the system scheme, but they are an enhancement, never the mechanism:
 
 ```ts
-const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#000000");
+// Only when the user explicitly picks a scheme. Rewrite `media` too — a meta
+// whose media query does not match contributes NO colour.
+if (explicitChoice) {
+  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    m.setAttribute("content", light ? "#ffffff" : "#000000");
+    m.setAttribute("media", "");
+  }
+}
 ```
 
 - Never gate anything on `display-mode: standalone` to decide whether a status
@@ -361,10 +380,19 @@ system `prefers-color-scheme`, not page luminance, not `theme-color`, not
 
 ### The generalisable lesson
 
+Two lessons, and the second one cost more than the first.
+
 **Desktop verification of platform chrome is not evidence about the platform.**
-Before designing around a platform surface, establish that the surface is still
-paintable by the page. If a feature only exists on hardware you cannot read,
-prefer the design the platform supports rather than one you must verify blind.
+Simulating `env(safe-area-inset-top)` proves your CSS is correct and proves
+nothing about whether it will paint.
+
+**Before concluding a platform cannot do something, find something that already
+does it.** The first conclusion here was "iOS 26.1+ makes this impossible" —
+supported by real Apple bug reports about the *inset* and about painting *under*
+the bar. It was still wrong: a sibling app on the same phone looked right, and it
+achieved that a completely different way (matching solid `theme-color`s, no
+overlay at all). "The mechanism I chose is blocked" is not "the outcome is
+impossible". The reference implementation was already on disk.
 
 ## Touch-action: `pan-y`, declared on every hit target
 
@@ -442,10 +470,18 @@ Each of these shipped to a real iPhone while passing every desktop test.
     a new value does not change an already-installed icon; the user must delete
     and re-add it. Ask for that *before* requesting device feedback, or you will
     be told a change failed that the device never loaded (WebKit 260508).
-12. **`theme-color` must be updated at runtime, not just in `<head>`.** With
-    `default` status-bar style this meta is what colours the band. If the app
-    flips to a light theme and the meta stays `#000000`, the phone shows a black
-    band over a white app.
+12. **A runtime-updated `theme-color` does not recolour the band.** With
+    `default` style this meta colours the band, but a change made after load is
+    not reliably applied (WebKit 325807). Declare **two** metas keyed on
+    `prefers-color-scheme`, each set to the page background for that scheme, and
+    treat any JS update as an enhancement for explicit choices only. A single
+    JS-driven meta shows a black band in the light theme — confirmed on hardware
+    after a full reinstall.
+13. **"Semi-transparent" is often just a matched solid colour.** A user asking
+    for a translucent strip behind the clock may be describing an app whose
+    `theme-color` equals its page background, so the band is invisible as a
+    separate surface. Check for a working reference before trying to build
+    translucency the platform does not offer.
 
 ## Animation
 
@@ -638,5 +674,7 @@ Apply in this order; each step depends on the previous one.
 | Solid white or black band at the top that no CSS matches | the iOS system status bar on 26.1+; unreachable by the page |
 | A "translucent shelf" never appears and `inset` reads 0 | iOS 26.1+ regression (WebKit 301994); the design is unbuildable |
 | Status-bar style change had no effect on the phone | meta is install-time; delete and re-add the Home Screen icon |
-| Black band over a white app | `theme-color` not updated when the theme changed |
+| Black band over a white app | one JS-driven `theme-color`; needs two static media-keyed metas |
+| Band is solid in EVERY scheme | `theme-color` rewritten at runtime; iOS ignores the change (WebKit 325807) |
+| Band looks "semi-transparent" in another app | its `theme-color` equals its page background |
 | Taps near the top do nothing | header not `pointer-events: none` |

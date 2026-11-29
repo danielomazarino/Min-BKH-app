@@ -57,18 +57,57 @@ export function effectiveTheme(): KitTheme {
   return systemPrefersLight() ? "away" : "home";
 }
 
-/** Apply the theme to the document. Idempotent. */
-export function applyTheme(theme: KitTheme): void {
+/** The page background per kit — the value `theme-color` must carry.
+ *
+ *  These are the `--bg` tokens from theme.css (#000000 home, #ffffff away).
+ *  The status-bar band is painted with this colour, so it must equal the page
+ *  background or the top of the app reads as a contrasting stripe. */
+const THEME_COLOR: Record<KitTheme, string> = { home: "#000000", away: "#ffffff" };
+
+/**
+ * Point every `theme-color` meta at the active kit.
+ *
+ * WHY THIS IS NOT THE PRIMARY MECHANISM
+ *   index.html declares two static `theme-color` metas gated on
+ *   `prefers-color-scheme`, so the band is already correct from the first
+ *   paint — before this script runs, and even if it never runs. It is what the
+ *   sibling "Min Radio" app does, and its band is seamless on the same phone.
+ *
+ *   Current iOS does not reliably repaint the status bar after a load-time
+ *   `theme-color` change (WebKit 325807). Touching the metas on every launch
+ *   would therefore risk making things WORSE than leaving the declared pair
+ *   alone — so this only runs when the user has made an EXPLICIT choice that
+ *   must override the system scheme. In the default state (following the
+ *   system) the document keeps the untouched, media-keyed pair.
+ *
+ *   Rewriting `media` as well as `content` is required: a meta whose media
+ *   query does not match contributes no colour, so leaving the pair in place
+ *   would let the system scheme beat the chosen kit. An empty `media` matches
+ *   everything, and the last matching meta wins.
+ */
+function applyThemeColor(theme: KitTheme): void {
+  const content = THEME_COLOR[theme];
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.setAttribute("content", content);
+    meta.setAttribute("media", "");
+  }
+}
+
+/**
+ * Apply the theme to the document. Idempotent.
+ *
+ * `explicit` says whether the theme came from a stored choice (true) or was
+ * inherited from the system preference (false). Only an explicit choice
+ * rewrites `theme-color`; see `applyThemeColor` for why.
+ */
+export function applyTheme(theme: KitTheme, explicit = false): void {
   const root = document.documentElement;
   if (theme === "away") {
     root.setAttribute("data-theme", "light");
   } else {
     root.removeAttribute("data-theme");
   }
-  // The browser chrome (status bar, tab strip) should follow the page, or a
-  // black status bar sits on top of a white app — visible on every iPhone.
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "away" ? "#ffffff" : "#000000");
+  if (explicit) applyThemeColor(theme);
 }
 
 /**
@@ -78,7 +117,7 @@ export function applyTheme(theme: KitTheme): void {
  * for this session, which is the part the user can see.
  */
 export function setKitTheme(theme: KitTheme): void {
-  applyTheme(theme);
+  applyTheme(theme, true);
   try {
     localStorage.setItem(`${STORAGE_KEY}:${STORAGE_VERSION}`, theme);
   } catch {
@@ -95,12 +134,16 @@ export function setKitTheme(theme: KitTheme): void {
  * initialisation lives in a blocking script in most apps.
  */
 export function initKitTheme(): void {
-  applyTheme(effectiveTheme());
+  // `stored()` is the explicit-choice test: when it returns a value the user
+  // picked a kit, so the status bar must follow that rather than the system.
+  applyTheme(effectiveTheme(), stored() !== null);
   // Follow the system ONLY while the user has not chosen. A stored choice
   // must win, or the toggle would silently stop meaning anything.
   if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
     const mq = window.matchMedia("(prefers-color-scheme: light)");
     mq.addEventListener?.("change", () => {
+      // Following the system: the static media-keyed metas already track it, so
+      // there is nothing to rewrite here.
       if (!stored()) applyTheme(effectiveTheme());
     });
   }

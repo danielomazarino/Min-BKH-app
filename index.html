@@ -3,7 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <!-- `theme-color`: TWO static metas keyed on the system scheme, NOT one
+         meta rewritten by JavaScript.
+         Each value is the page background for that kit (`--bg` in theme.css:
+         #000000 home, #ffffff away), so the iOS status-bar band is seamless
+         with the page instead of a contrasting stripe.
+         Why declared rather than set at runtime: this is how the sibling
+         "Min Radio" app does it, and on that app the band reads as part of the
+         page on the same phone. Current iOS does NOT reliably apply a
+         `theme-color` change made after load (WebKit 325807), so a single meta
+         that JS overwrites leaves the band stuck on whatever was parsed
+         statically — which is exactly the "solid black in both kits" report.
+         kitTheme.ts still updates these metas as a progressive enhancement, for
+         browsers that do honour it. The media queries are what make the DEFAULT
+         (no stored choice, following the system) correct without any script. -->
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <!-- `default` — NOT `black-translucent`. Measured on the real device.
          `black-translucent` was chosen so the page could paint its own glass
