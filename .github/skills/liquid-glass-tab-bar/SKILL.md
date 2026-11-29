@@ -1,6 +1,6 @@
 ---
 name: liquid-glass-tab-bar
-description: Build and debug Liquid Glass chrome for a PWA — a fixed translucent bottom tab bar with a glass indicator that tracks a finger and springs to the nearest tab, plus matching floating header controls and the honest iOS status-bar approach. Use when adding or fixing a floating bottom navigation, a sliding/swiping tab indicator, a glassmorphic nav bar or header buttons, thumb-reachable mobile tab bars, a band or hard line at the top of an installed iOS PWA, or when a tab indicator jumps, protrudes past the bar, clips, feels blurry, looks flat next to the nav, or when a swipe is swallowed by touch-action, link callouts or pointer capture. Covers CSS custom-property tokens, concentric indicator geometry, one shared shadow token, why the iOS status bar CANNOT be painted from the page, CDP touch e2e, and the traps that are invisible in desktop Chromium.
+description: Build and debug Liquid Glass chrome for a PWA — a fixed translucent bottom tab bar with a glass indicator that tracks a finger and springs to the nearest tab, plus matching floating header controls and the honest iOS status-bar approach. Use when adding or fixing a floating bottom navigation, a sliding/swiping tab indicator, a glassmorphic nav bar or header buttons, thumb-reachable mobile tab bars, a band or hard line at the top of an installed iOS PWA, or when a tab indicator jumps, protrudes past the bar, clips, feels blurry, looks flat next to the nav, or when a swipe is swallowed by touch-action, link callouts or pointer capture. Covers CSS custom-property tokens, concentric indicator geometry, one shared shadow token, how current iOS actually colours the standalone status bar (it SAMPLES the page's top edge — `theme-color` does nothing), CDP touch e2e, and the traps that are invisible in desktop Chromium.
 argument-hint: "Describe the destination list, the active-state source, whether the indicator drags or the bar itself moves, and whether the app has floating header controls."
 ---
 
@@ -8,8 +8,9 @@ argument-hint: "Describe the destination list, the active-state source, whether 
 
 A fixed, translucent bottom bar with a glass "pill" indicator that follows the
 thumb and springs to the nearest destination — plus the rest of the glass
-chrome that has to match it: the floating header controls and, on an installed
-iPhone PWA, and the iOS status bar the page cannot paint (a documented dead end).
+chrome that has to match it: the floating header controls, and the standalone
+iOS status bar, which is coloured by a band the system *samples* from your page
+rather than by any meta tag.
 
 Validated on a real iPhone in the Min BKH-app PWA; every trap below was found by
 hardware testing, not by reasoning, and each one is invisible in desktop
@@ -266,7 +267,7 @@ If the header is a transparent overlay, it must be `pointer-events: none` with
 swallows taps meant for the page, and the dead zone gets taller with every
 element you add to the header.
 
-## The iOS status bar: you cannot paint it (read this before trying)
+## The iOS status bar: sampled, not painted (read this before trying)
 
 The obvious symmetry — "the glass bar is at the bottom, so paint the same glass
 under the iOS clock" — **does not work**, and not for a reason you can fix in
@@ -321,52 +322,64 @@ Also ruled out by measurement, so do not spend time on them: `overflow: hidden`
 on the header (it computes `visible`), a wrong `z-index`, `pointer-events`, and
 "the alpha is too low". None of them was involved.
 
-### What to do instead
+### What to do instead — sample a real band, do not rely on `theme-color`
 
-Let the system draw the band and make it **match your page**:
+This is the part that took three attempts. `theme-color` is **not** the input iOS
+reads for a standalone status bar. From WebKit 325807 (reported on iOS 27.0.1 with
+`viewport-fit=cover`, `apple-mobile-web-app-capable` and a `theme-color` meta):
+
+> Changing `<meta name="theme-color">` at runtime … does not change the status bar
+> colour in the running app. **The system appears to sample the colour of an
+> element at the top edge of the page instead.** […] An element **roughly 12
+> pixels tall or more** at the top of the page does change the status bar colour
+> live, and changes to that element's `background-color` are tracked in both
+> directions. […] The band is always one solid colour.
+
+So the band is **sampled from your page's top edge**. If your top edge is
+transparent — a `background: none` header, a floating overlay, a zero-height box
+— there is nothing to sample and iOS falls back to its own default: **white on a
+light system scheme, black on a dark one, in every theme.** That is the "solid
+white or solid black and `theme-color` does nothing" report.
+
+Ship a dedicated sampler element:
 
 ```html
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<!-- `default`. NOT `black`. NOT `black-translucent`. -->
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-
-<!-- TWO static metas, keyed on the system scheme. NOT one meta rewritten by JS. -->
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<!-- First element in <body>. -->
+<div id="statusbar-sampler" aria-hidden="true"></div>
 ```
 
-- `default` is the **non-deprecated** value. It lets iOS draw the band and
-  reserve the space, so content starts below it and nothing is clipped.
-- **Set each `theme-color` to your page background for that scheme.** Not a
-  "nice" brand colour — the actual `--bg`. Then the band and the page are the
-  same colour and the join disappears, which is what reads as seamless /
-  "semi-transparent" to a user even though nothing is translucent.
-- **Declare them, do not set them at runtime.** Current iOS does not reliably
-  repaint the status bar after a load-time `theme-color` change (WebKit 325807).
-  A single meta rewritten by JS locks the band to whatever was parsed statically,
-  so a light theme still shows a dark band — measured, after a full reinstall, as
-  "solid black in both dark and light mode".
+```css
+:root { --sampler-h: 12px; }   /* the documented sampling threshold */
 
-  Runtime updates are still worth having for an **explicit** user choice that
-  must beat the system scheme, but they are an enhancement, never the mechanism:
-
-```ts
-// Only when the user explicitly picks a scheme. Rewrite `media` too — a meta
-// whose media query does not match contributes NO colour.
-if (explicitChoice) {
-  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
-    m.setAttribute("content", light ? "#ffffff" : "#000000");
-    m.setAttribute("media", "");
-  }
+#statusbar-sampler {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sampler-h);
+  z-index: 200;              /* above every other layer, or it samples that */
+  background: var(--bg);     /* OPAQUE and page-coloured */
+  pointer-events: none;      /* covers a strip, swallows nothing */
 }
 ```
 
-- Never gate anything on `display-mode: standalone` to decide whether a status
-  bar exists — it is also true on Android, where there is no notch to fill.
-- **Do not** keep a zero-height `::before` with a `border-bottom` "just in case".
-  It has no useful state: at inset 0 it renders only the hairline, which is the
-  hard line users report as a broken menu.
+- **Opaque, and exactly `--bg`.** A sampled colour is one flat value, so a
+  translucent band gets sampled as whatever it resolves to over the content
+  behind it — not the page.
+- **≥12px.** Below that the system does not reliably track it.
+- **Highest stacking order.** Whatever is on top is what gets sampled.
+- **Offset the floating header below it** (`top: var(--sampler-h)`) and fold the
+  band into the scroll clearance token, so first content still clears the chrome.
+- `theme-color` still helps Safari's own UI and other platforms. Declare two
+  static metas keyed on `prefers-color-scheme`, each set to the page background,
+  and treat any runtime update as an enhancement — never as the mechanism.
+
+**An app with no theme toggle can get away with no sampler**, because its top
+edge is opaque `body` painted in the page colour and it follows
+`prefers-color-scheme` exclusively, so the sampled colour and the visible page
+can never disagree. The moment you add a manual theme toggle, that guarantee
+breaks — the toggle can disagree with the system — and you need the sampler
+explicitly. Check the working reference for which case it is.
 
 **The status-bar style is read at INSTALL TIME.** It is consumed when the app is
 added to the Home Screen, so an already-installed icon keeps its old style until
@@ -389,10 +402,16 @@ nothing about whether it will paint.
 **Before concluding a platform cannot do something, find something that already
 does it.** The first conclusion here was "iOS 26.1+ makes this impossible" —
 supported by real Apple bug reports about the *inset* and about painting *under*
-the bar. It was still wrong: a sibling app on the same phone looked right, and it
-achieved that a completely different way (matching solid `theme-color`s, no
-overlay at all). "The mechanism I chose is blocked" is not "the outcome is
-impossible". The reference implementation was already on disk.
+the bar. It was still wrong: a sibling app on the same phone looked right. "The
+mechanism I chose is blocked" is not "the outcome is impossible".
+
+**And check what the OS actually reads before matching the reference's markup.**
+Two releases copied the reference's `theme-color` setup exactly and changed
+nothing, because the OS samples the page instead. The decisive evidence was a
+bug report from someone on the exact OS version with the exact same setup —
+search for that *before* designing, not after failing twice. Matching a working
+app's source is not the same as identifying its mechanism; confirm which input
+the platform consumes, and prefer pixel-level verification over computed styles.
 
 ## Touch-action: `pan-y`, declared on every hit target
 
@@ -470,18 +489,22 @@ Each of these shipped to a real iPhone while passing every desktop test.
     a new value does not change an already-installed icon; the user must delete
     and re-add it. Ask for that *before* requesting device feedback, or you will
     be told a change failed that the device never loaded (WebKit 260508).
-12. **A runtime-updated `theme-color` does not recolour the band.** With
-    `default` style this meta colours the band, but a change made after load is
-    not reliably applied (WebKit 325807). Declare **two** metas keyed on
-    `prefers-color-scheme`, each set to the page background for that scheme, and
-    treat any JS update as an enhancement for explicit choices only. A single
-    JS-driven meta shows a black band in the light theme — confirmed on hardware
-    after a full reinstall.
-13. **"Semi-transparent" is often just a matched solid colour.** A user asking
-    for a translucent strip behind the clock may be describing an app whose
-    `theme-color` equals its page background, so the band is invisible as a
-    separate surface. Check for a working reference before trying to build
-    translucency the platform does not offer.
+12. **`theme-color` is NOT what colours the standalone status bar on current
+    iOS.** The system samples the background-colour of the element at the top
+    edge of the page, and only tracks it if that element is ~12px or more tall
+    (WebKit 325807). Editing `theme-color` — statically, at runtime, or by
+    inserting a new meta — does not move the band. Confirmed the hard way: two
+    correct-looking releases changed nothing on the phone. Ship a real opaque,
+    page-coloured `#statusbar-sampler` band instead.
+13. **A transparent top edge gets the system's default band.** If the topmost
+    thing is `background: none` (a floating overlay header), iOS has nothing to
+    sample and uses white on a light system scheme / black on a dark one — in
+    *every* theme. This is the trap that makes a themed app look like it "ignores
+    the theme" at the very top only.
+14. **"Semi-transparent" is often just a matched solid colour.** A user asking
+    for a translucent strip behind the clock may be describing an app whose band
+    is the same colour as its page, so the join is invisible. The band is a single
+    flat colour by design; translucency behind it is not possible.
 
 ## Animation
 
@@ -590,11 +613,27 @@ The paren-aware split matters: `rgba(0, 0, 0, 0.5)` contains commas, so a naive
 shadow. Without this, moving the rule onto the shared base class passes every
 positive test.
 
-**Assert no page-painted status-bar shelf exists.** Read
-`getComputedStyle(header, "::before")` and require `content === "none"` (or
-`"normal"`) **and** `borderBottomWidth === "0px"`. The border assertion is the
-important one: it is the artefact that actually reached the device, and a
-reintroduced zero-height shelf fails here instead of on a phone.
+**Assert the sampler exists and is sampleable.** `#statusbar-sampler` must
+exist, be `position: fixed`, `top: 0`, **≥12px tall**, `pointer-events: none`,
+`z-index` above the chrome, **opaque** (not `rgba(...,0)`), and its
+`backgroundColor` must equal the live page background. Then assert it follows the
+theme in both directions. Derive the expected colours from the computed `--bg`,
+never from literals.
+
+**Verify with PIXELS, not `elementFromPoint`.** `elementFromPoint` ignores
+`pointer-events: none` elements, so a DOM probe reports the layer underneath and
+looks like a failure while the band is painted correctly. Take a screenshot,
+decode it, and sample inside the band:
+
+```js
+const png = await page.screenshot();
+const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+const px = (x, y) => { const i = (y * info.width + x) * info.channels; return [data[i], data[i+1], data[i+2]]; };
+expect(px(600, 15)).toEqual(/* page bg at 3x DPR */);
+```
+
+Run it across **every scheme × theme combination** — including a theme that
+disagrees with the system scheme, which is the case that regresses silently.
 
 **Assert the meta value.** `apple-mobile-web-app-status-bar-style` must be
 `default` — a one-line regression to `black-translucent` re-creates the opaque
@@ -633,11 +672,12 @@ Apply in this order; each step depends on the previous one.
    concentric radius. Verify by measurement.
 6. **Reuse the same tokens for the header controls**, and scope the drop shadow
    to the floating chrome only.
-7. **Set the status bar up to be system-drawn, not page-painted**:
-   `apple-mobile-web-app-status-bar-style=default`, `viewport-fit=cover`, and a
-   `theme-color` meta kept in sync with the active theme. **No shelf.** If a
-   designer asks for glass under the clock, show them the status-bar section
-   before writing any CSS.
+7. **Give the status bar a real band to sample**: `status-bar-style=default`,
+   `viewport-fit=cover`, an opaque page-coloured `#statusbar-sampler` ≥12px tall
+   at the highest stacking order, the floating header offset below it, and (as a
+   secondary signal only) two static `theme-color` metas. **No translucent shelf.**
+   If you have a manual theme toggle, the sampler is mandatory — a toggle can
+   disagree with the system scheme, which is exactly the case the sampler fixes.
 8. **Write the tests** — pure arithmetic as unit tests, geometry read from the
    rendered DOM, relationships rather than literals, and the negative cases.
    Include "no page-painted shelf" and "`theme-color` tracks the theme".
@@ -649,9 +689,11 @@ Apply in this order; each step depends on the previous one.
   widths are not.
 - **The spring constants.** 450/32/1 is tuned for a ~208px travel. Retune for a
   much wider or narrower bar and re-measure the settle time.
-- **Nothing about the status bar.** The `default` style plus a synced
-  `theme-color` is the same everywhere; only the two colour values are yours.
-  Remember they are read at install time.
+- **The sampler's colour** — use your `--bg`, and remember the band is a flat
+  colour, not a translucent surface. The 12px height is a platform threshold; do
+  not shave it.
+- **Nothing else about the status bar.** `default` style plus a page-coloured
+  sampler is the same everywhere. The status-bar *style* is read at install time.
 
 ## Common symptoms → cause
 
@@ -674,7 +716,8 @@ Apply in this order; each step depends on the previous one.
 | Solid white or black band at the top that no CSS matches | the iOS system status bar on 26.1+; unreachable by the page |
 | A "translucent shelf" never appears and `inset` reads 0 | iOS 26.1+ regression (WebKit 301994); the design is unbuildable |
 | Status-bar style change had no effect on the phone | meta is install-time; delete and re-add the Home Screen icon |
-| Black band over a white app | one JS-driven `theme-color`; needs two static media-keyed metas |
-| Band is solid in EVERY scheme | `theme-color` rewritten at runtime; iOS ignores the change (WebKit 325807) |
-| Band looks "semi-transparent" in another app | its `theme-color` equals its page background |
+| Band is solid white OR solid black, and `theme-color` does nothing | no sampleable opaque element at the top edge; iOS fell back to its default (WebKit 325807) |
+| Band ignores the app's theme but the page is right | the theme toggle disagrees with the system, and nothing page-coloured is at the top edge |
+| Band looks "semi-transparent" in another app | its opaque top edge is simply the same colour as its page |
+| Band changes only sometimes / when content hides | sampler is under 12px tall, or not the topmost layer |
 | Taps near the top do nothing | header not `pointer-events: none` |

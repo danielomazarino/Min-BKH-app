@@ -272,6 +272,86 @@ test.describe("Header", () => {
     expect(pageBgForScheme.light).toBe("#ffffff");
   });
 
+  test("a page-coloured sampler band owns the top edge, for the iOS status bar", async ({
+    page,
+  }) => {
+    // iOS 27 does not colour the standalone status bar from `theme-color`. It
+    // SAMPLES the background-colour of the element at the top edge of the page,
+    // and only tracks live if that element is roughly 12px or more
+    // (WebKit 325807). With nothing sampleable there iOS falls back to its own
+    // default — white on a light system scheme, black on a dark one — in every
+    // kit, which is the "solid white or solid black" band reported from the
+    // device. So the sampler is load-bearing, not decoration.
+    const sampler = await page.evaluate(() => {
+      const el = document.getElementById("statusbar-sampler");
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        height: r.height,
+        top: r.top,
+        bg: cs.backgroundColor,
+        position: cs.position,
+        pointerEvents: cs.pointerEvents,
+        zIndex: Number(cs.zIndex),
+        pageBg: getComputedStyle(document.documentElement).backgroundColor,
+      };
+    });
+
+    expect(sampler, "the status-bar sampler must exist").not.toBeNull();
+    // 12px is the documented sampling threshold; a shorter band is not tracked.
+    expect(sampler!.height).toBeGreaterThanOrEqual(12);
+    expect(sampler!.top).toBe(0);
+    expect(sampler!.position).toBe("fixed");
+    // Opaque and page-coloured: a sampled colour is a single flat value, so a
+    // translucent band would be sampled as whatever it resolves to, not the page.
+    expect(sampler!.bg).toBe(sampler!.pageBg);
+    expect(sampler!.bg).not.toMatch(/rgba\(.*,\s*0\)$/);
+    // It must not swallow taps; it covers only a thin strip above the controls.
+    expect(sampler!.pointerEvents).toBe("none");
+    // Above every other layer, or iOS samples whatever is on top instead.
+    expect(sampler!.zIndex).toBeGreaterThanOrEqual(100);
+  });
+
+  test("the sampler follows the kit, not the system scheme", async ({ page }) => {
+    // The whole point: the band must equal the page background the app is
+    // actually showing. A kit that disagrees with the system scheme is the case
+    // that used to leave a mismatched stripe.
+    const read = async () => {
+      const grid = await page.evaluate(() => {
+        const s = document.getElementById("statusbar-sampler")!;
+        return {
+          sampler: getComputedStyle(s).backgroundColor,
+          page: getComputedStyle(document.documentElement).backgroundColor,
+        };
+      });
+      return grid;
+    };
+
+    // Home kit (dark page).
+    await page.evaluate(() => localStorage.removeItem("minbkh.kit-theme:v1"));
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    let now = await read();
+    if (now.page === "rgb(0, 0, 0)") {
+      expect(now.sampler).toBe("rgb(0, 0, 0)");
+    }
+
+    // Away kit (white page) — chosen explicitly, so it must win over the system.
+    await page.getByTestId("kit-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    now = await read();
+    expect(now.page).toBe("rgb(255, 255, 255)");
+    expect(now.sampler).toBe(now.page);
+
+    // And back.
+    await page.getByTestId("kit-toggle").click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+    now = await read();
+    expect(now.page).toBe("rgb(0, 0, 0)");
+    expect(now.sampler).toBe(now.page);
+  });
+
   test("choosing a kit points every theme-color meta at that kit", async ({ page }) => {
     // The static pair follows the SYSTEM scheme. An explicit choice must win, or
     // the band contradicts the page. Both metas are rewritten (and their `media`

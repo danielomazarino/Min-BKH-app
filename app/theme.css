@@ -232,12 +232,34 @@
 
   --chrome-bottom: calc(var(--fabnav-h) + var(--fabnav-gap) * 2 + env(safe-area-inset-bottom, 0px));
 
+  /* STATUS-BAR SAMPLER BAND — a page-painted strip at the very top edge.
+   *
+   * iOS 27 does not colour the standalone status bar from `theme-color`. It
+   * SAMPLES the background-colour of the element at the top edge of the page:
+   * ~12px tall or more is tracked live in both directions, 1px is not reliably
+   * sampled (WebKit 325807). With nothing sampleable there, iOS falls back to
+   * its own default — WHITE on a light system scheme, BLACK on a dark one — in
+   * every kit, which is exactly the "solid white or solid black" band reported
+   * from the device. A page-painted glass shelf failed for the same reason: it
+   * was either transparent or absent, so there was nothing to sample.
+   *
+   * So this band is painted in the page background colour and is the thing iOS
+   * reads. It is deliberately OPAQUE: a sampled colour is a single flat value,
+   * so a translucent band would be sampled as the colour it resolves to over
+   * whatever is behind it, which is not the page.
+   *
+   * Why the app can afford a visible band where the old transparent overlay was
+   * preferred: the sampler has to be a real painted surface, and 12px is the
+   * documented minimum. The band is that minimum. The header then starts below
+   * it, so the floating controls keep their "no menu bar" look underneath. */
+  --sampler-h: 12px;
+
   /* The band the sticky header occupies, mirroring --chrome-bottom. The sheet
      used to be bounded only by the nav, so a tall sheet slid UNDER the
      translucent header and its title vanished behind the blur — reported
      from the real device. The header height is a token, so the two can never
      drift apart. */
-  --chrome-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  --chrome-top: calc(var(--sampler-h) + var(--header-h) + env(safe-area-inset-top, 0px));
 
   /* The visible gap between the header banner and a tall sheet's top edge.
      Requested from the iPhone (2026-10-09): the sheet used to stop EXACTLY at
@@ -454,7 +476,9 @@ a {
      three glass buttons carry any surface. `pointer-events: none` lets a
      touch that misses a button fall through to the page underneath. */
   position: fixed;
-  top: 0;
+  /* Below the status-bar sampler band, so the controls keep floating over the
+     page and the sampler keeps the top edge. */
+  top: var(--sampler-h);
   left: 0;
   right: 0;
   z-index: 30;
@@ -474,6 +498,19 @@ a {
   padding: env(safe-area-inset-top, 0px) var(--s4) 0;
   background: none;
   border-bottom: 0;
+  pointer-events: none;
+}
+
+/* The sampler band itself. Opaque, page-coloured, above everything so it is
+   what iOS reads at the top edge. See --sampler-h for the full rationale. */
+#statusbar-sampler {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sampler-h);
+  z-index: 200;
+  background: var(--bg);
   pointer-events: none;
 }
 

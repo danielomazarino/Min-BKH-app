@@ -63,6 +63,21 @@
     ></script>
   </head>
   <body>
+    <!-- STATUS-BAR SAMPLER — do not remove, do not make it shorter than 12px.
+         iOS 27 does NOT use `theme-color` to colour the standalone status bar;
+         it SAMPLES the background-colour of whatever element sits at the top
+         edge of the page. An element ~12px or more tall is tracked live, in both
+         directions; a 1px one is not reliably sampled (WebKit 325807).
+         Without this, the top-most element is `.app-header`, whose background is
+         `none` — transparent — so there is nothing to sample and iOS falls back
+         to its own default, which is WHITE on a light system scheme and BLACK on
+         a dark one, in every kit. That is exactly the "solid white or solid
+         black" band reported from the device.
+         It sits at the top of the viewport (below the system band, since the
+         status-bar style is `default`), is `pointer-events: none`, and takes its
+         colour from `--bg`, so it follows the kit with no JavaScript and is
+         correct on the very first paint. Read the full rationale in theme.css. -->
+    <div id="statusbar-sampler" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/app/main.tsx"></script>
   </body>

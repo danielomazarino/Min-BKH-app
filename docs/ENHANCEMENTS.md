@@ -96,83 +96,109 @@ false on current hardware. Retuning the alpha, the colour or the blur cannot fix
 it, and neither can `border: 0` alone (that removes the line but leaves the
 system band we never controlled anyway).
 
-### The replacement, and the second correction
+### What actually worked: a sampled band, not `theme-color`
 
-`apple-mobile-web-app-status-bar-style=default` lets iOS draw the band and reserve
-the space. That part was right.
+Two attempts failed before this one, and each failed for a different reason. The
+third is the one that matters.
 
-**The `theme-color` wiring was wrong on the first attempt.** It was a single
-`<meta name="theme-color" content="#000000">` that `kitTheme.ts` rewrote at
-runtime, so it was `#000000` in *both* kits. Reported after reinstall: "the band
-is solid black in both dark and light mode."
+**Attempt 1 — a page-painted glass shelf.** Withdrawn: it never painted, because
+`env(safe-area-inset-top)` is `0` on iOS 26.1+ and the only thing that rendered
+was its 1px `border-bottom` (the "solid line").
 
-The sibling **Min Radio** app is semi-transparent-looking on the same phone, and
-reading it settles the mechanism:
+**Attempt 2 — media-keyed `theme-color` metas, matching the SR app.** Also failed
+on the device: the band stayed solid white or solid black. Writing the pair
+statically *and* only rewriting on an explicit kit choice made no difference,
+which is the clue that `theme-color` is not the input iOS reads at all.
 
-- it declares **two** static metas keyed on the system scheme, and **never**
-  rewrites them from JavaScript:
-  ```html
-  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)" />
-  ```
-- those values are **exactly its page background** (`--bg`), so the band and the
-  page are the same colour and the join disappears — that is what reads as
-  "seamless", not a translucent surface. It has **no `backdrop-filter` and no
-  page-painted surface anywhere**.
-- BKH's values are also exactly its own `--bg` (#000000 / #ffffff), so the same
-  rule applies.
+**Attempt 3 — the actual mechanism.** [WebKit 325807](https://bugs.webkit.org/show_bug.cgi?id=325807)
+(reported against iOS 27.0.1 with exactly our meta setup) documents it:
 
-Current iOS does not reliably repaint the status bar after a load-time
-`theme-color` change (WebKit 325807). A single runtime-driven meta therefore
-locks the band to whatever was parsed statically — `#000000`, in both kits. That
-is the defect exactly.
+> Changing `<meta name="theme-color">` at runtime … does not change the status bar
+> colour in the running app. **The system appears to sample the colour of an
+> element at the top edge of the page instead.** […] An element **roughly 12
+> pixels tall or more** at the top of the page does change the status bar colour
+> live, and changes to that element's `background-color` are tracked in both
+> directions. […] The band is always one solid colour.
 
-So `index.html` now declares the same media-keyed pair, and `kitTheme.ts` only
-touches those metas when the user makes an **explicit** choice (a stored kit),
-where the choice must beat the system scheme. In the default
-following-the-system state the document keeps the untouched pair, which is the
-state SR is always in.
+So the band is **sampled from the page's top edge**, not read from `theme-color`.
+Our top edge was `.app-header` with `background: none` — transparent. Nothing to
+sample, so iOS fell back to its own default: **white on a light system scheme,
+black on a dark one, in every kit.** That is precisely the reported symptom, and
+it explains why both previous attempts were invisible failures.
 
-**Install-time caveat.** `apple-mobile-web-app-status-bar-style` is read when the
-app is *added to the Home Screen* (WebKit 260508). An icon that is already
-installed keeps the old style until it is **deleted and re-added**.
+**Why the SR app looks right.** Two reasons, and neither is `theme-color`:
+1. Its top edge is the opaque `body`, painted `--bg`, so iOS has a real colour to
+   sample.
+2. It has **no kit toggle** — it follows `prefers-color-scheme` exclusively, so
+   the sampled band and the visible page can never disagree.
+
+BKH has a manual kit switch that can disagree with the system, which is why it
+needed an explicit, page-coloured element of its own.
+
+### The fix
+
+A real element at the top edge, `#statusbar-sampler`, in `index.html`:
+
+- **12px tall** — the documented sampling threshold, not a guess.
+- **Opaque `var(--bg)`** — a sampled colour is a single flat value, so a
+  translucent band would be sampled as whatever it resolves to over the content
+  behind it, not the page.
+- **`position: fixed; top: 0; z-index: 200`** — above the header (z 30) and the
+  sheet (z 70) so it is what the system samples; `pointer-events: none` so it
+  swallows nothing.
+- **`.app-header` moved to `top: var(--sampler-h)`** so the floating controls
+  keep their "no menu bar" look below it, and `--chrome-top` absorbs the band so
+  first content still clears the chrome.
+
+The band is 12px of page colour at the top of the viewport — visually the page
+simply starts a little lower, which is what "use the top area of the iPhone
+screen" asked for. iOS paints its own band above it in the sampled colour, so the
+two are continuous.
 
 ### Verification
 
 - `npm run build`, `npm run typecheck`, `npm run lint` — clean.
 - `npm test` — 741 unit tests pass.
-- `npx playwright test e2e/header.spec.ts` — **28 pass** (both engines), now
-  including: the declared pair covers both schemes with the right `media`
-  queries and each colour **equals the live `--bg` token** (not a literal, so a
-  retheme cannot leave the band behind), and an explicit kit choice rewrites
-  every meta in both directions.
-- The built artifact was inspected directly: the emitted HTML carries both
-  media-keyed metas, `content="default"`, and `grep -c glass-shelf` on the
-  emitted CSS returns **0**.
+- `npx playwright test e2e/header.spec.ts` — **32 pass** (both engines), two new:
+  the sampler exists at the top, is ≥12px, is opaque, is page-coloured, is
+  `pointer-events: none` and sits above everything; and it follows the **kit**,
+  not the system scheme, in both directions.
+- **Pixels, not computed styles.** Screenshots at 3× DPR of the production build
+  were decoded and sampled inside the band across all four scheme/kit
+  combinations (dark scheme + home kit, dark + away, light + home, light + away).
+  All four returned band RGB **identical to the page background**. This matters
+  because `elementFromPoint` ignores `pointer-events: none` elements, so a DOM
+  probe reports `.layer` and looks like a failure when the pixels are correct.
+- The built artifact was inspected: the sampler div is present in `dist/index.html`
+  (and in the **production** build only — the `__build_badge` overlay that
+  shadowed it during development is dev-only and absent), and the emitted CSS
+  carries `#statusbar-sampler{...}` plus `--sampler-h:12px`.
 
 ### What is not verified
 
-**The band on the user's iPhone, again.** The declared values now match the page
-background in both kits, which is the condition that makes SR seamless. But this
-still needs a device check, and the install-time caveat means a **delete and
-re-add of the Home Screen icon** is required before judging it.
+**The band on the user's iPhone.** The mechanism is now the documented one, the
+sampler is opaque and page-coloured in every combination, and SR's success is
+explained by the same mechanism. But the sampling threshold and the fallback
+behaviour are undocumented (WebKit calls it "undocumented behaviour that could
+change in any update"), so a device check is the only proof.
 
 ### Lesson
 
-The first conclusion — "the platform cannot do this" — was **wrong**, and it was
-wrong in an expensive way: it nearly closed the item. One app doing the thing on
-the same phone is proof the platform can, and the reference implementation
-already existed on disk. **Read the working sibling before concluding something
-is impossible**, and prefer a static declaration over a runtime rewrite whenever
-a platform surface is involved.
+**A change is not verified because the code matches the reference; it is verified
+when the artifact is inspected the way the consumer inspects it.** Two attempts
+looked correct in tests and in the browser and changed nothing on the phone,
+because both were fixing an input iOS never reads. The decisive evidence was a
+bug report from someone on the exact OS version with the exact same meta setup —
+worth searching for before designing, not after failing twice.
 
-### Lesson
+Also: the first conclusion, "the platform cannot do this", was wrong, and it was
+wrong in the expensive direction — it nearly closed the item. One app doing the
+thing on the same phone is proof the platform can.
 
-A simulated safe-area inset **proves the CSS is correct, never that it will
-paint**. The withdrawn shelf computed to `height: 47px` with the right
-background and blur under simulation, in both Chromium and WebKit, and was still
-invisible on the phone. Desktop verification of platform chrome is not evidence
-about the platform.
+**Also: a simulated safe-area inset proves the CSS is correct, never that it will
+paint.** The withdrawn shelf computed to `height: 47px` with the right background
+and blur under simulation, in both Chromium and WebKit, and was still invisible
+on the phone.
 
 ### Follow-on: a data-dependent test went red on the same night
 
