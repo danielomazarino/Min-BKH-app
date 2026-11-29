@@ -188,6 +188,46 @@
      clearly visible, so it gets a solid-ish wash rather than nothing. */
   --fabnav-pill-opaque: rgba(255, 255, 255, 0.22);
 
+  /* THE FLOATING SHADOW — one token for every glass surface.
+   *
+   * The tab bar has always cast a soft drop shadow, which is what makes it read
+   * as a pane floating OVER the page rather than a band painted on it. The
+   * three header controls had only the inner sheen, so the top of the app
+   * looked flat while the bottom looked lifted — two different idioms.
+   * (User, 2026-11-29: "implement the shadowing the liquid glass menu has also
+   * for the three buttons on top so we get the same look and feel".)
+   *
+   * Shared rather than duplicated so the two can never drift apart. */
+  --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+  --glass-shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.62);
+
+  /* THE STATUS-BAR SHELF — the translucent strip behind the iOS clock and
+   * camera cut-out.
+   *
+   * Only visible when the web content extends under the status bar, i.e. in an
+   * installed PWA with `apple-mobile-web-app-status-bar-style=black-translucent`
+   * and `viewport-fit=cover`. In a browser `env(safe-area-inset-top)` is 0, so
+   * the shelf has no height and nothing changes.
+   *
+   * WHY IT IS DARK IN BOTH KITS — this is a platform constraint, not a taste
+   * decision. In `black-translucent` mode iOS draws the status-bar text in
+   * WHITE and offers no per-theme control. A light shelf in the away kit would
+   * put white text on white, so the shelf has to stay dark in both kits.
+   *
+   * The alpha is high on purpose, and it is what makes the shelf work in BOTH
+   * kits at once:
+   *   over the home kit's #000 page  -> rgb(14,14,15), i.e. a barely-there
+   *                                     lift that reads as glass, not a band
+   *   over the away kit's #fff page  -> rgb(52,52,54), 9.9:1 against white
+   *                                     status text
+   * A lower alpha (0.72) resolved to rgb(93,94,96) over white — a grey bar
+   * that read as a rendering fault rather than as chrome. */
+  --glass-shelf: rgba(16, 16, 18, 0.85);
+  /* The shelf is dark in BOTH kits (see above), so its hairline must be a
+     LIGHT line in both. `--fabnav-edge` flips to black in the away kit and
+     would vanish against the dark shelf. */
+  --glass-shelf-edge: rgba(255, 255, 255, 0.08);
+
   --chrome-bottom: calc(var(--fabnav-h) + var(--fabnav-gap) * 2 + env(safe-area-inset-bottom, 0px));
 
   /* The band the sticky header occupies, mirroring --chrome-bottom. The sheet
@@ -441,6 +481,34 @@ a {
   pointer-events: auto;
 }
 
+/* THE STATUS-BAR SHELF.
+ *
+ * On an installed iPhone PWA the web content runs under the status bar (the
+ * clock and the camera cut-out). Without a surface there, the top of the app is
+ * a bare strip of page background that reads as "not part of the app". This
+ * paints the same glass as the tab bar across exactly that strip, so the chrome
+ * is continuous from the clock down to the nav.
+ *
+ * `height: env(safe-area-inset-top)` is the whole gate: in a browser the inset
+ * is 0, so the shelf has no height and nothing changes. It only exists where
+ * there is a notch to fill.
+ *
+ * `pointer-events: none` is inherited from `.app-header`, so the shelf can
+ * never swallow a tap meant for the page. */
+.app-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--glass-shelf);
+  -webkit-backdrop-filter: var(--fabnav-blur);
+  backdrop-filter: var(--fabnav-blur);
+  border-bottom: 1px solid var(--glass-shelf-edge);
+  pointer-events: none;
+}
+
 /* THE ICON IS A BUTTON. It is the app's identity, so it is the natural place
    to answer "what is this app?" — tapping it opens the About sheet. The box is
    36px like the other two controls so the three read as one row, and the art
@@ -600,6 +668,27 @@ a {
   /* A disabled refresh button must still look like a button, not vanish —
      only the pointer cue changes. */
   opacity: 0.6;
+}
+
+/* THE FLOATING SHADOW, HEADER ONLY.
+ *
+ * The tab bar has always cast a soft drop shadow, which is what makes it read
+ * as a pane floating OVER the page rather than a band painted on it. The three
+ * header controls had only the inner sheen, so the top of the app looked flat
+ * while the bottom looked lifted — two different idioms.
+ * (User, 2026-11-29: "implement the shadowing the liquid glass menu has also
+ * for the three buttons on top so we get the same look and feel".)
+ *
+ * SCOPED TO THE HEADER ON PURPOSE. `.icon-btn` is also the sheet close button
+ * and the in-sheet refresh/clear buttons, which sit on an opaque sheet
+ * surface — a drop shadow there would read as a rendering artefact, not as
+ * depth. Only the controls that float over scrolling content get it.
+ *
+ * The inner sheen is repeated because `box-shadow` is a single property: a
+ * later declaration replaces the earlier one rather than adding to it. */
+.app-header .mark-btn,
+.app-header .icon-btn {
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--fabnav-sheen);
 }
 
 /* The refresh spinner. Rotates only while a refresh is in flight; the
@@ -764,7 +853,7 @@ main {
      two curves stay concentric at any inset. */
   border-radius: var(--fabnav-radius);
   box-shadow:
-    0 6px 22px rgba(0, 0, 0, 0.5),
+    var(--glass-shadow),
     /* Top inner highlight: the single strongest cue that a surface is a
        translucent pane rather than a solid fill. */
     inset 0 1px 0 var(--fabnav-sheen);
@@ -818,7 +907,7 @@ main {
 .fabnav[data-lifted] {
   --fabnav-lift: 1.035;
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.62),
+    var(--glass-shadow-lifted),
     inset 0 1px 0 var(--fabnav-sheen);
   cursor: grabbing;
 }

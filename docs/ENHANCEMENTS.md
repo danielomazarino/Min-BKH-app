@@ -25,6 +25,80 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-025 · The top of the app looked flatter than the bottom — DONE 2026-11-29
+
+**Status:** DONE in code and verified in a desktop browser. **Not yet verified
+on an iPhone** — see *What is not verified*.
+
+### What a supporter saw
+
+The floating menu at the bottom of the app is a translucent pane that casts a
+soft shadow, so it reads as something hovering over the page. The three buttons
+at the top — the app mark, the jersey toggle and the cog — had the same
+translucency and the same hairline, but **no shadow**. The top of the app
+therefore looked flat while the bottom looked lifted: two different design
+idioms in one screen.
+
+On an installed iPhone there was a second gap. The strip behind the clock and
+the camera cut-out was a plain black band, not part of the app's glass.
+
+### What changed
+
+1. **One shadow token** (`--glass-shadow`) now feeds the tab bar, the app mark,
+   the jersey toggle and the cog. The tab bar's own values were moved into the
+   token rather than duplicated, so the two can never drift apart.
+2. **The shadow is scoped to the floating chrome.** `.icon-btn` is also the
+   sheet's close button and its in-sheet refresh/clear buttons, which sit on an
+   opaque sheet surface. A drop shadow there reads as a rendering artefact, so
+   the rule targets `.app-header .icon-btn` / `.app-header .mark-btn` only.
+3. **A translucent status-bar shelf** (`.app-header::before`) paints the same
+   glass behind the iOS clock and camera cut-out. It is gated on
+   `env(safe-area-inset-top)`, so it has zero height in a browser and on
+   Android — nothing changes there.
+4. **`apple-mobile-web-app-status-bar-style` changed from `black` to
+   `black-translucent`.** `black` paints an opaque strip behind the clock, so
+   there was nothing there to make translucent. This is what allows the shelf to
+   exist at all.
+
+### Why the shelf is dark in both kits
+
+In `black-translucent` mode iOS draws the status-bar text **white** and offers
+no per-theme control. A light shelf in the away kit would put white text on
+white. The shelf is therefore a fixed dark token, not a themed one, and its
+hairline is a fixed light line — reusing the themed edge token would make the
+border vanish in the away kit.
+
+The alpha is 0.85 rather than the tab bar's 0.62 so that one value works over
+both page backgrounds: `rgb(14,14,15)` over the home kit's black (a barely-there
+lift) and `rgb(52,52,54)` over the away kit's white (9.9:1 against white text).
+A lower alpha resolved to a grey band over white, which read as a rendering
+fault.
+
+### Verification
+
+- `npm run build`, `npm run typecheck`, `npm run lint` — clean.
+- `npm test` — 741 unit tests pass.
+- `npx playwright test e2e/header.spec.ts` — 13 pass, including five new ones:
+  the header shadow equals the bar's (relationship, not a literal), the sheet
+  close button has **no** outer shadow, the shelf is `0px` tall and
+  `pointer-events: none` in a browser, the shelf clears 4.5:1 against white in
+  **both** kits, and the meta value is `black-translucent`.
+- `e2e/layout.spec.ts`, `e2e/kitToggle.spec.ts`, `e2e/a11y.spec.ts`,
+  `e2e/pwa.spec.ts` — all pass.
+- Visually confirmed at 390×844 in both kits with the safe-area inset simulated
+  by injecting `padding-top: 47px`; the shelf reads as glass in the home kit and
+  as a dark shelf in the away kit.
+
+### What is not verified
+
+**The shelf on real hardware.** Desktop Chromium has no status bar, so
+`env(safe-area-inset-top)` is `0` and the shelf is never rendered. The tests
+prove the gate, the contrast and the meta value — not that iOS honours the
+translucency, nor that the status text is white on every iOS version. This needs
+an iPhone check after deploy.
+
+---
+
 ## E-024 · Five days of green pipelines, stale production — FIXED 2026-11-26
 
 **Status:** DONE — deployed and verified in production 2026-11-26 (`786a342`,

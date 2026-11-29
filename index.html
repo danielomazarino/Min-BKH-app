@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <!-- `black-translucent`, not `black`.
+         `black` paints an OPAQUE black strip behind the clock and the camera
+         cut-out, so there is nothing there to make translucent — the top of the
+         app reads as a different, flatter surface than the glass nav at the
+         bottom. `black-translucent` lets the web content extend under the
+         status bar, which is what allows `.app-header::before` to paint the
+         same glass there (user request, 2026-11-29).
+         The layout was already built for this: `.app-header` and `.layer` both
+         add `env(safe-area-inset-top)`, so the controls and the first content
+         stay clear of the notch. iOS renders the status-bar text WHITE in this
+         mode, which is why the shelf stays dark in both kits. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Min BKH-app" />
     <!-- Relative, not "/icons/...". The app is deployed under a GitHub Pages
          PROJECT sub-path, so an origin-absolute path 404s on install. -->

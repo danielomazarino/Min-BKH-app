@@ -138,4 +138,96 @@ test.describe("Header", () => {
     });
     expect(geo.firstTop).toBeGreaterThanOrEqual(geo.headerBottom - 1);
   });
+
+  test("the three controls cast the same floating shadow as the tab bar", async ({ page }) => {
+    // The user's request (2026-11-29): the top chrome must read as the same
+    // glass idiom as the bottom nav. The tab bar has always had a drop shadow;
+    // the header controls had only the inner sheen, so the top looked flat.
+    //
+    // Asserted as a RELATIONSHIP, not a literal: the header's outer shadow must
+    // equal the bar's. A hardcoded "0px 6px 22px" would pass even if the bar
+    // were retuned and the header left behind — which is the drift this test
+    // exists to catch.
+    const shadows = await page.evaluate(() => {
+      const outer = (el: Element) => {
+        const parts = getComputedStyle(el).boxShadow.split(/,(?![^(]*\))/);
+        return parts.map((p) => p.trim()).filter((p) => !p.includes("inset"));
+      };
+      return {
+        bar: outer(document.querySelector(".fabnav")!),
+        mark: outer(document.querySelector(".mark-btn")!),
+        kit: outer(document.querySelector(".kit-toggle")!),
+        cog: outer(document.querySelector(".icon-btn:not(.kit-toggle)")!),
+      };
+    });
+    expect(shadows.mark).toEqual(shadows.bar);
+    expect(shadows.kit).toEqual(shadows.bar);
+    expect(shadows.cog).toEqual(shadows.bar);
+  });
+
+  test("the shadow is scoped to the header, not every icon button", async ({ page }) => {
+    // `.icon-btn` is also the sheet close button and the in-sheet refresh
+    // button, which sit on an opaque sheet surface. A drop shadow there reads
+    // as a rendering artefact rather than as depth, so the rule is scoped.
+    await page.getByTestId("open-settings").click();
+    const close = page.getByTestId("sheet-close");
+    await expect(close).toBeVisible();
+    const outer = await close.evaluate((el) =>
+      getComputedStyle(el)
+        .boxShadow.split(/,(?![^(]*\))/)
+        .map((p) => p.trim())
+        .filter((p) => !p.includes("inset")),
+    );
+    expect(outer).toEqual([]);
+  });
+
+  test("the status-bar shelf is inert in a browser", async ({ page }) => {
+    // The shelf behind the iOS clock is gated on `env(safe-area-inset-top)`,
+    // which is 0 in a desktop browser. If that gate ever broke, every desktop
+    // and Android user would get a stray dark band at the top of the app.
+    const shelf = await page.evaluate(() => {
+      const el = document.querySelector(".app-header")!;
+      const cs = getComputedStyle(el, "::before");
+      return { height: cs.height, content: cs.content, pointerEvents: cs.pointerEvents };
+    });
+    expect(shelf.height).toBe("0px");
+    expect(shelf.content).not.toBe("none");
+    // It must never intercept a tap meant for the page.
+    expect(shelf.pointerEvents).toBe("none");
+  });
+
+  test("the shelf stays dark in both kits, for white status text", async ({ page }) => {
+    // In `black-translucent` mode iOS draws the status-bar text WHITE and
+    // offers no per-theme control, so the shelf must stay dark in the away kit
+    // too. A light shelf would put white text on white — invisible on the
+    // device and invisible in every desktop test.
+    const luminance = async () =>
+      page.evaluate(() => {
+        const bg = getComputedStyle(document.querySelector(".app-header")!, "::before").backgroundColor;
+        const [r, g, b] = bg.match(/[\d.]+/g)!.map(Number);
+        const lin = (c: number) => {
+          const s = c / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      });
+
+    const dark = await luminance();
+    await page.getByTestId("kit-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const light = await luminance();
+
+    // White on the shelf must clear 4.5:1 in BOTH kits. Contrast against white
+    // is (1.05) / (L + 0.05).
+    expect(1.05 / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+    expect(1.05 / (light + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("the installed app extends under the status bar", async ({ page }) => {
+    // `black` paints an opaque strip behind the clock, so there is nothing
+    // there to make translucent. `black-translucent` is what lets the shelf
+    // exist at all.
+    const style = await page.locator('meta[name="apple-mobile-web-app-status-bar-style"]').getAttribute("content");
+    expect(style).toBe("black-translucent");
+  });
 });
