@@ -1,7 +1,7 @@
 ---
 name: liquid-glass-tab-bar
-description: Build and debug Liquid Glass chrome for a PWA — a fixed translucent bottom tab bar with a glass indicator that tracks a finger and springs to the nearest tab, plus the matching floating header controls and the translucent iOS status-bar shelf. Use when adding or fixing a floating bottom navigation, a sliding/swiping tab indicator, a glassmorphic nav bar or header buttons, thumb-reachable mobile tab bars, a translucent strip behind the iOS clock/camera cut-out, or when a tab indicator jumps, protrudes past the bar, clips, feels blurry, looks flat next to the nav, or when a swipe is swallowed by touch-action, link callouts or pointer capture. Covers CSS custom-property tokens, concentric indicator geometry, one shared shadow token, `black-translucent` status-bar setup, CDP touch e2e, and the traps that are invisible in desktop Chromium.
-argument-hint: "Describe the destination list, the active-state source, whether the indicator drags or the bar itself moves, and whether the app has a floating header or an iOS status-bar shelf."
+description: Build and debug Liquid Glass chrome for a PWA — a fixed translucent bottom tab bar with a glass indicator that tracks a finger and springs to the nearest tab, plus matching floating header controls and the honest iOS status-bar approach. Use when adding or fixing a floating bottom navigation, a sliding/swiping tab indicator, a glassmorphic nav bar or header buttons, thumb-reachable mobile tab bars, a band or hard line at the top of an installed iOS PWA, or when a tab indicator jumps, protrudes past the bar, clips, feels blurry, looks flat next to the nav, or when a swipe is swallowed by touch-action, link callouts or pointer capture. Covers CSS custom-property tokens, concentric indicator geometry, one shared shadow token, why the iOS status bar CANNOT be painted from the page, CDP touch e2e, and the traps that are invisible in desktop Chromium.
+argument-hint: "Describe the destination list, the active-state source, whether the indicator drags or the bar itself moves, and whether the app has floating header controls."
 ---
 
 # Liquid Glass chrome for PWAs
@@ -9,7 +9,7 @@ argument-hint: "Describe the destination list, the active-state source, whether 
 A fixed, translucent bottom bar with a glass "pill" indicator that follows the
 thumb and springs to the nearest destination — plus the rest of the glass
 chrome that has to match it: the floating header controls and, on an installed
-iPhone PWA, the translucent shelf behind the status bar.
+iPhone PWA, and the iOS status bar the page cannot paint (a documented dead end).
 
 Validated on a real iPhone in the Min BKH-app PWA; every trap below was found by
 hardware testing, not by reasoning, and each one is invisible in desktop
@@ -85,9 +85,6 @@ Put every number in `:root` so the whole bar is retunable from one place.
   --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
   --glass-shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.62);
 
-  /* Status-bar shelf. Fixed dark in BOTH themes — see the shelf section. */
-  --glass-shelf: rgba(16, 16, 18, 0.85);
-  --glass-shelf-edge: rgba(255, 255, 255, 0.08);
 }
 ```
 
@@ -266,88 +263,108 @@ passes every positive test.
 
 If the header is a transparent overlay, it must be `pointer-events: none` with
 `pointer-events: auto` restored on its children. Otherwise the whole top band
-swallows taps meant for the page — and a `::before` shelf (below) makes that
-band taller, so the bug gets worse exactly when you add the shelf.
+swallows taps meant for the page, and the dead zone gets taller with every
+element you add to the header.
 
-## The iOS status-bar shelf
+## The iOS status bar: you cannot paint it (read this before trying)
 
-On an installed iPhone PWA the web content can run *under* the status bar. With
-no surface there, the top of the app is a bare strip of page background that
-reads as "not part of the app" — the opposite of the glass bar at the bottom.
+The obvious symmetry — "the glass bar is at the bottom, so paint the same glass
+under the iOS clock" — **does not work**, and not for a reason you can fix in
+CSS. This section documents the dead end so nobody re-walks it. Verified on
+hardware in Min BKH-app, then traced to Apple's own bug tracker.
 
-Three pieces are required, and **all three** are needed:
+### What the failure looks like
+
+You add a shelf, it computes correctly, and the phone shows a **solid band with
+a hard 1px line under it** — white in one theme, black in another, never the
+translucency you specified.
+
+Reading the failure properly matters more than the fix:
+
+- The band above the boundary measured **pure `#ffffff` in both themes**. A shelf
+  at `rgba(16,16,18,.85)` composites to `rgb(14,14,15)` over black and
+  `rgb(52,52,54)` over white — **neither is white**. So the shelf background
+  **never painted at all**. If your band is not a colour the shelf could produce,
+  the shelf is not the thing drawing it.
+- The boundary sat at the top of the **web viewport** in both themes, so
+  `env(safe-area-inset-top)` was **`0`**.
+- The "line" was exactly **1pt** (3 device px at 3x). A **zero-height box still
+  paints its `border-bottom`** — the hairline was the only part of the shelf
+  that ever rendered. Confirm this yourself: a `height: 0` element with
+  `border-bottom: 1px` renders a visible 1px line.
+
+### Why it cannot work
+
+On **iOS 26.1+** the status bar is an **opaque system band drawn above the web
+layer**. The page cannot paint there, and `env(safe-area-inset-top)` reports `0`
+where it previously returned ~44pt. Sources:
+
+- **WebKit 301994** (reopened): installed PWAs lost fullscreen on iOS 26.1; the
+  status bar "remains constantly visible"; inset returns 0. Confirmations through
+  26.5.2 and 27 describe the gap as "drawn by the system above the web layer and
+  unreachable by any DOM element". Related: 300445.
+- **WebKit 317153**: WebKit engineering states `black-translucent` "has been
+  deprecated for multiple releases because it semantically can't work with dark
+  mode and across different webpage styles… Home Screen web apps does not support
+  drawing arbitrary content below the status bar."
+- **WebKit 325807** (iOS 27): the band is flat and opaque, colour chosen by the
+  system, and "changing theme-color at runtime does not change the status bar
+  colour". Bug 332892 is the open request to restore drawing under it.
+
+The deceptively correct-looking part: **simulating the inset proves your CSS is
+right, never that it will paint.** In the failing case the shelf computed to
+`height: 47px` with the correct background, blur and `position: absolute` under
+simulation, in **both Chromium and WebKit** — and was still invisible on the
+phone, because the real inset is `0`. A green simulated run is not evidence.
+
+Also ruled out by measurement, so do not spend time on them: `overflow: hidden`
+on the header (it computes `visible`), a wrong `z-index`, `pointer-events`, and
+"the alpha is too low". None of them was involved.
+
+### What to do instead
+
+Let the system draw the band and make it **match your page**:
 
 ```html
-<!-- 1. The document must be allowed to extend under the status bar. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<!-- `default`. NOT `black`. NOT `black-translucent`. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#000000" />
 ```
 
-`black` paints an **opaque** strip behind the clock, so there is nothing there
-to make translucent. `black-translucent` is the only value that lets content
-extend under it. `viewport-fit=cover` is what makes `env(safe-area-inset-top)`
-non-zero.
+- `default` is the **non-deprecated** value. It lets iOS draw the band and
+  reserve the space, so your content starts below it and nothing is clipped.
+- `theme-color` makes the band match the page. **Update it at runtime** whenever
+  the visible theme changes, or a black band sits over a white app:
 
-```css
-/* 2. The shelf, gated on the inset so it does not exist in a browser. */
-.app-header::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: env(safe-area-inset-top, 0px);   /* the whole gate */
-  background: var(--glass-shelf);
-  -webkit-backdrop-filter: var(--tabbar-blur);
-  backdrop-filter: var(--tabbar-blur);
-  border-bottom: 1px solid var(--glass-shelf-edge);
-  pointer-events: none;
-}
+```ts
+const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#000000");
 ```
 
-```css
-/* 3. The layout must already reserve the inset, or the shelf covers content. */
-.app-header { height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
-              padding-top: env(safe-area-inset-top, 0px); }
-.scroller   { padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); }
-```
+- Never gate anything on `display-mode: standalone` to decide whether a status
+  bar exists — it is also true on Android, where there is no notch to fill.
+- **Do not** keep a zero-height `::before` with a `border-bottom` "just in case".
+  It has no useful state: at inset 0 it renders only the hairline, which is the
+  hard line users report as a broken menu.
 
-`height: env(safe-area-inset-top)` is the entire gate. In a desktop browser the
-inset is `0`, so the shelf has zero height and nothing changes. **Do not** add a
-`@media (display-mode: standalone)` guard instead — it is true on Android too,
-where there is no notch to fill.
+**The status-bar style is read at INSTALL TIME.** It is consumed when the app is
+added to the Home Screen, so an already-installed icon keeps its old style until
+it is **deleted and re-added** (WebKit 260508). A correct deploy alone will not
+change it — say so before asking for device feedback, or you will get a faithful
+"it still looks wrong" report about a change the device never loaded.
 
-### The shelf must be dark in BOTH themes
+Status-bar **text** colour is not page-controllable at all: it follows the
+system `prefers-color-scheme`, not page luminance, not `theme-color`, not
+`color-scheme`. There is no way to get dark text on a transparent background.
 
-This is a platform constraint, not a taste decision. In `black-translucent`
-mode iOS draws the status-bar text **white** and offers no per-theme control.
-A light shelf in a light theme puts white text on white.
+### The generalisable lesson
 
-So the shelf is a **fixed dark token, not a themed one**, and its hairline must
-be a *light* line in both themes (a themed edge token flips to black in the
-light theme and vanishes).
-
-Pick the alpha so it works over both page backgrounds at once:
-
-```
-alpha 0.72 over #fff  ->  rgb(93,94,96)   grey bar, reads as a rendering fault
-alpha 0.85 over #fff  ->  rgb(52,52,54)   dark shelf, 9.9:1 against white text
-alpha 0.85 over #000  ->  rgb(14,14,15)   barely-there lift, reads as glass
-```
-
-High alpha is what makes one value serve both. A low alpha that looks right on
-the dark theme turns into a grey band on the light one.
-
-**Verify the contrast numerically in a test**, in both themes, against white —
-`1.05 / (L + 0.05) ≥ 4.5`. A screenshot cannot tell you this, and the failure
-only appears on a device in the light theme.
-
-### What is NOT verified
-
-Whether iOS actually honours the shelf's translucency, and whether the status
-text is white in every iOS version, is a **hardware** question. Desktop
-Chromium has no status bar, so `env(safe-area-inset-top)` is `0` and the shelf
-is never rendered. State this explicitly rather than claiming the shelf is
-"verified".
+**Desktop verification of platform chrome is not evidence about the platform.**
+Before designing around a platform surface, establish that the surface is still
+paintable by the page. If a feature only exists on hardware you cannot read,
+prefer the design the platform supports rather than one you must verify blind.
 
 ## Touch-action: `pan-y`, declared on every hit target
 
@@ -410,15 +427,25 @@ Each of these shipped to a real iPhone while passing every desktop test.
    second rule deletes the inner sheen from the first. Write both in one
    declaration. The symptom is "the buttons look flat but also have a shadow",
    which reads as a rendering bug rather than a CSS one.
-9. **A themed edge token on a fixed-dark surface disappears.** The status-bar
-   shelf is dark in both themes, so it needs its own light hairline. Reusing the
-   themed `--edge` makes the border vanish in the light theme — and only there.
-10. **`black` is not `black-translucent`.** With `black`, iOS paints an opaque
-    strip behind the clock and the shelf has nothing to sit on. The meta value is
-    load-bearing, not cosmetic.
-11. **A `::before` shelf makes the header band taller.** If the header is not
-    `pointer-events: none`, adding the shelf silently extends the dead zone that
-    swallows taps — a regression caused by the fix, not present before it.
+9. **A zero-height element still paints its border.** A shelf gated on
+   `height: env(safe-area-inset-top)` renders **only its `border-bottom`** when
+   the inset is `0` — a hard 1px line at the top of the app. This is the single
+   most likely explanation for "the menu got a solid line only". Test it: a
+   `height: 0` box with a 1px border is visible. Do not ship a zero-height
+   decorative box with a border.
+10. **The iOS status bar cannot be painted from the page.** On 26.1+ it is an
+    opaque system band above the web layer and `env(safe-area-inset-top)` is `0`.
+    Any shelf there is dead code that only leaves artefacts. See the status-bar
+    section — this trap cost a full deploy cycle and two rounds of device
+    feedback.
+11. **`apple-mobile-web-app-status-bar-style` is read at INSTALL TIME.** Deploying
+    a new value does not change an already-installed icon; the user must delete
+    and re-add it. Ask for that *before* requesting device feedback, or you will
+    be told a change failed that the device never loaded (WebKit 260508).
+12. **`theme-color` must be updated at runtime, not just in `<head>`.** With
+    `default` status-bar style this meta is what colours the band. If the app
+    flips to a light theme and the meta stays `#000000`, the phone shows a black
+    band over a white app.
 
 ## Animation
 
@@ -527,18 +554,31 @@ The paren-aware split matters: `rgba(0, 0, 0, 0.5)` contains commas, so a naive
 shadow. Without this, moving the rule onto the shared base class passes every
 positive test.
 
-**Assert the shelf is inert in a browser.** Read `getComputedStyle(el, "::before")`
-and require `height === "0px"` and `pointer-events === "none"`. If the gate ever
-breaks, every desktop and Android user gets a stray dark band.
-
-**Assert the shelf's contrast in both themes.** Compute relative luminance from
-the computed `backgroundColor` and require `1.05 / (L + 0.05) ≥ 4.5` against
-white, before and after switching theme. This is the only way to catch a light
-shelf without a device.
+**Assert no page-painted status-bar shelf exists.** Read
+`getComputedStyle(header, "::before")` and require `content === "none"` (or
+`"normal"`) **and** `borderBottomWidth === "0px"`. The border assertion is the
+important one: it is the artefact that actually reached the device, and a
+reintroduced zero-height shelf fails here instead of on a phone.
 
 **Assert the meta value.** `apple-mobile-web-app-status-bar-style` must be
-`black-translucent`. It is a one-line regression that silently disables the
-whole shelf.
+`default` — a one-line regression to `black-translucent` re-creates the opaque
+band and any shelf someone later "fixes" onto it.
+
+**Assert `theme-color` tracks the theme, both directions.** With `default` style
+this meta colours the system band, so a drift puts a mismatched stripe at the top
+of the app that no desktop assertion would otherwise notice:
+
+```js
+expect(await themeColor()).toBe("#000000");
+await toggleTheme();
+expect(await themeColor()).toBe("#ffffff");
+```
+
+**What these tests cannot cover, and you must say so:** whether the phone looks
+right. `env(safe-area-inset-top)` is `0` in every desktop engine, so the tests
+pin the *decision* (no shelf, correct meta, correct theming), not the
+appearance. And the meta is install-time, so a green run does not prove an
+existing Home Screen icon changed.
 
 ## Porting to another project
 
@@ -557,10 +597,14 @@ Apply in this order; each step depends on the previous one.
    concentric radius. Verify by measurement.
 6. **Reuse the same tokens for the header controls**, and scope the drop shadow
    to the floating chrome only.
-7. **Add the status-bar shelf** last: meta tags, `::before` gated on
-   `env(safe-area-inset-top)`, and the inset already reserved by the layout.
+7. **Set the status bar up to be system-drawn, not page-painted**:
+   `apple-mobile-web-app-status-bar-style=default`, `viewport-fit=cover`, and a
+   `theme-color` meta kept in sync with the active theme. **No shelf.** If a
+   designer asks for glass under the clock, show them the status-bar section
+   before writing any CSS.
 8. **Write the tests** — pure arithmetic as unit tests, geometry read from the
    rendered DOM, relationships rather than literals, and the negative cases.
+   Include "no page-painted shelf" and "`theme-color` tracks the theme".
 
 ### What does not port
 
@@ -569,8 +613,9 @@ Apply in this order; each step depends on the previous one.
   widths are not.
 - **The spring constants.** 450/32/1 is tuned for a ~208px travel. Retune for a
   much wider or narrower bar and re-measure the settle time.
-- **The shelf's alpha.** Re-derive it for your own page backgrounds; the
-  constraint is "≥4.5:1 against white text over *both* themes", not the number.
+- **Nothing about the status bar.** The `default` style plus a synced
+  `theme-color` is the same everywhere; only the two colour values are yours.
+  Remember they are read at install time.
 
 ## Common symptoms → cause
 
@@ -589,8 +634,9 @@ Apply in this order; each step depends on the previous one.
 | Icons/labels look blurry | container scaled, glyph rasterised up |
 | Header buttons look flat next to the nav | drop shadow missing, or written in a second rule that deleted the sheen |
 | Sheet close button has a stray shadow | shadow rule not scoped to the floating chrome |
-| Dark band at the top on desktop/Android | shelf not gated on `env(safe-area-inset-top)` |
-| Shelf invisible on iPhone | meta is `black`, not `black-translucent` |
-| Shelf is a grey bar in the light theme | alpha too low; needs ~0.85 to serve both backgrounds |
-| Shelf border vanishes in the light theme | themed edge token reused on a fixed-dark surface |
-| Taps near the top do nothing | header not `pointer-events: none`, made worse by the shelf |
+| Hard 1px line at the top of an installed iOS PWA | zero-height `::before` shelf whose `border-bottom` is the only thing painting |
+| Solid white or black band at the top that no CSS matches | the iOS system status bar on 26.1+; unreachable by the page |
+| A "translucent shelf" never appears and `inset` reads 0 | iOS 26.1+ regression (WebKit 301994); the design is unbuildable |
+| Status-bar style change had no effect on the phone | meta is install-time; delete and re-add the Home Screen icon |
+| Black band over a white app | `theme-color` not updated when the theme changed |
+| Taps near the top do nothing | header not `pointer-events: none` |

@@ -181,53 +181,60 @@ test.describe("Header", () => {
     expect(outer).toEqual([]);
   });
 
-  test("the status-bar shelf is inert in a browser", async ({ page }) => {
-    // The shelf behind the iOS clock is gated on `env(safe-area-inset-top)`,
-    // which is 0 in a desktop browser. If that gate ever broke, every desktop
-    // and Android user would get a stray dark band at the top of the app.
+  test("no page-painted shelf is drawn behind the iOS status bar", async ({ page }) => {
+    // A shelf used to live here, gated on `height: env(safe-area-inset-top)`.
+    // On the real device that inset is 0, so the box had no height and the only
+    // thing that ever painted was its `border-bottom` — the hard 1px line
+    // reported from the phone ("the menu got a solid line only").
+    //
+    // It cannot be fixed by retuning: iOS 26.1+ draws the status bar as an
+    // opaque system band ABOVE the web layer, so no DOM element can reach that
+    // strip (WebKit 301994, 317153, 325807). The rule was REMOVED on purpose.
+    //
+    // This asserts the generated content is absent, so a reintroduced shelf
+    // fails here rather than on a phone. `::before` on this element now has no
+    // `content`, which is what makes it generate no box at all.
     const shelf = await page.evaluate(() => {
-      const el = document.querySelector(".app-header")!;
-      const cs = getComputedStyle(el, "::before");
-      return { height: cs.height, content: cs.content, pointerEvents: cs.pointerEvents };
+      const cs = getComputedStyle(document.querySelector(".app-header")!, "::before");
+      return { content: cs.content, borderBottomWidth: cs.borderBottomWidth };
     });
-    expect(shelf.height).toBe("0px");
-    expect(shelf.content).not.toBe("none");
-    // It must never intercept a tap meant for the page.
-    expect(shelf.pointerEvents).toBe("none");
+    expect(shelf.content === "none" || shelf.content === "normal").toBe(true);
+    // And specifically no hairline, which is all that ever rendered.
+    expect(shelf.borderBottomWidth).toBe("0px");
   });
 
-  test("the shelf stays dark in both kits, for white status text", async ({ page }) => {
-    // In `black-translucent` mode iOS draws the status-bar text WHITE and
-    // offers no per-theme control, so the shelf must stay dark in the away kit
-    // too. A light shelf would put white text on white — invisible on the
-    // device and invisible in every desktop test.
-    const luminance = async () =>
-      page.evaluate(() => {
-        const bg = getComputedStyle(document.querySelector(".app-header")!, "::before").backgroundColor;
-        const [r, g, b] = bg.match(/[\d.]+/g)!.map(Number);
-        const lin = (c: number) => {
-          const s = c / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-      });
+  test("the status-bar style is the non-deprecated default, not black-translucent", async ({
+    page,
+  }) => {
+    // `black-translucent` was chosen so the page could paint glass under the
+    // clock. WebKit engineering deprecated it for precisely that reason (bug
+    // 317153: it "semantically can't work with dark mode and across different
+    // webpage styles"), and on 26.1+ it yields an opaque system band anyway.
+    //
+    // `default` lets the system draw the band and reserve the space, and it
+    // follows `theme-color` — which kitTheme.ts keeps in sync with the page, so
+    // the band matches the app in both kits. That is the only supported way.
+    //
+    // CAVEAT the test cannot cover: this meta is read when the app is ADDED TO
+    // THE HOME SCREEN (WebKit 260508). An installed icon keeps the old style
+    // until it is deleted and re-added, so a green run here does not prove the
+    // user's home screen changed.
+    const style = await page
+      .locator('meta[name="apple-mobile-web-app-status-bar-style"]')
+      .getAttribute("content");
+    expect(style).toBe("default");
+  });
 
-    const dark = await luminance();
+  test("theme-color tracks the page, so the system band matches the app", async ({ page }) => {
+    // With `default` the status-bar band is themed by `theme-color`, not by CSS.
+    // If this drifts, the top of the app is a mismatched stripe on the phone —
+    // invisible in every desktop assertion, so it is pinned here.
+    const themeColor = () =>
+      page.locator('meta[name="theme-color"]').getAttribute("content");
+
+    expect((await themeColor())?.toLowerCase()).toBe("#000000");
     await page.getByTestId("kit-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    const light = await luminance();
-
-    // White on the shelf must clear 4.5:1 in BOTH kits. Contrast against white
-    // is (1.05) / (L + 0.05).
-    expect(1.05 / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
-    expect(1.05 / (light + 0.05)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  test("the installed app extends under the status bar", async ({ page }) => {
-    // `black` paints an opaque strip behind the clock, so there is nothing
-    // there to make translucent. `black-translucent` is what lets the shelf
-    // exist at all.
-    const style = await page.locator('meta[name="apple-mobile-web-app-status-bar-style"]').getAttribute("content");
-    expect(style).toBe("black-translucent");
+    expect((await themeColor())?.toLowerCase()).toBe("#ffffff");
   });
 });

@@ -5,18 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <!-- `black-translucent`, not `black`.
-         `black` paints an OPAQUE black strip behind the clock and the camera
-         cut-out, so there is nothing there to make translucent — the top of the
-         app reads as a different, flatter surface than the glass nav at the
-         bottom. `black-translucent` lets the web content extend under the
-         status bar, which is what allows `.app-header::before` to paint the
-         same glass there (user request, 2026-11-29).
-         The layout was already built for this: `.app-header` and `.layer` both
-         add `env(safe-area-inset-top)`, so the controls and the first content
-         stay clear of the notch. iOS renders the status-bar text WHITE in this
-         mode, which is why the shelf stays dark in both kits. -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- `default` — NOT `black-translucent`. Measured on the real device.
+         `black-translucent` was chosen so the page could paint its own glass
+         shelf under the clock (2026-11-29). It does not work, and the reason is
+         a platform change, not a CSS mistake:
+           - iOS 26.1+ draws the status bar as an OPAQUE system band ABOVE the
+             web layer. The page cannot paint there at all.
+           - `env(safe-area-inset-top)` consequently reports 0, so the shelf
+             computed to height 0 and only its 1px border-bottom rendered —
+             which is the "solid line" reported from the device.
+           - The band's colour is the system's, not ours: it read pure #fff in
+             BOTH kits, so no page colour could match it.
+         WebKit bugs 301994 (reopened regression), 317153 (`black-translucent`
+         deprecated by WebKit engineering on exactly these grounds) and 325807.
+         `default` is the non-deprecated value: it lets the system draw the band
+         and reserve the space, and it follows `theme-color` — which kitTheme.ts
+         keeps in sync with the page, so the band matches the app in both kits.
+         NOTE: this meta is read when the app is ADDED TO THE HOME SCREEN. An
+         already-installed icon keeps the old style until it is deleted and
+         re-added. WebKit 260508. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Min BKH-app" />
     <!-- Relative, not "/icons/...". The app is deployed under a GitHub Pages
          PROJECT sub-path, so an origin-absolute path 404s on install. -->
