@@ -299,12 +299,32 @@ test.describe("News content correctness (Section H)", () => {
     // flaky in CI: after closing a sheet the backdrop can still intercept the
     // next click, and the retry loop burns the whole test timeout. The deep
     // link exercises the same render path deterministically.
+    //
+    // WHY THE LONGEST BODY, NOT THE FIRST ONE (2026-11-29).
+    // This test used to take `events.find(e => e.hasBody)` — whichever readable
+    // event happened to come first in the feed — and assert its body was over
+    // 200 characters. That made the assertion depend on FEED ORDER, not on the
+    // feature. The nightly of 2026-11-29 put a legitimate 174-character match
+    // preview first, and CI went red on both engines while the app was working
+    // exactly as designed. The previous night's first body was 1982 characters,
+    // which is why it had passed for weeks.
+    //
+    // Picking the longest body is deterministic and still meaningful: it always
+    // exercises the best article the pipeline produced, and the >200 assertion
+    // still fails loudly if the pipeline stops producing full text at all —
+    // which is the regression this test exists to catch.
     const events = await page.evaluate(async () => {
       const res = await fetch("/Min-BKH-app/data/app.json");
       const json = await res.json();
-      return (json.newsEvents ?? []).map((e: { id: string; body?: string }) => ({ id: e.id, hasBody: !!e.body }));
+      return (json.newsEvents ?? []).map((e: { id: string; body?: string }) => ({
+        id: e.id,
+        bodyLength: e.body?.length ?? 0,
+      }));
     });
-    const readable = events.find((e) => e.hasBody);
+    const readable = events.reduce<{ id: string; bodyLength: number } | null>(
+      (best, e) => (e.bodyLength > 0 && (!best || e.bodyLength > best.bodyLength) ? e : best),
+      null,
+    );
     if (!readable) test.skip(true, "no readable body in the current feed");
 
     await page.goto(`/#/nyheter?id=${encodeURIComponent(readable.id)}`);

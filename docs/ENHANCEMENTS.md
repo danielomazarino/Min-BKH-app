@@ -97,6 +97,24 @@ prove the gate, the contrast and the meta value — not that iOS honours the
 translucency, nor that the status text is white on every iOS version. This needs
 an iPhone check after deploy.
 
+### Follow-on: a data-dependent test went red on the same night
+
+The first CI run after this change failed on
+`e2e/news.spec.ts › a readable story opens with its full text in-app`. It was
+**not** caused by this change. The test took the *first* event in the feed that
+had a body and asserted it was over 200 characters, so it depended on feed
+order:
+
+| data commit | first readable body | result |
+|---|---|---|
+| `762b56e` (before the nightly) | 1982 chars | passed |
+| `bc7be69` (nightly 2026-11-29) | 174 chars | failed |
+
+The 174-character body is a legitimate match preview, so the app was working as
+designed. The test now picks the **longest** body instead of the first, which is
+deterministic and still fails loudly if the pipeline stops producing full text
+at all. Verified green on both Chromium and WebKit.
+
 ---
 
 ## E-024 · Five days of green pipelines, stale production — FIXED 2026-11-26
