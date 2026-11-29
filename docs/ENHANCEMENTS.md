@@ -163,6 +163,13 @@ two are continuous.
   the sampler exists at the top, is ≥12px, is opaque, is page-coloured, is
   `pointer-events: none` and sits above everything; and it follows the **kit**,
   not the system scheme, in both directions.
+- **Fade verified in pixels**, over a contrasting backdrop inserted at z 150 (above
+  the page, below the sampler). Measured a clean linear ramp — the band solid for
+  the full 12px, then `2 → 23 → 44 → … → 255` across exactly 24px, then fully
+  transparent; identical in the light kit in reverse. Two earlier measurements
+  were false failures of my own making: sampling magenta's *green* channel (which
+  is 0), and placing the probe *above* the sampler at z 250, which hid it. A bad
+  probe looks exactly like a broken feature.
 - **Pixels, not computed styles.** Screenshots at 3× DPR of the production build
   were decoded and sampled inside the band across all four scheme/kit
   combinations (dark scheme + home kit, dark + away, light + home, light + away).

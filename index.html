@@ -76,8 +76,22 @@
          It sits at the top of the viewport (below the system band, since the
          status-bar style is `default`), is `pointer-events: none`, and takes its
          colour from `--bg`, so it follows the kit with no JavaScript and is
-         correct on the very first paint. Read the full rationale in theme.css. -->
-    <div id="statusbar-sampler" aria-hidden="true"></div>
+         correct on the very first paint. Read the full rationale in theme.css.
+
+         THE BAND ITSELF CANNOT BE TRANSLUCENT. iOS 27 draws it as a single flat
+         colour — "gradients or translucency behind the status bar are no longer
+         possible" (WebKit 325807) — so a frosted shelf there is not buildable.
+         Apple's own suggested workaround in that report is "a flat band WITH A
+         SHORT FADE BELOW IT", which is what the two-layer sampler does: an
+         opaque color-band element that iOS samples, plus a group-level gradient
+         fading from the page colour into the content, so the band does not end on
+         a hard visible edge. The fade must live in the PARENT's mask: iOS samples
+         `background-color` of the top element, so fading it directly would make
+         the sampled colour itself wash out. -->
+    <div id="statusbar-sampler" aria-hidden="true">
+      <div id="statusbar-sampler-band"></div>
+      <div id="statusbar-sampler-fade"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/app/main.tsx"></script>
   </body>

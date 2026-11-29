@@ -254,6 +254,20 @@
    * it, so the floating controls keep their "no menu bar" look underneath. */
   --sampler-h: 12px;
 
+  /* How far the page-coloured band fades back into the content below it.
+   *
+   * The band ITSELF cannot be translucent — iOS 27 paints the status bar as a
+   * single flat colour and "gradients or translucency behind the status bar are
+   * no longer possible" (WebKit 325807). The reporter's own suggested workaround
+   * is "a flat band with a short fade below it", which is exactly this: the
+   * sampled colour stays solid at the top edge, and the visible transition to
+   * the page happens underneath it, so the band does not end on a hard line.
+   *
+   * Kept small on purpose. A long fade reads as heavy chrome; a short one reads
+   * as the page simply beginning. 24px is below the first content on every
+   * screen, so nothing is washed out. */
+  --sampler-fade: 24px;
+
   /* The band the sticky header occupies, mirroring --chrome-bottom. The sheet
      used to be bounded only by the nav, so a tall sheet slid UNDER the
      translucent header and its title vanished behind the blur — reported
@@ -501,17 +515,67 @@ a {
   pointer-events: none;
 }
 
-/* The sampler band itself. Opaque, page-coloured, above everything so it is
-   what iOS reads at the top edge. See --sampler-h for the full rationale. */
+/* THE STATUS-BAR SAMPLER — the element iOS reads to colour the system band.
+ *
+ * Three parts, and the split is load-bearing:
+ *
+ *   #statusbar-sampler        wrapper. No paint, no stacking context, no
+ *                             z-index, so the two children below can be
+ *                             ordered independently against the page.
+ *   #statusbar-sampler-band   the sampled element. Opaque, page-coloured,
+ *                             exactly --sampler-h tall, at y=0, z-index 200.
+ *   #statusbar-sampler-fade   the transition. A gradient from the page colour
+ *                             to transparent, directly under the band, z-index
+ *                             20 — ABOVE the scrolling content but BELOW the
+ *                             header (z 30), so the floating controls are never
+ *                             veiled by it.
+ *
+ * Why the fade is a separate element and not a gradient on the band: iOS
+ * samples the `background-color` of the top element. A gradient there would
+ * change or muddy the value it reads. Keeping the band flat and opaque
+ * guarantees the system band matches the page exactly; the fade starts below
+ * it, so it cannot be the top edge and is never sampled.
+ *
+ * This is Apple's own suggested workaround in WebKit 325807 — the band "is
+ * always one solid colour", so the best available is "a flat band with a short
+ * fade below it" rather than a translucent surface.
+ *
+ * `pointer-events: none` throughout: the strip is visible but steals no touch. */
 #statusbar-sampler {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
+  height: calc(var(--sampler-h) + var(--sampler-fade));
+  pointer-events: none;
+}
+
+#statusbar-sampler-band {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   height: var(--sampler-h);
+  /* ABOVE every layer: this is what iOS samples, so nothing may cover it. It
+     spans only y 0..--sampler-h, and the header starts below that, so it never
+     sits on a control. */
   z-index: 200;
   background: var(--bg);
-  pointer-events: none;
+}
+
+/* The short fade below the band, so it does not end on a hard visible edge.
+   `transparent` interpolates premultiplied, so fading a white page leaves no
+   grey cast in the middle of the ramp. */
+#statusbar-sampler-fade {
+  position: fixed;
+  top: var(--sampler-h);
+  left: 0;
+  right: 0;
+  height: var(--sampler-fade);
+  /* Above the scrolling content, below the header (z 30), so it softens content
+     passing under the band without tinting the floating controls. */
+  z-index: 20;
+  background-image: linear-gradient(to bottom, var(--bg), transparent);
 }
 
 /* The overlay is transparent, so only the controls themselves are tappable.

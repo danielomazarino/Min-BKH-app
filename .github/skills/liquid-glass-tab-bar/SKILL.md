@@ -374,6 +374,57 @@ Ship a dedicated sampler element:
   static metas keyed on `prefers-color-scheme`, each set to the page background,
   and treat any runtime update as an enhancement — never as the mechanism.
 
+#### The band can never be translucent — ship a short fade instead
+
+The most common request is "make it semi-transparent like the app". It **cannot**
+be done. Straight from WebKit 325807:
+
+> **"The band is always one solid colour; gradients or translucency behind the
+> status bar are no longer possible."**
+
+Do not spend cycles trying. What the same reporter recommends, and what looks
+right in practice, is **"a flat band with a short fade below it."** Three parts:
+
+```html
+<div id="statusbar-sampler" aria-hidden="true">
+  <div id="statusbar-sampler-band"></div>   <!-- the sampled element -->
+  <div id="statusbar-sampler-fade"></div>   <!-- the visible transition -->
+</div>
+```
+
+```css
+#statusbar-sampler { position: fixed; inset: 0 0 auto; pointer-events: none;
+  height: calc(var(--sampler-h) + var(--sampler-fade)); }
+
+#statusbar-sampler-band {                     /* what iOS samples */
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--sampler-h);                   /* >= 12px */
+  z-index: 200;                               /* above EVERYTHING */
+  background: var(--bg);                      /* opaque, flat, no gradient */
+}
+
+#statusbar-sampler-fade {                     /* what the eye reads */
+  position: fixed; top: var(--sampler-h); left: 0; right: 0;
+  height: var(--sampler-fade);                /* ~24px */
+  z-index: 20;                                /* below the header (z 30) */
+  background-image: linear-gradient(to bottom, var(--bg), transparent);
+}
+```
+
+Three rules that are each their own bug if broken:
+
+1. **The fade is a SEPARATE element, never a gradient on the band.** iOS samples
+   the band's `background-color`; a gradient there changes what it reads and the
+   system band stops matching the page.
+2. **The fade goes BELOW the floating header in z-order** (20 vs 30). Put it on
+   top and it veils the header controls — they look washed out and it is subtle
+   enough to be mistaken for a rendering fault.
+3. **Do not implement the fade as a mask on the wrapper.** Tried it: the band is
+   only 12px tall, so a mask fading *below* it has no band content left to fade
+   and paints nothing. The fade needs to be its own painted strip.
+
+Verify the ramp with pixels over a contrasting backdrop (see *Testing*).
+
 **An app with no theme toggle can get away with no sampler**, because its top
 edge is opaque `body` painted in the page colour and it follows
 `prefers-color-scheme` exclusively, so the sampled colour and the visible page
@@ -501,7 +552,12 @@ Each of these shipped to a real iPhone while passing every desktop test.
     sample and uses white on a light system scheme / black on a dark one — in
     *every* theme. This is the trap that makes a themed app look like it "ignores
     the theme" at the very top only.
-14. **"Semi-transparent" is often just a matched solid colour.** A user asking
+14. **The status-bar band cannot be translucent at all.** Not with
+    `backdrop-filter`, not with an alpha colour, not with `black-translucent`.
+    Current iOS paints one flat colour above the page. The reachable look is a
+    real fade *under* the band, which reads as translucency at a glance without
+    being it.
+15. **"Semi-transparent" is often just a matched solid colour.** A user asking
     for a translucent strip behind the clock may be describing an app whose band
     is the same colour as its page, so the join is invisible. The band is a single
     flat colour by design; translucency behind it is not possible.
@@ -635,6 +691,25 @@ expect(px(600, 15)).toEqual(/* page bg at 3x DPR */);
 Run it across **every scheme × theme combination** — including a theme that
 disagrees with the system scheme, which is the case that regresses silently.
 
+**To verify the fade, insert a backdrop between the page and the sampler.** A
+probe above the sampler (`z-index` 250 vs 200) hides the very thing you are
+measuring and reports a false failure; a probe below the page content shows
+nothing. Use something between them:
+
+```js
+await page.evaluate(() => {
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;top:0;left:0;right:0;height:120px;z-index:150;background:#ff00ff;pointer-events:none";
+  document.body.appendChild(d);
+});
+```
+
+Then scan y across band+fade and expect a flat value for `--sampler-h`, a linear
+ramp across `--sampler-fade`, then the backdrop colour untouched. **Pick the
+right channel**: magenta is `(255,0,255)`, so its *green* channel is 0 — reading
+that looks like a perfect fail. Use red (or the channel that actually differs
+from your page colour).
+
 **Assert the meta value.** `apple-mobile-web-app-status-bar-style` must be
 `default` — a one-line regression to `black-translucent` re-creates the opaque
 band and any shelf someone later "fixes" onto it.
@@ -720,4 +795,7 @@ Apply in this order; each step depends on the previous one.
 | Band ignores the app's theme but the page is right | the theme toggle disagrees with the system, and nothing page-coloured is at the top edge |
 | Band looks "semi-transparent" in another app | its opaque top edge is simply the same colour as its page |
 | Band changes only sometimes / when content hides | sampler is under 12px tall, or not the topmost layer |
+| Band is solid and the user wants it translucent | impossible on current iOS — ship a fade under the band |
+| Header buttons look washed out at the top | fade put above the header; drop it to z-index below |
+| Fade visible as a hard edge instead of a ramp | fade implemented as a mask on a 12px band, so nothing fades |
 | Taps near the top do nothing | header not `pointer-events: none` |

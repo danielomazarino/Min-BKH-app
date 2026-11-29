@@ -283,34 +283,51 @@ test.describe("Header", () => {
     // kit, which is the "solid white or solid black" band reported from the
     // device. So the sampler is load-bearing, not decoration.
     const sampler = await page.evaluate(() => {
-      const el = document.getElementById("statusbar-sampler");
-      if (!el) return null;
-      const cs = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
+      const band = document.getElementById("statusbar-sampler-band");
+      const fade = document.getElementById("statusbar-sampler-fade");
+      if (!band || !fade) return null;
+      const bcs = getComputedStyle(band);
+      const fcs = getComputedStyle(fade);
+      const headerZ = Number(getComputedStyle(document.querySelector(".app-header")!).zIndex);
       return {
-        height: r.height,
-        top: r.top,
-        bg: cs.backgroundColor,
-        position: cs.position,
-        pointerEvents: cs.pointerEvents,
-        zIndex: Number(cs.zIndex),
+        bandTop: band.getBoundingClientRect().top,
+        bandHeight: band.getBoundingClientRect().height,
+        bandBg: bcs.backgroundColor,
+        bandBgImage: bcs.backgroundImage,
+        bandPosition: bcs.position,
+        bandZ: Number(bcs.zIndex),
+        fadeTop: fade.getBoundingClientRect().top,
+        fadeBgImage: fcs.backgroundImage,
+        fadeZ: Number(fcs.zIndex),
+        pointerEvents: bcs.pointerEvents,
         pageBg: getComputedStyle(document.documentElement).backgroundColor,
+        headerZ,
       };
     });
 
     expect(sampler, "the status-bar sampler must exist").not.toBeNull();
     // 12px is the documented sampling threshold; a shorter band is not tracked.
-    expect(sampler!.height).toBeGreaterThanOrEqual(12);
-    expect(sampler!.top).toBe(0);
-    expect(sampler!.position).toBe("fixed");
-    // Opaque and page-coloured: a sampled colour is a single flat value, so a
-    // translucent band would be sampled as whatever it resolves to, not the page.
-    expect(sampler!.bg).toBe(sampler!.pageBg);
-    expect(sampler!.bg).not.toMatch(/rgba\(.*,\s*0\)$/);
-    // It must not swallow taps; it covers only a thin strip above the controls.
+    expect(sampler!.bandHeight).toBeGreaterThanOrEqual(12);
+    expect(sampler!.bandTop).toBe(0);
+    expect(sampler!.bandPosition).toBe("fixed");
     expect(sampler!.pointerEvents).toBe("none");
-    // Above every other layer, or iOS samples whatever is on top instead.
-    expect(sampler!.zIndex).toBeGreaterThanOrEqual(100);
+
+    // The BAND is the sampled element: opaque, exactly the page colour, and with
+    // NO gradient of its own.
+    expect(sampler!.bandBg).toBe(sampler!.pageBg);
+    expect(sampler!.bandBg).not.toMatch(/rgba\(.*,\s*0\)$/);
+    expect(sampler!.bandBgImage).toBe("none");
+
+    // Nothing may cover the band, or iOS samples that instead.
+    expect(sampler!.bandZ).toBeGreaterThanOrEqual(100);
+
+    // The FADE sits directly below the band and stays BEHIND the floating
+    // controls, so it softens content without tinting the buttons.
+    expect(sampler!.fadeTop).toBe(sampler!.bandHeight);
+    expect(sampler!.fadeBgImage).toContain("gradient");
+    expect(sampler!.fadeZ).toBeLessThan(sampler!.headerZ);
+    // ...but above the scrolling content it is softening.
+    expect(sampler!.fadeZ).toBeGreaterThanOrEqual(20);
   });
 
   test("the sampler follows the kit, not the system scheme", async ({ page }) => {
@@ -319,7 +336,7 @@ test.describe("Header", () => {
     // that used to leave a mismatched stripe.
     const read = async () => {
       const grid = await page.evaluate(() => {
-        const s = document.getElementById("statusbar-sampler")!;
+        const s = document.getElementById("statusbar-sampler-band")!;
         return {
           sampler: getComputedStyle(s).backgroundColor,
           page: getComputedStyle(document.documentElement).backgroundColor,
