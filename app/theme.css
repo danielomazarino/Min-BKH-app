@@ -79,6 +79,19 @@
      different, lighter-weight app than the bottom. The buttons are now 48px
      (see --header-btn) and the band grows to hold them with breathing room. */
   --header-h: 56px;
+
+  /* Extra breathing room between the iOS status-bar area and the floating
+     controls. TUNED FROM DEVICE SCREENSHOTS, not guessed.
+     With the web view extending under the status bar
+     (`status-bar-style=black-translucent`), the system glass band reaches
+     ~79pt from the top on the owner's iPhone (measured: the yellow nav band on
+     the home screen ends at y=210 device px on a 1041px-wide capture, scale
+     2.649 px/pt). `env(safe-area-inset-top)` only reports ~57pt, so the controls
+     were landing INSIDE the blur and reading poorly against it. This token
+     pushes them clear of the glass into clean page area.
+     Raise it if the buttons still touch the glass; lower it if the gap above
+     them looks too airy. */
+  --header-top-gap: 12px;
   /* The three floating header controls, sized AGAINST the tab bar rather than
      in isolation. The bar is 78px tall with 20px glyphs; a 48px button with a
      26px glyph is the same visual weight class, so the top and bottom chrome
@@ -230,7 +243,7 @@
   /* The band the floating header occupies, mirroring --chrome-bottom. With the
      web view extending under the status bar, `env(safe-area-inset-top)` is
      non-zero here, so content clears both the system bar and the controls. */
-  --chrome-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  --chrome-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + var(--header-top-gap));
 
   /* The visible gap between the header banner and a tall sheet's top edge.
      Requested from the iPhone (2026-10-09): the sheet used to stop EXACTLY at
@@ -447,10 +460,13 @@ a {
      three glass buttons carry any surface. `pointer-events: none` lets a
      touch that misses a button fall through to the page underneath. */
   position: fixed;
-  /* At the very top edge. With the web view extending under the status bar, the
-     system draws its glass over this strip — so the controls sit INSIDE that
-     glass, which is the native look, rather than below it. */
-  top: 0;
+  /* Below the system glass band, by an explicit tunable amount.
+     The web view DOES extend under the status bar (that is what makes the
+     native blur appear), but the ink is not where the glass ends — the band is
+     taller than `env(safe-area-inset-top)` reports, so the controls would sit
+     inside the blur and read badly against it. `--header-top-gap` is measured
+     from the device screenshots; see its definition. */
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-top-gap));
   left: 0;
   right: 0;
   z-index: 30;
@@ -466,8 +482,8 @@ a {
      both 6px, measured edge-to-edge of the VISIBLE glyphs, not the boxes.
      See .header-actions for the other half of the rule. */
   gap: 0;
-  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) var(--s4) 0;
+  height: var(--header-h);
+  padding: 0 var(--s4) 0;
   background: none;
   border-bottom: 0;
   pointer-events: none;

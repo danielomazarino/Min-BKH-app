@@ -279,12 +279,20 @@ test.describe("Header", () => {
         headerBgImage: hcs.backgroundImage,
         headerBorder: hcs.borderBottomWidth,
         headerFilter: hcs.backdropFilter || hcs.webkitBackdropFilter,
+        inset: parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--header-top-gap"),
+        ) || 0,
       };
     });
     // No strip element at all...
     expect(top.sampler, "no status-bar strip may exist — the OS paints it").toBe(false);
-    // ...the header sits at the very top edge...
-    expect(top.headerTop).toBe(0);
+    // ...the header sits clear of the system glass band. It is NOT at y=0: the
+    // web view extends under the status bar (that is what produces the native
+    // blur), but the glass band is TALLER than env(safe-area-inset-top) reports,
+    // so the controls would sit inside the blur and read badly against it.
+    // `--header-top-gap` is measured from device screenshots. The invariant is
+    // that the controls are below the inset, not that they are at the top.
+    expect(top.headerTop).toBeGreaterThanOrEqual(top.inset);
     // ...and nothing paint the strip: no colour, no gradient, no border, and
     // crucially no filter of our own (it would double the system's blur).
     expect(top.headerBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/);
