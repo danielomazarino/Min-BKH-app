@@ -20,26 +20,34 @@
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <!-- `default` — NOT `black-translucent`. Measured on the real device.
-         `black-translucent` was chosen so the page could paint its own glass
-         shelf under the clock (2026-11-29). It does not work, and the reason is
-         a platform change, not a CSS mistake:
-           - iOS 26.1+ draws the status bar as an OPAQUE system band ABOVE the
-             web layer. The page cannot paint there at all.
-           - `env(safe-area-inset-top)` consequently reports 0, so the shelf
-             computed to height 0 and only its 1px border-bottom rendered —
-             which is the "solid line" reported from the device.
-           - The band's colour is the system's, not ours: it read pure #fff in
-             BOTH kits, so no page colour could match it.
-         WebKit bugs 301994 (reopened regression), 317153 (`black-translucent`
-         deprecated by WebKit engineering on exactly these grounds) and 325807.
-         `default` is the non-deprecated value: it lets the system draw the band
-         and reserve the space, and it follows `theme-color` — which kitTheme.ts
-         keeps in sync with the page, so the band matches the app in both kits.
-         NOTE: this meta is read when the app is ADDED TO THE HOME SCREEN. An
-         already-installed icon keeps the old style until it is deleted and
-         re-added. WebKit 260508. -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- `black-translucent` — chosen so the WEB VIEW EXTENDS UNDER the status
+         bar, which is the only state in which the page can paint glass there.
+
+         Measured on the device screenshots (2026-11-30): the solid white/black
+         band occupied y 0..127px of a 1068px-wide capture, i.e. ~47pt — exactly
+         the iOS status bar. The web view therefore started BELOW it, with
+         `default`. A glass strip painted at the top of the page then sat UNDER
+         the system band instead of inside it, which is the "the blur is visible
+         but below the white/black" report.
+
+         The earlier failures with `black-translucent` do NOT contradict this.
+         Each of them also painted an OPAQUE or semi-opaque band across the top
+         edge, so even if the web view did extend under the bar, that overlay
+         covered the very area with a flat colour. `black-translucent` combined
+         with a TRANSPARENT `backdrop-filter` surface has never been tested.
+
+         Two consequences to keep in mind:
+           - With the content under the bar, the system draws its own scrim on
+             top. That is desired: it is the native Liquid Glass blur being
+             asked for. `env(safe-area-inset-top)` becomes non-zero here, which
+             is what `--chrome-top` and the header's padding already assume.
+           - This meta is read when the app is ADDED TO THE HOME SCREEN. An
+             already-installed icon keeps the old value until it is deleted and
+             re-added (WebKit 260508) — SO THE APP MUST BE REINSTALLED for this
+             to take effect. Without that, the old `default` behaviour persists
+             and the glass strip stays below the band.
+         -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Min BKH-app" />
     <!-- Relative, not "/icons/...". The app is deployed under a GitHub Pages
          PROJECT sub-path, so an origin-absolute path 404s on install. -->
@@ -63,27 +71,6 @@
     ></script>
   </head>
   <body>
-    <!-- THE STATUS-BAR STRIP IS REAL GLASS.
-         The requirement, in the user's words: "instead of black or white there
-         is transparent and the ios native liquid glass blur only".
-
-         Every earlier attempt painted a COLOUR there — opaque `var(--bg)`, then
-         an alpha over it. Both render flat, because a blur of a flat colour is
-         that flat colour. This strip declares `background: transparent` and lets
-         `backdrop-filter` do the work, so the page shows THROUGH it and the blur
-         applies to live content.
-
-         Two things it must never become:
-           - an opaque band  -> flat colour, the reported "solid black/white";
-           - inert with zero height -> only its border paints, the reported
-             "solid line only". Its height is an explicit token
-             (`--statusbar-h`), NOT `env(safe-area-inset-top)`, which is 0 on
-             iOS 26 and would collapse it.
-
-         `aria-hidden` + `pointer-events: none`: pure decoration, steals nothing. -->
-    <div id="statusbar-sampler" aria-hidden="true">
-      <div id="statusbar-sampler-glass"></div>
-    </div>
     <div id="root"></div>
     <script type="module" src="/app/main.tsx"></script>
   </body>

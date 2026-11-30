@@ -203,28 +203,6 @@ test.describe("Header", () => {
     expect(shelf.borderBottomWidth).toBe("0px");
   });
 
-  test("the status-bar style is the non-deprecated default, not black-translucent", async ({
-    page,
-  }) => {
-    // `black-translucent` was chosen so the page could paint glass under the
-    // clock. WebKit engineering deprecated it for precisely that reason (bug
-    // 317153: it "semantically can't work with dark mode and across different
-    // webpage styles"), and on 26.1+ it yields an opaque system band anyway.
-    //
-    // `default` lets the system draw the band and reserve the space, and it
-    // follows `theme-color` — which kitTheme.ts keeps in sync with the page, so
-    // the band matches the app in both kits. That is the only supported way.
-    //
-    // CAVEAT the test cannot cover: this meta is read when the app is ADDED TO
-    // THE HOME SCREEN (WebKit 260508). An installed icon keeps the old style
-    // until it is deleted and re-added, so a green run here does not prove the
-    // user's home screen changed.
-    const style = await page
-      .locator('meta[name="apple-mobile-web-app-status-bar-style"]')
-      .getAttribute("content");
-    expect(style).toBe("default");
-  });
-
   test("theme-color is declared per system scheme, matching the page background", async ({
     page,
   }) => {
@@ -272,77 +250,47 @@ test.describe("Header", () => {
     expect(pageBgForScheme.light).toBe("#ffffff");
   });
 
-  test("the status-bar strip is transparent glass, not a painted colour", async ({ page }) => {
-    // The requirement, in the user's words: "instead of black or white there is
-    // transparent and the ios native liquid glass blur only".
+  test("the app extends under the status bar and paints nothing there", async ({ page }) => {
+    // The fix is the META, not the CSS. `black-translucent` makes the web view
+    // extend under the status bar, so iOS draws its own Liquid Glass over our
+    // content: a native blur, with the clock picking black/white from the
+    // luminance behind it. That is the effect requested, supplied by the
+    // platform.
     //
-    // Every earlier attempt painted a COLOUR in this strip — opaque var(--bg),
-    // then an alpha over it. Both render flat, because a blur of a flat colour
-    // is that flat colour. So the assertions here are about what must NOT be
-    // there (any opaque/tinted background) and what MUST be (an active blur on
-    // a transparent surface).
-    const glass = await page.evaluate(() => {
-      const wrap = document.getElementById("statusbar-sampler");
-      const pane = document.getElementById("statusbar-sampler-glass");
-      if (!wrap || !pane) return null;
-      const wcs = getComputedStyle(wrap);
-      const pcs = getComputedStyle(pane);
-      const wRect = wrap.getBoundingClientRect();
+    // Measured before the change: with `default` the solid band occupied
+    // y 0..127px of a 1068px-wide capture (~47pt, exactly the status bar) and
+    // the web view started BELOW it — which is why a page-painted strip appeared
+    // "under the white/black" instead of inside it.
+    //
+    // So the correct state is: the right meta, and NO element painted at the top
+    // edge. A `backdrop-filter` of our own would blur the system's blur.
+    const style = await page
+      .locator('meta[name="apple-mobile-web-app-status-bar-style"]')
+      .getAttribute("content");
+    expect(style).toBe("black-translucent");
+
+    const top = await page.evaluate(() => {
+      const header = document.querySelector(".app-header")!;
+      const hcs = getComputedStyle(header);
       return {
-        top: wRect.top,
-        height: wRect.height,
-        position: wcs.position,
-        pointerEvents: wcs.pointerEvents,
-        zIndex: Number(wcs.zIndex),
-        // The pane must be transparent — this is the core requirement.
-        paneBg: pcs.backgroundColor,
-        backdrop: pcs.backdropFilter || pcs.webkitBackdropFilter,
+        sampler: document.getElementById("statusbar-sampler") !== null,
+        headerTop: header.getBoundingClientRect().top,
+        headerBg: hcs.backgroundColor,
+        headerBgImage: hcs.backgroundImage,
+        headerBorder: hcs.borderBottomWidth,
+        headerFilter: hcs.backdropFilter || hcs.webkitBackdropFilter,
       };
     });
-
-    expect(glass, "the status-bar glass strip must exist").not.toBeNull();
-    // At the very top edge, with a real height. NOT derived from
-    // env(safe-area-inset-top), which is 0 on iOS 26 and would collapse it —
-    // that is the bug that produced the "solid line only" report.
-    expect(glass!.top).toBe(0);
-    expect(glass!.height).toBeGreaterThan(0);
-    expect(glass!.position).toBe("fixed");
-    expect(glass!.pointerEvents).toBe("none");
-
-    // TRANSPARENT. Any solid colour here is the reported "solid black/white".
-    expect(glass!.paneBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/);
-    // ...carrying a real blur, which is the only thing painting the strip.
-    expect(glass!.backdrop).toContain("blur");
-
-    // Above the scrolling content, so it samples live content.
-    expect(glass!.zIndex).toBeGreaterThanOrEqual(100);
-  });
-
-  test("the glass hairline follows the kit, so it is visible on both pages", async ({ page }) => {
-    // The strip itself is transparent in both kits — that is the point. What
-    // must change is the one hairline at its bottom edge: a white line vanishes
-    // on the white (away) page, and a dark line vanishes on the black (home)
-    // page. Without this the glass has no terminating edge and reads as a smear.
-    const hairline = () =>
-      page.evaluate(() => {
-        const el = document.getElementById("statusbar-sampler-glass")!;
-        return getComputedStyle(el).borderBottomColor;
-      });
-
-    await page.evaluate(() => localStorage.removeItem("minbkh.kit-theme:v1"));
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-
-    const dark = await hairline();
-    // A light hairline on the dark kit.
-    expect(dark).not.toBe("rgba(0, 0, 0, 0.08)");
-
-    await page.getByTestId("kit-toggle").click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    const light = await hairline();
-    // A dark hairline on the light kit.
-    expect(light).toBe("rgba(0, 0, 0, 0.08)");
-    expect(light).not.toBe(dark);
+    // No strip element at all...
+    expect(top.sampler, "no status-bar strip may exist — the OS paints it").toBe(false);
+    // ...the header sits at the very top edge...
+    expect(top.headerTop).toBe(0);
+    // ...and nothing paint the strip: no colour, no gradient, no border, and
+    // crucially no filter of our own (it would double the system's blur).
+    expect(top.headerBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/);
+    expect(top.headerBgImage).toBe("none");
+    expect(top.headerBorder).toBe("0px");
+    expect(top.headerFilter).toBe("none");
   });
 
   test("choosing a kit points every theme-color meta at that kit", async ({ page }) => {
