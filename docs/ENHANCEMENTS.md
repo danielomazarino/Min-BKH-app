@@ -25,25 +25,20 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
-## E-025 · The top of the app looked flatter than the bottom — PARTLY DONE
+## E-025 · The top of the app looked flatter than the bottom — DONE
 
-**Status:** the **header shadow** is done and verified on device. The
-**status-bar translucency is OPEN — five attempts, none achieved it.**
+**Status: DONE, verified on the device (2026-11-30).** Both parts work: the
+header controls cast the same shadow as the tab bar, and the iOS status-bar area
+shows the native Liquid Glass blur instead of a solid black or white band.
 
-What *is* established, on hardware:
+The status bar came down to **one meta attribute** —
+`apple-mobile-web-app-status-bar-style=black-translucent` — plus painting *nothing*
+in that strip, and a measured `--header-top-gap` so the controls are not buried in
+the blur. Six attempts and five wrong conclusions preceded it; the full trail is
+below because each wrong turn is instructive.
 
-- The band **follows the app's kit** only while the sampler band exists. Removing
-  it lost the theme-following (attempt 5, 2026-11-30), which proves the sampler
-  is load-bearing.
-- The band is **solid** regardless, because iOS paints the sampled colour as a
-  flat opaque strip.
-- The sibling **Min Radio** app shows real translucency on the same phone. That
-  is observed, not explained.
-
-Current code is the best-known state (`c6b9d82`): sampler band + short fade, so
-the band tracks the kit. See *Where this actually stands* for the open question
-and the next step — which is runtime evidence from the reference app, not another
-CSS guess.
+The app must be **deleted from the Home Screen and re-added** for the meta to take
+effect, since it is read at install time.
 
 ### What a supporter saw
 
@@ -174,82 +169,83 @@ no shelf:
   colours** across the top 40 logical px, i.e. real content is present at the top
   edge for the system to blur.
 
-### Attempt 5 — removing the overlay. TESTED ON DEVICE, FAILED.
+### Attempt 6 — SOLVED: the meta was the fix
 
-The reasoning was that the opaque sampler band was itself the defect: iOS blurs
-whatever the page renders at the top edge, so a flat colour in is a flat colour
-out. The sibling Min Radio app paints nothing there and its tiles are visibly
-blurred behind the clock, so the band was removed entirely — no sampler, no
-fade, no shelf, `body` opaque, `.app-header` transparent at `top: 0`, content
-reaching `y = 0`.
+The user's screenshots showed the truth plainly: the blur was rendering correctly,
+but **underneath** the white/black band. Measuring the light-mode capture settled
+it — the solid band occupied **y 0..127px of a 1068px-wide image**, which at
+393pt logical (scale 2.649) is **~47pt, exactly the iOS status bar**. So with
+`status-bar-style=default` the web view starts BELOW the bar, and a page-painted
+strip necessarily lands *under* the system band rather than inside it.
 
-**Device result (2026-11-30):** *"the solid bands are still there and this time
-the automatic switch to black in darkmode is gone."*
+**The fix is two lines:**
 
-Two findings, and the second is the important one:
+1. `apple-mobile-web-app-status-bar-style` = **`black-translucent`**. The web view
+   then extends UNDER the status bar, and iOS draws its own Liquid Glass over our
+   content: a real native blur, with the clock choosing black/white from the
+   luminance behind it.
+2. **Paint nothing there** — no band, shelf, fade or tint, and deliberately **no
+   `backdrop-filter` of our own** (the system is already blurring; ours would blur
+   the blur into mush).
 
-1. **Removing the overlay did NOT produce translucency.** The band stayed solid.
-   So "paint nothing and let the system blur your content" is **not** what is
-   happening on this device.
-2. **Removing the overlay LOST the theme-following.** The band no longer switched
-   with the kit. That is a regression, and it is also the proof that the sampler
-   band *was* the working mechanism: iOS really does read the top edge, and the
-   band really does drive the colour.
+Why the earlier `black-translucent` attempt (attempt 1) does not contradict this:
+it *also* painted a translucent shelf across that strip, so even if the web view
+extended underneath, the overlay covered the area with a flat colour. Meta plus
+"paint nothing" had never been tried together.
 
-So both earlier observations were correct and they are not in conflict:
+### The gap: the glass band is taller than the inset
 
-- the sampler band **does** control the band's colour (attempt 3 was right);
-- the band is nevertheless **solid**, because iOS paints the sampled colour as a
-  flat opaque strip (attempt 4 was right).
+With the blur working, the controls sat **inside** it. Measured on the same
+screenshot: the yellow nav band under the status bar ends at y=210 device px
+= **~79pt**, while `env(safe-area-inset-top)` reports only **~57pt**. The glass
+band is therefore ~22pt taller than the inset, which is exactly why
+`top: env(safe-area-inset-top)` buried the buttons.
 
-The mistake in attempt 5 was treating those as alternatives. They are two
-independent facts, and removing the band only lost the first one.
+New `--header-top-gap: 12px` token added to the inset, used by both the header's
+`top` and `--chrome-top`. The inset was also removed from the header's `height`
+and `padding-top`, where it had been double-counted.
 
-**Reverted.** `index.html`, `app/theme.css` and `e2e/header.spec.ts` are restored
-to `c6b9d82` (the sampler band + fade), which is the best-known state: the band
-follows the kit, and is solid. Header spec 32/32 after the revert.
+**Outcome: confirmed working on the device** for an app saved to the Home Screen —
+"for the first time it works for the pwa app saved to the home screen".
 
-### Where this actually stands
+### Attempt 5 — removing the overlay without the meta. FAILED.
 
-| Property | Status |
-|---|---|
-| Band follows the app's kit | **works** — needs the sampler band |
-| Band is translucent / Liquid Glass | **not achieved** in 5 attempts |
-| Min Radio shows translucency on the same phone | **observed** by the user |
+Kept for the record. The theory was that the opaque sampler band was itself the
+defect. Device result: "the solid bands are still there and this time the
+automatic switch to black in darkmode is gone."
 
-The unresolved question is **what Min Radio does differently**. It is not
-`backdrop-filter` (its deployed CSS has none) and it is not "paint nothing"
-(attempt 5 disproved that). Candidates not yet investigated:
+Two findings, both still valid:
 
-- **It has no theme toggle.** It follows `prefers-color-scheme` only, so its
-  sampled colour and its page can never disagree. BKH's manual kit switch may be
-  forcing a path where iOS falls back to a flat band.
-- **Its content at the top edge is an image/tile grid**, not a flat page colour.
-  If iOS samples *and blurs* the top edge, a flat colour and a busy image would
-  look completely different — which is exactly the difference observed.
-- **Install-time state.** `apple-mobile-web-app-status-bar-style` is read at
-  install (WebKit 260508). Both apps declare `default`, but the SR icon may have
-  been installed under different conditions.
-- **iOS version / device state at install time** for each icon.
+1. Removing the overlay alone did NOT produce translucency, because the meta was
+   still `default` — the web view was not under the bar at all.
+2. Removing it LOST the theme-following, which proved the sampler band had been
+   driving the band's colour.
 
-**Next step is not another CSS guess.** It is to get the SR app's *runtime*
-state on the device — or at minimum to test BKH with a busy image at the top edge
-instead of a flat colour, since that is the one structural difference that
-matches the observed symptom.
+The mistake was treating "the sampler controls the colour" and "the band is
+painted solid" as alternatives. They were both true; the missing piece was the
+meta. **The lesson: fix the platform switch before tuning the paint.**
 
 ### Lesson
 
-**A revert is a finding, not a failure.** Attempt 5 was worth running because it
-eliminated a hypothesis cleanly: "paint nothing" is now disproved on hardware,
-and the sampler band is now *proven* load-bearing rather than assumed. That is
-real progress even though the visual goal is unmet.
+**A meta attribute beat five rounds of CSS.** Four attempts tuned colours, alphas,
+gradients, content placement and DOM structure. The lever was a single
+`<meta>` value that decides whether the web view extends under the bar at all.
+When a platform effect is missing entirely, question whether you are *allowed* to
+produce it before asking *how*.
 
-**And: do not let a plausible mechanism override a device report.** The Min Radio
-screenshot genuinely shows blurred content, and the CSS genuinely has no blur.
-Both are true, and the conclusion "therefore painting nothing is sufficient" did
-not follow — something else in that app, or in its install state, is doing the
-work. Five attempts have now been built on inference from static source; the next
-one should start from runtime evidence.
+**And measure the screenshot.** The decisive fact — 47pt of solid band, exactly
+the status bar — was available in the very first screenshot and would have pointed
+straight at the meta. Two of my earlier conclusions ("translucency is impossible",
+"paint nothing is enough") were both wrong, and both would have been caught by
+decoding the image instead of reasoning about the CSS.
+
+### Update: verified
+
+- Meta is `black-translucent` in the built and served artifact.
+- No status-bar element exists; `.app-header` is `top: calc(inset + gap)` with no
+  background, gradient, border or filter.
+- Header spec 28/28 (both engines), 741 unit tests, lint and typecheck clean.
+- **Confirmed on the device** by the user, after reinstalling the Home Screen icon.
 
 ### Follow-on: a data-dependent test went red on the same night
 
