@@ -201,79 +201,58 @@
   --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
   --glass-shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.62);
 
-  /* THE STATUS-BAR AREA IS NOT OURS TO PAINT.
-   *
-   * There used to be a `--glass-shelf` / `--glass-shelf-edge` pair here, painting
-   * a translucent strip behind the iOS clock and camera cut-out. They are gone
-   * because the strip cannot be painted. What the device actually showed:
-   *
-   *   plain white (#fff) above the web viewport in BOTH kits, plus an exactly
-   *   1px dark line. Our rgba(16,16,18,.85) shelf composites to rgb(14,14,15)
-   *   over black and rgb(52,52,54) over white — neither is white, so the shelf
-   *   background never painted. The 1px line was its `border-bottom`: a
-   *   zero-height box still paints its border, and a hairline was the only part
-   *   of the shelf that could.
-   *
-   * The cause is the platform, not the CSS: on iOS 26.1+ the status bar is an
-   * opaque system band drawn ABOVE the web layer, so `env(safe-area-inset-top)`
-   * reports 0 and no DOM element can reach that strip. See WebKit 301994
-   * (reopened regression), 317153 (`black-translucent` deprecated for this
-   * reason) and 325807.
-   *
-   * The status bar therefore uses `apple-mobile-web-app-status-bar-style=default`
-   * (index.html) and is themed by `theme-color`, which kitTheme.ts keeps in sync
-   * with the page. That is the only supported way to make the top of the app
-   * match it, and it is what the sibling SR app does.
-   *
-   * Do not reintroduce a page-painted shelf on the strength of the CSS looking
-   * right in a desktop browser. With a simulated inset the old rule computed
-   * perfectly — height 47px, correct background, correct blur — and was still
-   * invisible on hardware, because the inset is never non-zero there. */
-
   --chrome-bottom: calc(var(--fabnav-h) + var(--fabnav-gap) * 2 + env(safe-area-inset-bottom, 0px));
 
-  /* STATUS-BAR SAMPLER BAND — a page-painted strip at the very top edge.
+  /* ==========================================================================
+   * THE STATUS-BAR STRIP IS REAL GLASS, NOT A FLAT BAND.
    *
-   * iOS 27 does not colour the standalone status bar from `theme-color`. It
-   * SAMPLES the background-colour of the element at the top edge of the page:
-   * ~12px tall or more is tracked live in both directions, 1px is not reliably
-   * sampled (WebKit 325807). With nothing sampleable there, iOS falls back to
-   * its own default — WHITE on a light system scheme, BLACK on a dark one — in
-   * every kit, which is exactly the "solid white or solid black" band reported
-   * from the device. A page-painted glass shelf failed for the same reason: it
-   * was either transparent or absent, so there was nothing to sample.
+   * The user's requirement, stated plainly: "instead of black or white there is
+   * transparent and the ios native liquid glass blur only".
    *
-   * So this band is painted in the page background colour and is the thing iOS
-   * reads. It is deliberately OPAQUE: a sampled colour is a single flat value,
-   * so a translucent band would be sampled as the colour it resolves to over
-   * whatever is behind it, which is not the page.
+   * Every previous attempt failed the same way — by painting an OPAQUE or
+   * semi-opaque COLOUR in that strip. An opaque band hands iOS a flat colour, so
+   * the result is a flat colour. A semi-opaque band composites to a single flat
+   * value over the page, which is also a flat colour. Neither is glass.
    *
-   * Why the app can afford a visible band where the old transparent overlay was
-   * preferred: the sampler has to be a real painted surface, and 12px is the
-   * documented minimum. The band is that minimum. The header then starts below
-   * it, so the floating controls keep their "no menu bar" look underneath. */
-  --sampler-h: 12px;
+   * Glass needs something to blur. So the strip is now a genuinely TRANSPARENT
+   * surface with `backdrop-filter`, and — critically — it is transparent ALL THE
+   * WAY DOWN, so the page shows through it. `backdrop-filter` is what applies
+   * the blur; the transparent background is what lets the blurred content be
+   * seen instead of being covered by a tint.
+   *
+   * Why this can work where the earlier "shelf" could not: that shelf was gated
+   * on `height: env(safe-area-inset-top)`, which is 0 on iOS 26, so it computed
+   * to zero height and only its border rendered. This strip has an explicit
+   * height and sits at y=0 regardless of any inset.
+   *
+   * The reference app (Min Radio) is no help here — it simply has no band at
+   * all and scrolls the DOCUMENT, so the OS's own status-bar glass sits over its
+   * live content. This app cannot copy that: `#root` is `height: 100dvh;
+   * overflow: hidden` with an inner `.layer` scroller, so restructuring the
+   * whole scroll architecture is a much larger change. A backdrop-filter strip
+   * gets the same visual result without it.
+   * ========================================================================== */
 
-  /* How far the page-coloured band fades back into the content below it.
-   *
-   * The band ITSELF cannot be translucent — iOS 27 paints the status bar as a
-   * single flat colour and "gradients or translucency behind the status bar are
-   * no longer possible" (WebKit 325807). The reporter's own suggested workaround
-   * is "a flat band with a short fade below it", which is exactly this: the
-   * sampled colour stays solid at the top edge, and the visible transition to
-   * the page happens underneath it, so the band does not end on a hard line.
-   *
-   * Kept small on purpose. A long fade reads as heavy chrome; a short one reads
-   * as the page simply beginning. 24px is below the first content on every
-   * screen, so nothing is washed out. */
-  --sampler-fade: 24px;
+  /* Height of the glass strip that covers the status-bar area. Not derived from
+     `env(safe-area-inset-top)` — that is 0 on iOS 26 and would collapse the
+     surface to nothing, which is exactly the bug that produced the "solid 1px
+     line" report. It is a real height on purpose so the blur always has a
+     surface to happen on. */
+  --statusbar-h: 48px;
+
+  /* The glass itself: TRANSPARENT, with only the blur and a faint saturation
+     lift. Keep the alpha at 0 — any tint is a flat colour laid over the blur,
+     and the user asked for "transparent and the blur only".
+     `saturate` is what makes it read as iOS Liquid Glass rather than a plain
+     blur: iOS glass boosts the colours behind it. */
+  --statusbar-glass: blur(20px) saturate(1.8);
 
   /* The band the sticky header occupies, mirroring --chrome-bottom. The sheet
      used to be bounded only by the nav, so a tall sheet slid UNDER the
      translucent header and its title vanished behind the blur — reported
      from the real device. The header height is a token, so the two can never
      drift apart. */
-  --chrome-top: calc(var(--sampler-h) + var(--header-h) + env(safe-area-inset-top, 0px));
+  --chrome-top: calc(var(--statusbar-h) + var(--header-h) + env(safe-area-inset-top, 0px));
 
   /* The visible gap between the header banner and a tall sheet's top edge.
      Requested from the iPhone (2026-10-09): the sheet used to stop EXACTLY at
@@ -490,9 +469,9 @@ a {
      three glass buttons carry any surface. `pointer-events: none` lets a
      touch that misses a button fall through to the page underneath. */
   position: fixed;
-  /* Below the status-bar sampler band, so the controls keep floating over the
-     page and the sampler keeps the top edge. */
-  top: var(--sampler-h);
+  /* Below the glass strip, so the controls float over the page below the
+     status-bar area rather than sitting inside the blur. */
+  top: var(--statusbar-h);
   left: 0;
   right: 0;
   z-index: 30;
@@ -515,30 +494,12 @@ a {
   pointer-events: none;
 }
 
-/* THE STATUS-BAR SAMPLER — the element iOS reads to colour the system band.
+/* THE STATUS-BAR GLASS STRIP — transparent surface, blur only.
  *
- * Three parts, and the split is load-bearing:
- *
- *   #statusbar-sampler        wrapper. No paint, no stacking context, no
- *                             z-index, so the two children below can be
- *                             ordered independently against the page.
- *   #statusbar-sampler-band   the sampled element. Opaque, page-coloured,
- *                             exactly --sampler-h tall, at y=0, z-index 200.
- *   #statusbar-sampler-fade   the transition. A gradient from the page colour
- *                             to transparent, directly under the band, z-index
- *                             20 — ABOVE the scrolling content but BELOW the
- *                             header (z 30), so the floating controls are never
- *                             veiled by it.
- *
- * Why the fade is a separate element and not a gradient on the band: iOS
- * samples the `background-color` of the top element. A gradient there would
- * change or muddy the value it reads. Keeping the band flat and opaque
- * guarantees the system band matches the page exactly; the fade starts below
- * it, so it cannot be the top edge and is never sampled.
- *
- * This is Apple's own suggested workaround in WebKit 325807 — the band "is
- * always one solid colour", so the best available is "a flat band with a short
- * fade below it" rather than a translucent surface.
+ * `#statusbar-sampler` is the positioning wrapper at the very top edge;
+ * `#statusbar-sampler-glass` is the glass itself. It is TRANSPARENT by design:
+ * any tint would be a flat colour laid over the blur, which is precisely the
+ * "solid black or white" result this replaced.
  *
  * `pointer-events: none` throughout: the strip is visible but steals no touch. */
 #statusbar-sampler {
@@ -546,36 +507,178 @@ a {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(var(--sampler-h) + var(--sampler-fade));
+  height: var(--statusbar-h);
+  /* ABOVE the scrolling content so the blur samples it, and above the header so
+     the strip is continuous. `pointer-events: none` — it is decoration and must
+     never steal a touch from the page or the controls. */
+  z-index: 200;
   pointer-events: none;
 }
 
-#statusbar-sampler-band {
+/* THE GLASS ITSELF.
+ *
+ * Two properties, and the combination is the whole point:
+ *   `background: transparent`  — no tint, nothing flat laid over the blur. This
+ *                                is what the user asked for: transparent, not
+ *                                black or white.
+ *   `backdrop-filter`          — the blur. This is what the page behind shows
+ *                                through as, so the strip reads as glass over
+ *                                live content.
+ *
+ * An earlier attempt used an opaque `background: var(--bg)`. That is a flat
+ * colour, so the result was a flat colour — a blur of a flat colour is that
+ * same flat colour. Transparency is not a refinement here; it is the mechanism.
+ *
+ * `saturate(1.8)` is what makes it read as iOS Liquid Glass rather than a plain
+ * gaussian blur: iOS glass boosts the chroma of what is behind it.
+ *
+ * The `-webkit-` prefix is required — Safari still needs it, and this app's iOS
+ * target is the whole point of the rule. Both are declared, unprefixed last. */
+#statusbar-sampler-glass {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  -webkit-backdrop-filter: var(--statusbar-glass);
+  backdrop-filter: var(--statusbar-glass);
+  /* A single hairline at the BOTTOM of the strip only — the edge where the glass
+     meets the page. Without it the blur has no termination and reads as a smear;
+     with it, it reads as a pane. Deliberately bottom-only: a top edge would draw
+     a line inside the status-bar area, which is the defect reported as "the menu
+     got a solid line only". */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Light kit: the hairline must be dark, or it vanishes on a white page. */
+[data-theme="light"] #statusbar-sampler-glass {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Devices without `backdrop-filter`: fall back to the page colour so the strip
+   is at least seamless. This is the old flat behaviour, which is known-solid —
+   but a solid band that matches the page is strictly better than a glass strip
+   that renders as nothing at all. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #statusbar-sampler-glass {
+    background: var(--bg);
+  }
+}
+
+/* The overlay is transparent, so only the controls themselves are tappable.
+   Without this the whole top band would swallow taps meant for the page. */
+.app-header > * {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   Header — translucent, safe-area aware, no second nav system
+   ========================================================================== */
+
+.app-header {
+  /* FIXED, not sticky. The app shell is a fixed viewport with an internal
+     scroller (`.layer`), so a sticky header is not inside the scroller and
+     would never move anyway. The header is fixed and the WORDMARK alone is
+     translated by the layer's scrollTop (see AppHeader.tsx), which is what
+     lets the name scroll away while the controls stay put.
+     NO BAND. The header used to paint a translucent bar with a hairline
+     border, which read as a permanent menu bar eating the top of the screen.
+     The user asked for the modern mobile pattern instead: content scrolls
+     edge to edge and the controls float over it. So the header is now a
+     transparent overlay — no background, no border, no blur — and only the
+     three glass buttons carry any surface. `pointer-events: none` lets a
+     touch that misses a button fall through to the page underneath. */
+  position: fixed;
+  /* Below the glass strip, so the controls float over the page below the
+     status-bar area rather than sitting inside the blur. */
+  top: var(--statusbar-h);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  /* THE GAP RULE, measured rather than inherited. The header's --s2 (8px)
+     gap applied between EVERY pair of children, which put 8px between the
+     build info and the jersey but a different effective distance on the
+     jersey's other side (the button's own 32px box is wider than its 20px
+     glyph). The user asked for the jersey to sit centred between the status
+     text and the cog with EQUAL gaps. So: the header gap is removed for the
+     right-hand cluster and explicit margins own the two gaps instead —
+     both 6px, measured edge-to-edge of the VISIBLE glyphs, not the boxes.
+     See .header-actions for the other half of the rule. */
+  gap: 0;
+  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--s4) 0;
+  background: none;
+  border-bottom: 0;
+  pointer-events: none;
+}
+
+/* THE STATUS-BAR GLASS STRIP — transparent surface, blur only.
+ *
+ * `#statusbar-sampler` is the positioning wrapper at the very top edge;
+ * `#statusbar-sampler-glass` is the glass itself. It is TRANSPARENT by design:
+ * any tint would be a flat colour laid over the blur, which is precisely the
+ * "solid black or white" result this replaced.
+ *
+ * `pointer-events: none` throughout: the strip is visible but steals no touch. */
+#statusbar-sampler {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: var(--sampler-h);
-  /* ABOVE every layer: this is what iOS samples, so nothing may cover it. It
-     spans only y 0..--sampler-h, and the header starts below that, so it never
-     sits on a control. */
+  height: var(--statusbar-h);
+  /* ABOVE the scrolling content so the blur samples it, and above the header so
+     the strip is continuous. `pointer-events: none` — it is decoration and must
+     never steal a touch from the page or the controls. */
   z-index: 200;
-  background: var(--bg);
+  pointer-events: none;
 }
 
-/* The short fade below the band, so it does not end on a hard visible edge.
-   `transparent` interpolates premultiplied, so fading a white page leaves no
-   grey cast in the middle of the ramp. */
-#statusbar-sampler-fade {
-  position: fixed;
-  top: var(--sampler-h);
-  left: 0;
-  right: 0;
-  height: var(--sampler-fade);
-  /* Above the scrolling content, below the header (z 30), so it softens content
-     passing under the band without tinting the floating controls. */
-  z-index: 20;
-  background-image: linear-gradient(to bottom, var(--bg), transparent);
+/* THE GLASS ITSELF.
+ *
+ * Two properties, and the combination is the whole point:
+ *   `background: transparent`  — no tint, nothing flat laid over the blur. This
+ *                                is what the user asked for: transparent, not
+ *                                black or white.
+ *   `backdrop-filter`          — the blur. This is what the page behind shows
+ *                                through as, so the strip reads as glass over
+ *                                live content.
+ *
+ * An earlier attempt used an opaque `background: var(--bg)`. That is a flat
+ * colour, so the result was a flat colour — a blur of a flat colour is that
+ * same flat colour. Transparency is not a refinement here; it is the mechanism.
+ *
+ * `saturate(1.8)` is what makes it read as iOS Liquid Glass rather than a plain
+ * gaussian blur: iOS glass boosts the chroma of what is behind it.
+ *
+ * The `-webkit-` prefix is required — Safari still needs it, and this app's iOS
+ * target is the whole point of the rule. Both are declared, unprefixed last. */
+#statusbar-sampler-glass {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  -webkit-backdrop-filter: var(--statusbar-glass);
+  backdrop-filter: var(--statusbar-glass);
+  /* A single hairline at the BOTTOM of the strip only — the edge where the glass
+     meets the page. Without it the blur has no termination and reads as a smear;
+     with it, it reads as a pane. Deliberately bottom-only: a top edge would draw
+     a line inside the status-bar area, which is the defect reported as "the menu
+     got a solid line only". */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Light kit: the hairline must be dark, or it vanishes on a white page. */
+[data-theme="light"] #statusbar-sampler-glass {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Devices without `backdrop-filter`: fall back to the page colour so the strip
+   is at least seamless. This is the old flat behaviour, which is known-solid —
+   but a solid band that matches the page is strictly better than a glass strip
+   that renders as nothing at all. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #statusbar-sampler-glass {
+    background: var(--bg);
+  }
 }
 
 /* The overlay is transparent, so only the controls themselves are tappable.

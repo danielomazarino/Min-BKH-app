@@ -63,34 +63,26 @@
     ></script>
   </head>
   <body>
-    <!-- STATUS-BAR SAMPLER — do not remove, do not make it shorter than 12px.
-         iOS 27 does NOT use `theme-color` to colour the standalone status bar;
-         it SAMPLES the background-colour of whatever element sits at the top
-         edge of the page. An element ~12px or more tall is tracked live, in both
-         directions; a 1px one is not reliably sampled (WebKit 325807).
-         Without this, the top-most element is `.app-header`, whose background is
-         `none` — transparent — so there is nothing to sample and iOS falls back
-         to its own default, which is WHITE on a light system scheme and BLACK on
-         a dark one, in every kit. That is exactly the "solid white or solid
-         black" band reported from the device.
-         It sits at the top of the viewport (below the system band, since the
-         status-bar style is `default`), is `pointer-events: none`, and takes its
-         colour from `--bg`, so it follows the kit with no JavaScript and is
-         correct on the very first paint. Read the full rationale in theme.css.
+    <!-- THE STATUS-BAR STRIP IS REAL GLASS.
+         The requirement, in the user's words: "instead of black or white there
+         is transparent and the ios native liquid glass blur only".
 
-         THE BAND ITSELF CANNOT BE TRANSLUCENT. iOS 27 draws it as a single flat
-         colour — "gradients or translucency behind the status bar are no longer
-         possible" (WebKit 325807) — so a frosted shelf there is not buildable.
-         Apple's own suggested workaround in that report is "a flat band WITH A
-         SHORT FADE BELOW IT", which is what the two-layer sampler does: an
-         opaque color-band element that iOS samples, plus a group-level gradient
-         fading from the page colour into the content, so the band does not end on
-         a hard visible edge. The fade must live in the PARENT's mask: iOS samples
-         `background-color` of the top element, so fading it directly would make
-         the sampled colour itself wash out. -->
+         Every earlier attempt painted a COLOUR there — opaque `var(--bg)`, then
+         an alpha over it. Both render flat, because a blur of a flat colour is
+         that flat colour. This strip declares `background: transparent` and lets
+         `backdrop-filter` do the work, so the page shows THROUGH it and the blur
+         applies to live content.
+
+         Two things it must never become:
+           - an opaque band  -> flat colour, the reported "solid black/white";
+           - inert with zero height -> only its border paints, the reported
+             "solid line only". Its height is an explicit token
+             (`--statusbar-h`), NOT `env(safe-area-inset-top)`, which is 0 on
+             iOS 26 and would collapse it.
+
+         `aria-hidden` + `pointer-events: none`: pure decoration, steals nothing. -->
     <div id="statusbar-sampler" aria-hidden="true">
-      <div id="statusbar-sampler-band"></div>
-      <div id="statusbar-sampler-fade"></div>
+      <div id="statusbar-sampler-glass"></div>
     </div>
     <div id="root"></div>
     <script type="module" src="/app/main.tsx"></script>

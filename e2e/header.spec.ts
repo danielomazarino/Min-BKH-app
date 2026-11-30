@@ -272,101 +272,77 @@ test.describe("Header", () => {
     expect(pageBgForScheme.light).toBe("#ffffff");
   });
 
-  test("a page-coloured sampler band owns the top edge, for the iOS status bar", async ({
-    page,
-  }) => {
-    // iOS 27 does not colour the standalone status bar from `theme-color`. It
-    // SAMPLES the background-colour of the element at the top edge of the page,
-    // and only tracks live if that element is roughly 12px or more
-    // (WebKit 325807). With nothing sampleable there iOS falls back to its own
-    // default — white on a light system scheme, black on a dark one — in every
-    // kit, which is the "solid white or solid black" band reported from the
-    // device. So the sampler is load-bearing, not decoration.
-    const sampler = await page.evaluate(() => {
-      const band = document.getElementById("statusbar-sampler-band");
-      const fade = document.getElementById("statusbar-sampler-fade");
-      if (!band || !fade) return null;
-      const bcs = getComputedStyle(band);
-      const fcs = getComputedStyle(fade);
-      const headerZ = Number(getComputedStyle(document.querySelector(".app-header")!).zIndex);
+  test("the status-bar strip is transparent glass, not a painted colour", async ({ page }) => {
+    // The requirement, in the user's words: "instead of black or white there is
+    // transparent and the ios native liquid glass blur only".
+    //
+    // Every earlier attempt painted a COLOUR in this strip — opaque var(--bg),
+    // then an alpha over it. Both render flat, because a blur of a flat colour
+    // is that flat colour. So the assertions here are about what must NOT be
+    // there (any opaque/tinted background) and what MUST be (an active blur on
+    // a transparent surface).
+    const glass = await page.evaluate(() => {
+      const wrap = document.getElementById("statusbar-sampler");
+      const pane = document.getElementById("statusbar-sampler-glass");
+      if (!wrap || !pane) return null;
+      const wcs = getComputedStyle(wrap);
+      const pcs = getComputedStyle(pane);
+      const wRect = wrap.getBoundingClientRect();
       return {
-        bandTop: band.getBoundingClientRect().top,
-        bandHeight: band.getBoundingClientRect().height,
-        bandBg: bcs.backgroundColor,
-        bandBgImage: bcs.backgroundImage,
-        bandPosition: bcs.position,
-        bandZ: Number(bcs.zIndex),
-        fadeTop: fade.getBoundingClientRect().top,
-        fadeBgImage: fcs.backgroundImage,
-        fadeZ: Number(fcs.zIndex),
-        pointerEvents: bcs.pointerEvents,
-        pageBg: getComputedStyle(document.documentElement).backgroundColor,
-        headerZ,
+        top: wRect.top,
+        height: wRect.height,
+        position: wcs.position,
+        pointerEvents: wcs.pointerEvents,
+        zIndex: Number(wcs.zIndex),
+        // The pane must be transparent — this is the core requirement.
+        paneBg: pcs.backgroundColor,
+        backdrop: pcs.backdropFilter || pcs.webkitBackdropFilter,
       };
     });
 
-    expect(sampler, "the status-bar sampler must exist").not.toBeNull();
-    // 12px is the documented sampling threshold; a shorter band is not tracked.
-    expect(sampler!.bandHeight).toBeGreaterThanOrEqual(12);
-    expect(sampler!.bandTop).toBe(0);
-    expect(sampler!.bandPosition).toBe("fixed");
-    expect(sampler!.pointerEvents).toBe("none");
+    expect(glass, "the status-bar glass strip must exist").not.toBeNull();
+    // At the very top edge, with a real height. NOT derived from
+    // env(safe-area-inset-top), which is 0 on iOS 26 and would collapse it —
+    // that is the bug that produced the "solid line only" report.
+    expect(glass!.top).toBe(0);
+    expect(glass!.height).toBeGreaterThan(0);
+    expect(glass!.position).toBe("fixed");
+    expect(glass!.pointerEvents).toBe("none");
 
-    // The BAND is the sampled element: opaque, exactly the page colour, and with
-    // NO gradient of its own.
-    expect(sampler!.bandBg).toBe(sampler!.pageBg);
-    expect(sampler!.bandBg).not.toMatch(/rgba\(.*,\s*0\)$/);
-    expect(sampler!.bandBgImage).toBe("none");
+    // TRANSPARENT. Any solid colour here is the reported "solid black/white".
+    expect(glass!.paneBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/);
+    // ...carrying a real blur, which is the only thing painting the strip.
+    expect(glass!.backdrop).toContain("blur");
 
-    // Nothing may cover the band, or iOS samples that instead.
-    expect(sampler!.bandZ).toBeGreaterThanOrEqual(100);
-
-    // The FADE sits directly below the band and stays BEHIND the floating
-    // controls, so it softens content without tinting the buttons.
-    expect(sampler!.fadeTop).toBe(sampler!.bandHeight);
-    expect(sampler!.fadeBgImage).toContain("gradient");
-    expect(sampler!.fadeZ).toBeLessThan(sampler!.headerZ);
-    // ...but above the scrolling content it is softening.
-    expect(sampler!.fadeZ).toBeGreaterThanOrEqual(20);
+    // Above the scrolling content, so it samples live content.
+    expect(glass!.zIndex).toBeGreaterThanOrEqual(100);
   });
 
-  test("the sampler follows the kit, not the system scheme", async ({ page }) => {
-    // The whole point: the band must equal the page background the app is
-    // actually showing. A kit that disagrees with the system scheme is the case
-    // that used to leave a mismatched stripe.
-    const read = async () => {
-      const grid = await page.evaluate(() => {
-        const s = document.getElementById("statusbar-sampler-band")!;
-        return {
-          sampler: getComputedStyle(s).backgroundColor,
-          page: getComputedStyle(document.documentElement).backgroundColor,
-        };
+  test("the glass hairline follows the kit, so it is visible on both pages", async ({ page }) => {
+    // The strip itself is transparent in both kits — that is the point. What
+    // must change is the one hairline at its bottom edge: a white line vanishes
+    // on the white (away) page, and a dark line vanishes on the black (home)
+    // page. Without this the glass has no terminating edge and reads as a smear.
+    const hairline = () =>
+      page.evaluate(() => {
+        const el = document.getElementById("statusbar-sampler-glass")!;
+        return getComputedStyle(el).borderBottomColor;
       });
-      return grid;
-    };
 
-    // Home kit (dark page).
     await page.evaluate(() => localStorage.removeItem("minbkh.kit-theme:v1"));
     await page.reload();
     await page.waitForLoadState("networkidle");
-    let now = await read();
-    if (now.page === "rgb(0, 0, 0)") {
-      expect(now.sampler).toBe("rgb(0, 0, 0)");
-    }
 
-    // Away kit (white page) — chosen explicitly, so it must win over the system.
+    const dark = await hairline();
+    // A light hairline on the dark kit.
+    expect(dark).not.toBe("rgba(0, 0, 0, 0.08)");
+
     await page.getByTestId("kit-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    now = await read();
-    expect(now.page).toBe("rgb(255, 255, 255)");
-    expect(now.sampler).toBe(now.page);
-
-    // And back.
-    await page.getByTestId("kit-toggle").click();
-    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
-    now = await read();
-    expect(now.page).toBe("rgb(0, 0, 0)");
-    expect(now.sampler).toBe(now.page);
+    const light = await hairline();
+    // A dark hairline on the light kit.
+    expect(light).toBe("rgba(0, 0, 0, 0.08)");
+    expect(light).not.toBe(dark);
   });
 
   test("choosing a kit points every theme-color meta at that kit", async ({ page }) => {
