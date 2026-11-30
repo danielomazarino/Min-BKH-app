@@ -63,31 +63,35 @@
     ></script>
   </head>
   <body>
-    <!-- NO ELEMENT IS PAINTED AT THE TOP EDGE — and this is deliberate, not an
-         oversight. Read this before adding a "status bar band" back.
+    <!-- STATUS-BAR SAMPLER — do not remove, do not make it shorter than 12px.
+         iOS 27 does NOT use `theme-color` to colour the standalone status bar;
+         it SAMPLES the background-colour of whatever element sits at the top
+         edge of the page. An element ~12px or more tall is tracked live, in both
+         directions; a 1px one is not reliably sampled (WebKit 325807).
+         Without this, the top-most element is `.app-header`, whose background is
+         `none` — transparent — so there is nothing to sample and iOS falls back
+         to its own default, which is WHITE on a light system scheme and BLACK on
+         a dark one, in every kit. That is exactly the "solid white or solid
+         black" band reported from the device.
+         It sits at the top of the viewport (below the system band, since the
+         status-bar style is `default`), is `pointer-events: none`, and takes its
+         colour from `--bg`, so it follows the kit with no JavaScript and is
+         correct on the very first paint. Read the full rationale in theme.css.
 
-         iOS 26 draws the standalone status bar as Liquid Glass: a system blur
-         over whatever the WEB LAYER renders in that strip. It is not a flat
-         colour we have to match — it is a blur of our content, and it samples
-         the luminance behind it to pick black or white clock text.
-
-         The sibling "Min Radio" app is the proof on the same phone: its P1–P4
-         channel tiles are visibly BLURRED behind the clock. Its deployed
-         `styles.921a375c.css` contains zero `backdrop-filter` and zero
-         `blur()` — it does nothing at all. It works because nothing opaque is
-         painted over the top edge; `body` is an opaque page colour and the
-         tiles simply scroll underneath.
-
-         We had that backwards. A previous revision added an opaque
-         `#statusbar-sampler-band` (var(--bg), z-index 200, 12px tall) across
-         the top edge, reasoning from WebKit 325807 that the band is "always one
-         solid colour". Handing iOS a flat colour to blur necessarily produces a
-         flat colour, so the band rendered solid in both kits — the exact
-         "the band is completely solid" report. The overlay WAS the defect.
-
-         So: no band, no fade, no shelf. `body` stays opaque `var(--bg)` (that is
-         what stops rubber-band white and what iOS reads for luminance), the
-         header is a transparent overlay, and content reaches y=0 behind it. -->
+         THE BAND ITSELF CANNOT BE TRANSLUCENT. iOS 27 draws it as a single flat
+         colour — "gradients or translucency behind the status bar are no longer
+         possible" (WebKit 325807) — so a frosted shelf there is not buildable.
+         Apple's own suggested workaround in that report is "a flat band WITH A
+         SHORT FADE BELOW IT", which is what the two-layer sampler does: an
+         opaque color-band element that iOS samples, plus a group-level gradient
+         fading from the page colour into the content, so the band does not end on
+         a hard visible edge. The fade must live in the PARENT's mask: iOS samples
+         `background-color` of the top element, so fading it directly would make
+         the sampled colour itself wash out. -->
+    <div id="statusbar-sampler" aria-hidden="true">
+      <div id="statusbar-sampler-band"></div>
+      <div id="statusbar-sampler-fade"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/app/main.tsx"></script>
   </body>
