@@ -28,11 +28,22 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 ## E-025 · The top of the app looked flatter than the bottom — PARTLY DONE
 
 **Status:** the **header shadow** is done and verified on device. The
-**status-bar area is now left unpainted**, which is how the working reference app
-does it — see *What actually works: paint nothing at all*. Three earlier attempts
-painted something there and each made the band more solid. **The device check is
-still owed**: the system blur is applied by iOS above the web layer and cannot be
-reproduced in a desktop browser.
+**status-bar translucency is OPEN — five attempts, none achieved it.**
+
+What *is* established, on hardware:
+
+- The band **follows the app's kit** only while the sampler band exists. Removing
+  it lost the theme-following (attempt 5, 2026-11-30), which proves the sampler
+  is load-bearing.
+- The band is **solid** regardless, because iOS paints the sampled colour as a
+  flat opaque strip.
+- The sibling **Min Radio** app shows real translucency on the same phone. That
+  is observed, not explained.
+
+Current code is the best-known state (`c6b9d82`): sampler band + short fade, so
+the band tracks the kit. See *Where this actually stands* for the open question
+and the next step — which is runtime evidence from the reference app, not another
+CSS guess.
 
 ### What a supporter saw
 
@@ -163,30 +174,82 @@ no shelf:
   colours** across the top 40 logical px, i.e. real content is present at the top
   edge for the system to blur.
 
-### What is not verified
+### Attempt 5 — removing the overlay. TESTED ON DEVICE, FAILED.
 
-**The band on the user's iPhone.** The mechanism now matches the working
-reference exactly, and the reference is on the same phone. But the system blur is
-applied by iOS above the web layer and cannot be reproduced in Chromium or
-WebKit, so a device check is the only proof. This is the fourth attempt; the
-previous three were each reported as fixed and were not.
+The reasoning was that the opaque sampler band was itself the defect: iOS blurs
+whatever the page renders at the top edge, so a flat colour in is a flat colour
+out. The sibling Min Radio app paints nothing there and its tiles are visibly
+blurred behind the clock, so the band was removed entirely — no sampler, no
+fade, no shelf, `body` opaque, `.app-header` transparent at `top: 0`, content
+reaching `y = 0`.
+
+**Device result (2026-11-30):** *"the solid bands are still there and this time
+the automatic switch to black in darkmode is gone."*
+
+Two findings, and the second is the important one:
+
+1. **Removing the overlay did NOT produce translucency.** The band stayed solid.
+   So "paint nothing and let the system blur your content" is **not** what is
+   happening on this device.
+2. **Removing the overlay LOST the theme-following.** The band no longer switched
+   with the kit. That is a regression, and it is also the proof that the sampler
+   band *was* the working mechanism: iOS really does read the top edge, and the
+   band really does drive the colour.
+
+So both earlier observations were correct and they are not in conflict:
+
+- the sampler band **does** control the band's colour (attempt 3 was right);
+- the band is nevertheless **solid**, because iOS paints the sampled colour as a
+  flat opaque strip (attempt 4 was right).
+
+The mistake in attempt 5 was treating those as alternatives. They are two
+independent facts, and removing the band only lost the first one.
+
+**Reverted.** `index.html`, `app/theme.css` and `e2e/header.spec.ts` are restored
+to `c6b9d82` (the sampler band + fade), which is the best-known state: the band
+follows the kit, and is solid. Header spec 32/32 after the revert.
+
+### Where this actually stands
+
+| Property | Status |
+|---|---|
+| Band follows the app's kit | **works** — needs the sampler band |
+| Band is translucent / Liquid Glass | **not achieved** in 5 attempts |
+| Min Radio shows translucency on the same phone | **observed** by the user |
+
+The unresolved question is **what Min Radio does differently**. It is not
+`backdrop-filter` (its deployed CSS has none) and it is not "paint nothing"
+(attempt 5 disproved that). Candidates not yet investigated:
+
+- **It has no theme toggle.** It follows `prefers-color-scheme` only, so its
+  sampled colour and its page can never disagree. BKH's manual kit switch may be
+  forcing a path where iOS falls back to a flat band.
+- **Its content at the top edge is an image/tile grid**, not a flat page colour.
+  If iOS samples *and blurs* the top edge, a flat colour and a busy image would
+  look completely different — which is exactly the difference observed.
+- **Install-time state.** `apple-mobile-web-app-status-bar-style` is read at
+  install (WebKit 260508). Both apps declare `default`, but the SR icon may have
+  been installed under different conditions.
+- **iOS version / device state at install time** for each icon.
+
+**Next step is not another CSS guess.** It is to get the SR app's *runtime*
+state on the device — or at minimum to test BKH with a busy image at the top edge
+instead of a flat colour, since that is the one structural difference that
+matches the observed symptom.
 
 ### Lesson
 
-**"The platform cannot do this" is a claim that needs the same evidence as any
-other, and it is the most expensive one to get wrong** — it closes the item. It
-was asserted twice here, and both times a working app on the same phone
-disproved it.
+**A revert is a finding, not a failure.** Attempt 5 was worth running because it
+eliminated a hypothesis cleanly: "paint nothing" is now disproved on hardware,
+and the sampler band is now *proven* load-bearing rather than assumed. That is
+real progress even though the visual goal is unmet.
 
-The specific error was reading a bug report's description of the *system's*
-behaviour as a constraint on *page* content. 325807 says the system band is one
-solid colour; it does not say the page may not render content underneath it. The
-distinction is the whole fix.
-
-**And: when a reference implementation works, diff the mechanism, not the
-symptom.** Three attempts tuned colours, alphas and gradients — all of which
-assumed the band was a colour to be matched. The reference had no such code at
-all, which was the answer.
+**And: do not let a plausible mechanism override a device report.** The Min Radio
+screenshot genuinely shows blurred content, and the CSS genuinely has no blur.
+Both are true, and the conclusion "therefore painting nothing is sufficient" did
+not follow — something else in that app, or in its install state, is doing the
+work. Five attempts have now been built on inference from static source; the next
+one should start from runtime evidence.
 
 ### Follow-on: a data-dependent test went red on the same night
 

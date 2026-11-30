@@ -201,59 +201,79 @@
   --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
   --glass-shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.62);
 
-  /* THE STATUS-BAR AREA IS NOT OURS TO PAINT — leave it empty.
+  /* THE STATUS-BAR AREA IS NOT OURS TO PAINT.
    *
-   * Two migrations lived here and both were wrong, so they are recorded rather
-   * than silently deleted:
+   * There used to be a `--glass-shelf` / `--glass-shelf-edge` pair here, painting
+   * a translucent strip behind the iOS clock and camera cut-out. They are gone
+   * because the strip cannot be painted. What the device actually showed:
    *
-   *   1. A `--glass-shelf` / `--glass-shelf-edge` pair painting a translucent
-   *      strip behind the clock/camera cut-out. On the device `env(safe-area-
-   *      inset-top)` reports 0, so the box had no height and the ONLY thing that
-   *      rendered was its 1px `border-bottom` — the "solid line only" report.
-   *   2. An opaque `#statusbar-sampler-band` (var(--bg), z-index 200, 12px tall)
-   *      painted across the top edge. Reasoning from WebKit 325807 ("the band
-   *      is always one solid colour"), that looked like the fix. It was the
-   *      opposite: iOS blurs whatever the web layer renders there, so a flat
-   *      colour in produces a flat colour out. That band is what made the top
-   *      of the screen solid in both kits.
+   *   plain white (#fff) above the web viewport in BOTH kits, plus an exactly
+   *   1px dark line. Our rgba(16,16,18,.85) shelf composites to rgb(14,14,15)
+   *   over black and rgb(52,52,54) over white — neither is white, so the shelf
+   *   background never painted. The 1px line was its `border-bottom`: a
+   *   zero-height box still paints its border, and a hairline was the only part
+   *   of the shelf that could.
    *
-   * What actually works is the sibling "Min Radio" app's approach on the same
-   * phone: paint NOTHING at the top edge. Its P1–P4 tiles are visibly blurred
-   * behind the clock, and its deployed CSS has no `backdrop-filter` and no
-   * `blur()` — iOS 26's Liquid Glass status bar supplies the blur itself and
-   * derives the clock colour from the luminance behind it.
+   * The cause is the platform, not the CSS: on iOS 26.1+ the status bar is an
+   * opaque system band drawn ABOVE the web layer, so `env(safe-area-inset-top)`
+   * reports 0 and no DOM element can reach that strip. See WebKit 301994
+   * (reopened regression), 317153 (`black-translucent` deprecated for this
+   * reason) and 325807.
    *
-   * The opaque `body` background below is therefore load-bearing: it is what
-   * keeps rubber-band scrolling from showing white, and what gives the system
-   * a stable luminance to read. Do not add a surface above it. */
+   * The status bar therefore uses `apple-mobile-web-app-status-bar-style=default`
+   * (index.html) and is themed by `theme-color`, which kitTheme.ts keeps in sync
+   * with the page. That is the only supported way to make the top of the app
+   * match it, and it is what the sibling SR app does.
+   *
+   * Do not reintroduce a page-painted shelf on the strength of the CSS looking
+   * right in a desktop browser. With a simulated inset the old rule computed
+   * perfectly — height 47px, correct background, correct blur — and was still
+   * invisible on hardware, because the inset is never non-zero there. */
 
   --chrome-bottom: calc(var(--fabnav-h) + var(--fabnav-gap) * 2 + env(safe-area-inset-bottom, 0px));
 
-  /* THE TOP EDGE IS LEFT UNPAINTED — see the long note in index.html.
+  /* STATUS-BAR SAMPLER BAND — a page-painted strip at the very top edge.
    *
-   * There is no `--sampler-h`, no `--sampler-fade`, no shelf and no glass
-   * token here any more. Each of those existed to paint something at the very
-   * top of the page, and each one made the iOS status bar MORE solid, not less:
+   * iOS 27 does not colour the standalone status bar from `theme-color`. It
+   * SAMPLES the background-colour of the element at the top edge of the page:
+   * ~12px tall or more is tracked live in both directions, 1px is not reliably
+   * sampled (WebKit 325807). With nothing sampleable there, iOS falls back to
+   * its own default — WHITE on a light system scheme, BLACK on a dark one — in
+   * every kit, which is exactly the "solid white or solid black" band reported
+   * from the device. A page-painted glass shelf failed for the same reason: it
+   * was either transparent or absent, so there was nothing to sample.
    *
-   *   - a translucent shelf resolves over the opaque `body` into a flat dark
-   *     plate, so the system blur has nothing to blur;
-   *   - an opaque sampler band hands iOS a single flat colour, and a blur of a
-   *     flat colour is that flat colour.
+   * So this band is painted in the page background colour and is the thing iOS
+   * reads. It is deliberately OPAQUE: a sampled colour is a single flat value,
+   * so a translucent band would be sampled as the colour it resolves to over
+   * whatever is behind it, which is not the page.
    *
-   * iOS 26's status bar is Liquid Glass: it blurs the web layer's content in
-   * that strip and picks black/white clock text from the luminance behind it.
-   * The sibling "Min Radio" app renders exactly that on this phone — its tiles
-   * are visibly blurred under the clock — and its deployed CSS contains no
-   * `backdrop-filter` and no `blur()` at all. It works because nothing is
-   * painted over the top edge.
-   *
-   * So `body { background: var(--bg) }` is the only surface involved: opaque,
-   * for the luminance reading and to stop rubber-band white, with the floating
-   * header and the scrolling layers transparent above it. */
+   * Why the app can afford a visible band where the old transparent overlay was
+   * preferred: the sampler has to be a real painted surface, and 12px is the
+   * documented minimum. The band is that minimum. The header then starts below
+   * it, so the floating controls keep their "no menu bar" look underneath. */
+  --sampler-h: 12px;
 
-  /* The header band, for anything that must clear the floating controls (the
-     sheet's max height). Mirrors --chrome-bottom. */
-  --chrome-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  /* How far the page-coloured band fades back into the content below it.
+   *
+   * The band ITSELF cannot be translucent — iOS 27 paints the status bar as a
+   * single flat colour and "gradients or translucency behind the status bar are
+   * no longer possible" (WebKit 325807). The reporter's own suggested workaround
+   * is "a flat band with a short fade below it", which is exactly this: the
+   * sampled colour stays solid at the top edge, and the visible transition to
+   * the page happens underneath it, so the band does not end on a hard line.
+   *
+   * Kept small on purpose. A long fade reads as heavy chrome; a short one reads
+   * as the page simply beginning. 24px is below the first content on every
+   * screen, so nothing is washed out. */
+  --sampler-fade: 24px;
+
+  /* The band the sticky header occupies, mirroring --chrome-bottom. The sheet
+     used to be bounded only by the nav, so a tall sheet slid UNDER the
+     translucent header and its title vanished behind the blur — reported
+     from the real device. The header height is a token, so the two can never
+     drift apart. */
+  --chrome-top: calc(var(--sampler-h) + var(--header-h) + env(safe-area-inset-top, 0px));
 
   /* The visible gap between the header banner and a tall sheet's top edge.
      Requested from the iPhone (2026-10-09): the sheet used to stop EXACTLY at
@@ -470,10 +490,9 @@ a {
      three glass buttons carry any surface. `pointer-events: none` lets a
      touch that misses a button fall through to the page underneath. */
   position: fixed;
-  /* At the very top edge: the header is a transparent overlay, and content
-     passes behind it. Offsetting it below a band would reserve the strip the
-     iOS status bar needs to blur. */
-  top: 0;
+  /* Below the status-bar sampler band, so the controls keep floating over the
+     page and the sampler keeps the top edge. */
+  top: var(--sampler-h);
   left: 0;
   right: 0;
   z-index: 30;
@@ -496,21 +515,68 @@ a {
   pointer-events: none;
 }
 
-/* THERE IS NO STATUS-BAR SURFACE HERE, ON PURPOSE.
+/* THE STATUS-BAR SAMPLER — the element iOS reads to colour the system band.
  *
- * Nothing is painted at the top edge: no band, no fade, no shelf. See the long
- * note above `--chrome-top` and in index.html. Every previous attempt to paint
- * there made the iOS status bar MORE solid, because iOS 26's status bar is
- * Liquid Glass — it blurs whatever the web layer renders in that strip, so a
- * flat colour in is a flat colour out. The sibling "Min Radio" app proves the
- * working approach on the same phone: its content is visibly blurred behind the
- * clock, and it paints nothing at all.
+ * Three parts, and the split is load-bearing:
  *
- * The corollary is a layout requirement, not a style choice: content must
- * REACH y=0 so there is something for the system to blur. That is why the
- * header is a transparent overlay (background: none) and why `.layer` carries
- * its clearance as top PADDING rather than the shell reserving a band — the
- * padding scrolls away and the page then runs edge to edge under the controls. */
+ *   #statusbar-sampler        wrapper. No paint, no stacking context, no
+ *                             z-index, so the two children below can be
+ *                             ordered independently against the page.
+ *   #statusbar-sampler-band   the sampled element. Opaque, page-coloured,
+ *                             exactly --sampler-h tall, at y=0, z-index 200.
+ *   #statusbar-sampler-fade   the transition. A gradient from the page colour
+ *                             to transparent, directly under the band, z-index
+ *                             20 — ABOVE the scrolling content but BELOW the
+ *                             header (z 30), so the floating controls are never
+ *                             veiled by it.
+ *
+ * Why the fade is a separate element and not a gradient on the band: iOS
+ * samples the `background-color` of the top element. A gradient there would
+ * change or muddy the value it reads. Keeping the band flat and opaque
+ * guarantees the system band matches the page exactly; the fade starts below
+ * it, so it cannot be the top edge and is never sampled.
+ *
+ * This is Apple's own suggested workaround in WebKit 325807 — the band "is
+ * always one solid colour", so the best available is "a flat band with a short
+ * fade below it" rather than a translucent surface.
+ *
+ * `pointer-events: none` throughout: the strip is visible but steals no touch. */
+#statusbar-sampler {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--sampler-h) + var(--sampler-fade));
+  pointer-events: none;
+}
+
+#statusbar-sampler-band {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sampler-h);
+  /* ABOVE every layer: this is what iOS samples, so nothing may cover it. It
+     spans only y 0..--sampler-h, and the header starts below that, so it never
+     sits on a control. */
+  z-index: 200;
+  background: var(--bg);
+}
+
+/* The short fade below the band, so it does not end on a hard visible edge.
+   `transparent` interpolates premultiplied, so fading a white page leaves no
+   grey cast in the middle of the ramp. */
+#statusbar-sampler-fade {
+  position: fixed;
+  top: var(--sampler-h);
+  left: 0;
+  right: 0;
+  height: var(--sampler-fade);
+  /* Above the scrolling content, below the header (z 30), so it softens content
+     passing under the band without tinting the floating controls. */
+  z-index: 20;
+  background-image: linear-gradient(to bottom, var(--bg), transparent);
+}
 
 /* The overlay is transparent, so only the controls themselves are tappable.
    Without this the whole top band would swallow taps meant for the page. */
