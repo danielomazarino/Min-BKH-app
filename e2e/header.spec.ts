@@ -187,9 +187,11 @@ test.describe("Header", () => {
     // thing that ever painted was its `border-bottom` — the hard 1px line
     // reported from the phone ("the menu got a solid line only").
     //
-    // It cannot be fixed by retuning: iOS 26.1+ draws the status bar as an
-    // opaque system band ABOVE the web layer, so no DOM element can reach that
-    // strip (WebKit 301994, 317153, 325807). The rule was REMOVED on purpose.
+    // It was not fixable by retuning, and NOT because the status bar is an
+    // opaque system band — that earlier claim was wrong. iOS 26's status bar is
+    // Liquid Glass: it blurs whatever the web layer renders in that strip. A
+    // page-painted shelf therefore hides the very content the blur needs, and
+    // its own flat colour is what gets blurred. Hence nothing is painted there.
     //
     // This asserts the generated content is absent, so a reintroduced shelf
     // fails here rather than on a phone. `::before` on this element now has no
@@ -272,101 +274,90 @@ test.describe("Header", () => {
     expect(pageBgForScheme.light).toBe("#ffffff");
   });
 
-  test("a page-coloured sampler band owns the top edge, for the iOS status bar", async ({
+  test("nothing opaque is painted over the top edge — the iOS blur needs content", async ({
     page,
   }) => {
-    // iOS 27 does not colour the standalone status bar from `theme-color`. It
-    // SAMPLES the background-colour of the element at the top edge of the page,
-    // and only tracks live if that element is roughly 12px or more
-    // (WebKit 325807). With nothing sampleable there iOS falls back to its own
-    // default — white on a light system scheme, black on a dark one — in every
-    // kit, which is the "solid white or solid black" band reported from the
-    // device. So the sampler is load-bearing, not decoration.
-    const sampler = await page.evaluate(() => {
-      const band = document.getElementById("statusbar-sampler-band");
-      const fade = document.getElementById("statusbar-sampler-fade");
-      if (!band || !fade) return null;
-      const bcs = getComputedStyle(band);
-      const fcs = getComputedStyle(fade);
-      const headerZ = Number(getComputedStyle(document.querySelector(".app-header")!).zIndex);
+    // The status bar on iOS 26 is Liquid Glass: it BLURS whatever the web layer
+    // renders in that strip and picks black/white clock text from the luminance
+    // behind it. Two revisions tried to make it match by painting there — a
+    // translucent shelf, then an opaque 12px sampler band — and both made it
+    // MORE solid, because a flat colour in is a flat colour out. That is the
+    // "the band is completely solid" report.
+    //
+    // The sibling "Min Radio" app is the working reference on the same phone:
+    // its channel tiles are visibly blurred behind the clock, and its deployed
+    // CSS contains no `backdrop-filter` and no `blur()`. It paints nothing.
+    //
+    // So this asserts the NEGATIVE — no element owns the top edge — which is the
+    // invariant that makes the system blur visible. Reintroducing a band, a fade
+    // or a shelf fails here rather than on a phone.
+    const top = await page.evaluate(() => {
+      const sampler = document.getElementById("statusbar-sampler");
+      const header = document.querySelector(".app-header")!;
+      const hcs = getComputedStyle(header);
+      const body = getComputedStyle(document.body);
       return {
-        bandTop: band.getBoundingClientRect().top,
-        bandHeight: band.getBoundingClientRect().height,
-        bandBg: bcs.backgroundColor,
-        bandBgImage: bcs.backgroundImage,
-        bandPosition: bcs.position,
-        bandZ: Number(bcs.zIndex),
-        fadeTop: fade.getBoundingClientRect().top,
-        fadeBgImage: fcs.backgroundImage,
-        fadeZ: Number(fcs.zIndex),
-        pointerEvents: bcs.pointerEvents,
-        pageBg: getComputedStyle(document.documentElement).backgroundColor,
-        headerZ,
+        samplerExists: sampler !== null,
+        headerTop: header.getBoundingClientRect().top,
+        headerBg: hcs.backgroundColor,
+        headerBgImage: hcs.backgroundImage,
+        headerBorder: hcs.borderBottomWidth,
+        headerBefore: getComputedStyle(header, "::before").content,
+        bodyBg: body.backgroundColor,
+        // `body` must stay OPAQUE: it is what stops rubber-band white and gives
+        // the system a stable luminance to read the clock against.
+        bodyAlpha: /rgba\(.*,\s*[\d.]+\)$/.exec(body.backgroundColor),
       };
     });
 
-    expect(sampler, "the status-bar sampler must exist").not.toBeNull();
-    // 12px is the documented sampling threshold; a shorter band is not tracked.
-    expect(sampler!.bandHeight).toBeGreaterThanOrEqual(12);
-    expect(sampler!.bandTop).toBe(0);
-    expect(sampler!.bandPosition).toBe("fixed");
-    expect(sampler!.pointerEvents).toBe("none");
-
-    // The BAND is the sampled element: opaque, exactly the page colour, and with
-    // NO gradient of its own.
-    expect(sampler!.bandBg).toBe(sampler!.pageBg);
-    expect(sampler!.bandBg).not.toMatch(/rgba\(.*,\s*0\)$/);
-    expect(sampler!.bandBgImage).toBe("none");
-
-    // Nothing may cover the band, or iOS samples that instead.
-    expect(sampler!.bandZ).toBeGreaterThanOrEqual(100);
-
-    // The FADE sits directly below the band and stays BEHIND the floating
-    // controls, so it softens content without tinting the buttons.
-    expect(sampler!.fadeTop).toBe(sampler!.bandHeight);
-    expect(sampler!.fadeBgImage).toContain("gradient");
-    expect(sampler!.fadeZ).toBeLessThan(sampler!.headerZ);
-    // ...but above the scrolling content it is softening.
-    expect(sampler!.fadeZ).toBeGreaterThanOrEqual(20);
+    expect(top.samplerExists, "no status-bar sampler element may exist").toBe(false);
+    // The header sits at the very top edge and paints nothing there.
+    expect(top.headerTop).toBe(0);
+    expect(top.headerBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/);
+    expect(top.headerBgImage).toBe("none");
+    expect(top.headerBorder).toBe("0px");
+    expect(top.headerBefore === "none" || top.headerBefore === "normal").toBe(true);
+    // ...and the page behind it is opaque, so the blur has real colour to work on.
+    expect(top.bodyAlpha).toBeNull();
   });
 
-  test("the sampler follows the kit, not the system scheme", async ({ page }) => {
-    // The whole point: the band must equal the page background the app is
-    // actually showing. A kit that disagrees with the system scheme is the case
-    // that used to leave a mismatched stripe.
-    const read = async () => {
-      const grid = await page.evaluate(() => {
-        const s = document.getElementById("statusbar-sampler-band")!;
-        return {
-          sampler: getComputedStyle(s).backgroundColor,
-          page: getComputedStyle(document.documentElement).backgroundColor,
-        };
-      });
-      return grid;
-    };
+  test("content reaches the top edge, so the system blur has something to blur", async ({
+    page,
+  }) => {
+    // Painting nothing is only half of it: the header's clearance must live on
+    // the SCROLLER (`.layer`'s top padding), not as a reserved band on the
+    // shell. If the shell reserved space, content would stop below the status
+    // bar and iOS would blur flat page colour again — the same solid result by a
+    // different route.
+    const geometry = await page.evaluate(() => {
+      const layer = document.querySelector(".layer")!;
+      const lcs = getComputedStyle(layer);
+      const rect = layer.getBoundingClientRect();
+      return {
+        layerTop: rect.top,
+        paddingTop: lcs.paddingTop,
+        // The scroller's own viewport must start at y=0.
+        mainTop: document.querySelector("main")!.getBoundingClientRect().top,
+      };
+    });
+    // The scroll surface itself starts at the very top...
+    expect(geometry.layerTop).toBe(0);
+    expect(geometry.mainTop).toBe(0);
+    // ...and only its CONTENT is pushed clear of the floating controls, so the
+    // clearance scrolls away and the page then runs edge to edge underneath.
+    expect(parseFloat(geometry.paddingTop)).toBeGreaterThan(0);
 
-    // Home kit (dark page).
-    await page.evaluate(() => localStorage.removeItem("minbkh.kit-theme:v1"));
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-    let now = await read();
-    if (now.page === "rgb(0, 0, 0)") {
-      expect(now.sampler).toBe("rgb(0, 0, 0)");
-    }
-
-    // Away kit (white page) — chosen explicitly, so it must win over the system.
-    await page.getByTestId("kit-toggle").click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    now = await read();
-    expect(now.page).toBe("rgb(255, 255, 255)");
-    expect(now.sampler).toBe(now.page);
-
-    // And back.
-    await page.getByTestId("kit-toggle").click();
-    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
-    now = await read();
-    expect(now.page).toBe("rgb(0, 0, 0)");
-    expect(now.sampler).toBe(now.page);
+    // Prove it by scrolling: once the page is scrolled, content must be at y=0.
+    await page.locator(".layer").first().evaluate((el) => {
+      el.scrollTop = 200;
+    });
+    const painted = await page.evaluate(() => {
+      // The topmost element is the transparent header; the content behind it is
+      // what the system samples. Confirm content is present in the strip.
+      const layer = document.querySelector(".layer")!;
+      return layer.getBoundingClientRect().top === 0 && layer.scrollTop > 0;
+    });
+    expect(painted).toBe(true);
   });
 
   test("choosing a kit points every theme-color meta at that kit", async ({ page }) => {

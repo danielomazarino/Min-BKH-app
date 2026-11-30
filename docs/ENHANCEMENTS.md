@@ -27,11 +27,12 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ## E-025 · The top of the app looked flatter than the bottom — PARTLY DONE
 
-**Status:** the **header shadow** is done and verified. The **status-bar shelf
-was withdrawn** — it cannot work on iOS 26.1+, see *Why the shelf was removed*.
-The replacement (system band themed via `theme-color` + `default` status-bar
-style) is in code and verified as built/served, but **requires the user to
-delete and re-add the Home Screen icon** before it can be judged.
+**Status:** the **header shadow** is done and verified on device. The
+**status-bar area is now left unpainted**, which is how the working reference app
+does it — see *What actually works: paint nothing at all*. Three earlier attempts
+painted something there and each made the band more solid. **The device check is
+still owed**: the system blur is applied by iOS above the web layer and cannot be
+reproduced in a desktop browser.
 
 ### What a supporter saw
 
@@ -58,12 +59,12 @@ idioms in one screen.
    which `kitTheme.ts` keeps in sync with the page (`#000000` home /
    `#ffffff` away). See below.
 
-### Why the shelf was removed — it could not paint
+### Attempt 1 — a page-painted glass shelf
 
 The first attempt painted a translucent shelf (`.app-header::before`) behind the
 iOS clock, gated on `height: env(safe-area-inset-top)`. On the device the user
 reported a **solid line**, then **solid black**, then **solid white** at the top.
-Measuring their screenshots settled it:
+Measuring their screenshots settled what happened:
 
 - The band above the boundary was **pure `#ffffff` in both kits**. Our shelf at
   `rgba(16,16,18,.85)` composites to `rgb(14,14,15)` over black and
@@ -75,137 +76,117 @@ Measuring their screenshots settled it:
   zero-height box still paints its border, so the hairline was the *only* part of
   the shelf that ever rendered.
 
-The cause is a platform change, not a CSS error. On **iOS 26.1+** the status bar
-is an **opaque system band drawn above the web layer**, so `env(safe-area-inset-top)`
-reports `0` and no DOM element can reach that strip. Apple/WebKit sources:
+That much is solid measurement. The **conclusion drawn from it was wrong**: that
+iOS 26.1+ draws an opaque system band above the web layer which no DOM element
+can reach, so the page could never paint there. The inset really is 0, and the
+shelf really never painted — but the reason is that the shelf was gated on a
+zero-height inset, not that the strip is unreachable. Content *does* reach the
+top edge; the system simply blurs it (see below).
 
-- **WebKit 301994** (reopened): installed PWAs no longer fullscreen since iOS
-  26.1; "the status bar at the top now remains constantly visible"; inset returns
-  0 where it was ~44pt. Confirmations through 26.5.2 and 27, with the gap "drawn
-  by the system above the web layer and unreachable by any DOM element".
-- **WebKit 317153**: WebKit engineering states `black-translucent` "has been
-  deprecated for multiple releases because it semantically can't work with dark
-  mode and across different webpage styles… Home Screen web apps does not
-  support drawing arbitrary content below the status bar."
-- **WebKit 325807**: on iOS 27 the band is flat and opaque, colour chosen by the
-  system, and "changing theme-color at runtime does not change the status bar
-  colour."
+The WebKit reports cited at the time are real and worth keeping, but they
+describe the **system's** band, not a prohibition on page content:
 
-So the original premise — that a page could paint glass under the clock — is
-false on current hardware. Retuning the alpha, the colour or the blur cannot fix
-it, and neither can `border: 0` alone (that removes the line but leaves the
-system band we never controlled anyway).
+- **WebKit 301994** (reopened): installed PWAs lost fullscreen on iOS 26.1; the
+  status bar stays visible and the inset returns 0 where it was ~44pt.
+- **WebKit 317153**: `black-translucent` "has been deprecated for multiple
+  releases because it semantically can't work with dark mode and across
+  different webpage styles".
+- **WebKit 325807**: the system band "is always one solid colour", and changing
+  `theme-color` at runtime does not recolour it.
 
-### What actually worked: a sampled band, not `theme-color`
+### Attempts 3 and 4 — both wrong, and both made it worse
 
-Two attempts failed before this one, and each failed for a different reason. The
-third is the one that matters.
+**Attempt 3 — a sampled band.** [WebKit 325807](https://bugs.webkit.org/show_bug.cgi?id=325807)
+(reported against iOS 27.0.1 with exactly our meta setup) says the system
+"appears to sample the colour of an element at the top edge of the page", and
+that an element "roughly 12 pixels tall or more" is tracked live. So an opaque
+12px `#statusbar-sampler-band` in `var(--bg)` was added at `z-index: 200`.
 
-**Attempt 1 — a page-painted glass shelf.** Withdrawn: it never painted, because
-`env(safe-area-inset-top)` is `0` on iOS 26.1+ and the only thing that rendered
-was its 1px `border-bottom` (the "solid line").
+It did change the band — the user confirmed "the band changes directly with the
+press of the light/dark mode button" — but it was **completely solid**. That
+report was the correct diagnosis of the wrong problem: the band was solid
+*because* of the sampler, not despite it.
 
-**Attempt 2 — media-keyed `theme-color` metas, matching the SR app.** Also failed
-on the device: the band stayed solid white or solid black. Writing the pair
-statically *and* only rewriting on an explicit kit choice made no difference,
-which is the clue that `theme-color` is not the input iOS reads at all.
+**Attempt 4 — a fade under the band.** Reading 325807's "the band is always one
+solid colour; gradients or translucency behind the status bar are no longer
+possible", a 24px gradient was added below the band to soften the edge. Still
+solid. The quote is about the *system's* band, and it was taken as a statement
+about what the page may render — which is not what it says.
 
-**Attempt 3 — the actual mechanism.** [WebKit 325807](https://bugs.webkit.org/show_bug.cgi?id=325807)
-(reported against iOS 27.0.1 with exactly our meta setup) documents it:
+### What actually works: paint nothing at all
 
-> Changing `<meta name="theme-color">` at runtime … does not change the status bar
-> colour in the running app. **The system appears to sample the colour of an
-> element at the top edge of the page instead.** […] An element **roughly 12
-> pixels tall or more** at the top of the page does change the status bar colour
-> live, and changes to that element's `background-color` are tracked in both
-> directions. […] The band is always one solid colour.
+The user's screenshot of the sibling **Min Radio** app settled it, and it
+contradicted the conclusion above. In that screenshot the app's own P1–P4
+channel tiles are **visibly blurred behind the clock**. Measured on the image,
+the top row is not a flat colour at all: it varies across the width
+(`rgb(20,22,34)` → `rgb(35,36,31)` → `rgb(80,75,71)`) and changes smoothly
+downward. That is a **blur of the tiles below**, not a band.
 
-So the band is **sampled from the page's top edge**, not read from `theme-color`.
-Our top edge was `.app-header` with `background: none` — transparent. Nothing to
-sample, so iOS fell back to its own default: **white on a light system scheme,
-black on a dark one, in every kit.** That is precisely the reported symptom, and
-it explains why both previous attempts were invisible failures.
+So iOS 26's status bar is **Liquid Glass**: it blurs whatever the web layer
+renders in that strip, and derives the clock colour from the luminance behind
+it. It is not a flat colour the page has to match.
 
-**Why the SR app looks right.** Two reasons, and neither is `theme-color`:
-1. Its top edge is the opaque `body`, painted `--bg`, so iOS has a real colour to
-   sample.
-2. It has **no kit toggle** — it follows `prefers-color-scheme` exclusively, so
-   the sampled band and the visible page can never disagree.
+**Min Radio does nothing to achieve this.** Its deployed `styles.921a375c.css`
+contains **zero** `backdrop-filter` and **zero** `blur()`. It works because
+nothing opaque is painted over the top edge: `body` is an opaque page colour and
+the tiles simply scroll underneath.
 
-BKH has a manual kit switch that can disagree with the system, which is why it
-needed an explicit, page-coloured element of its own.
+We had it exactly backwards. The opaque sampler band was handing iOS a flat
+colour to blur, and a blur of a flat colour is that flat colour. **The overlay
+was the defect.**
 
 ### The fix
 
-A real element at the top edge, `#statusbar-sampler`, in `index.html`:
+Remove the overlay. There is now no `#statusbar-sampler`, no band, no fade and
+no shelf:
 
-- **12px tall** — the documented sampling threshold, not a guess.
-- **Opaque `var(--bg)`** — a sampled colour is a single flat value, so a
-  translucent band would be sampled as whatever it resolves to over the content
-  behind it, not the page.
-- **`position: fixed; top: 0; z-index: 200`** — above the header (z 30) and the
-  sheet (z 70) so it is what the system samples; `pointer-events: none` so it
-  swallows nothing.
-- **`.app-header` moved to `top: var(--sampler-h)`** so the floating controls
-  keep their "no menu bar" look below it, and `--chrome-top` absorbs the band so
-  first content still clears the chrome.
-
-The band is 12px of page colour at the top of the viewport — visually the page
-simply starts a little lower, which is what "use the top area of the iPhone
-screen" asked for. iOS paints its own band above it in the sampled colour, so the
-two are continuous.
+- `body` stays opaque `var(--bg)` — it stops rubber-band white and gives the
+  system a stable luminance to read the clock against.
+- `.app-header` is a transparent overlay at `top: 0` (`background: none`).
+- `.layer` keeps its clearance as top **padding**, so it scrolls away and the
+  page then runs edge to edge under the controls.
+- `--chrome-top` is now `calc(var(--header-h) + env(safe-area-inset-top, 0px))`
+  — the sampler term is gone.
 
 ### Verification
 
 - `npm run build`, `npm run typecheck`, `npm run lint` — clean.
 - `npm test` — 741 unit tests pass.
-- `npx playwright test e2e/header.spec.ts` — **32 pass** (both engines), two new:
-  the sampler exists at the top, is ≥12px, is opaque, is page-coloured, is
-  `pointer-events: none` and sits above everything; and it follows the **kit**,
-  not the system scheme, in both directions.
-- **Fade verified in pixels**, over a contrasting backdrop inserted at z 150 (above
-  the page, below the sampler). Measured a clean linear ramp — the band solid for
-  the full 12px, then `2 → 23 → 44 → … → 255` across exactly 24px, then fully
-  transparent; identical in the light kit in reverse. Two earlier measurements
-  were false failures of my own making: sampling magenta's *green* channel (which
-  is 0), and placing the probe *above* the sampler at z 250, which hid it. A bad
-  probe looks exactly like a broken feature.
+- `npx playwright test e2e/header.spec.ts` — **32 pass** (both engines). The two
+  obsolete sampler tests were replaced with assertions of the new invariant:
+  **no** element owns the top edge (no sampler, header at `top: 0`, transparent,
+  no border, no `::before`), `body` is opaque, and content reaches `y = 0` while
+  scrolled so the system blur has something to blur.
 - **Pixels, not computed styles.** Screenshots at 3× DPR of the production build
-  were decoded and sampled inside the band across all four scheme/kit
-  combinations (dark scheme + home kit, dark + away, light + home, light + away).
-  All four returned band RGB **identical to the page background**. This matters
-  because `elementFromPoint` ignores `pointer-events: none` elements, so a DOM
-  probe reports `.layer` and looks like a failure when the pixels are correct.
-- The built artifact was inspected: the sampler div is present in `dist/index.html`
-  (and in the **production** build only — the `__build_badge` overlay that
-  shadowed it during development is dev-only and absent), and the emitted CSS
-  carries `#statusbar-sampler{...}` plus `--sampler-h:12px`.
+  were decoded. At rest the top strip is the flat page colour (correct — content
+  starts below the header band). Scrolled, the strip contains **29 distinct
+  colours** across the top 40 logical px, i.e. real content is present at the top
+  edge for the system to blur.
 
 ### What is not verified
 
-**The band on the user's iPhone.** The mechanism is now the documented one, the
-sampler is opaque and page-coloured in every combination, and SR's success is
-explained by the same mechanism. But the sampling threshold and the fallback
-behaviour are undocumented (WebKit calls it "undocumented behaviour that could
-change in any update"), so a device check is the only proof.
+**The band on the user's iPhone.** The mechanism now matches the working
+reference exactly, and the reference is on the same phone. But the system blur is
+applied by iOS above the web layer and cannot be reproduced in Chromium or
+WebKit, so a device check is the only proof. This is the fourth attempt; the
+previous three were each reported as fixed and were not.
 
 ### Lesson
 
-**A change is not verified because the code matches the reference; it is verified
-when the artifact is inspected the way the consumer inspects it.** Two attempts
-looked correct in tests and in the browser and changed nothing on the phone,
-because both were fixing an input iOS never reads. The decisive evidence was a
-bug report from someone on the exact OS version with the exact same meta setup —
-worth searching for before designing, not after failing twice.
+**"The platform cannot do this" is a claim that needs the same evidence as any
+other, and it is the most expensive one to get wrong** — it closes the item. It
+was asserted twice here, and both times a working app on the same phone
+disproved it.
 
-Also: the first conclusion, "the platform cannot do this", was wrong, and it was
-wrong in the expensive direction — it nearly closed the item. One app doing the
-thing on the same phone is proof the platform can.
+The specific error was reading a bug report's description of the *system's*
+behaviour as a constraint on *page* content. 325807 says the system band is one
+solid colour; it does not say the page may not render content underneath it. The
+distinction is the whole fix.
 
-**Also: a simulated safe-area inset proves the CSS is correct, never that it will
-paint.** The withdrawn shelf computed to `height: 47px` with the right background
-and blur under simulation, in both Chromium and WebKit, and was still invisible
-on the phone.
+**And: when a reference implementation works, diff the mechanism, not the
+symptom.** Three attempts tuned colours, alphas and gradients — all of which
+assumed the band was a colour to be matched. The reference had no such code at
+all, which was the answer.
 
 ### Follow-on: a data-dependent test went red on the same night
 
