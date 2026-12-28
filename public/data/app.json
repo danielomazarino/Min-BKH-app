@@ -1,6 +1,6 @@
 {
   "freshness": {
-    "generatedAt": "2026-12-27T10:43:32.483Z",
+    "generatedAt": "2026-12-28T12:16:24.119Z",
     "sourceStatus": {
       "rss:BK Häcken": "ok",
       "rss:Sportbladet": "ok",
@@ -19,6 +19,11 @@
         "kept": 0,
         "dropped": 39
       },
+      "Göteborgs-Posten": {
+        "fetched": 23,
+        "kept": 0,
+        "dropped": 23
+      },
       "BK Häcken": {
         "fetched": 20,
         "kept": 6,
@@ -26,8 +31,8 @@
       },
       "Expressen": {
         "fetched": 20,
-        "kept": 1,
-        "dropped": 19
+        "kept": 2,
+        "dropped": 18
       },
       "Fotbolltransfers": {
         "fetched": 20,
@@ -38,11 +43,6 @@
         "fetched": 20,
         "kept": 0,
         "dropped": 20
-      },
-      "Göteborgs-Posten": {
-        "fetched": 13,
-        "kept": 0,
-        "dropped": 13
       },
       "Allsvenskan": {
         "fetched": 10,
@@ -57,7 +57,7 @@
     },
     "articleAudit": [
       {
-        "title": "INTERVJU med Erik Friberg: ”Bland det bästa jag har varit med om i BK Häcken”",
+        "title": "INTERVJU: Erik Friberg summerar året – ”Bland det bästa jag har varit med om i BK Häcken”",
         "url": "https://bkhacken.se/nyhet/erik-friberg-summerar-2026-bland-det-basta-jag-har-varit-med-om-i-bk-hacken",
         "publisher": "BK Häcken",
         "publishedAt": "2026-12-25T19:00:00.000Z",
@@ -197,6 +197,76 @@
         "verdict": "men-excluded"
       },
       {
+        "title": "Arsenal tappade poäng – Gyökeres petad igen",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/dJmERX/arsenal-tappade-poang-gyokeres-petad-igen?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T20:53:03.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Rashford målskytt i segern – första på två år",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/Xo60qo/premier-league-rashford-malskytt-i-manchester-unitednottingham?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T18:23:26.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Uppgifter: Sverige möter Brasilien i mars",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/8PB0wG/uppgifter-sverige-moter-brasilien-i-mars?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T17:58:03.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Nya protester på Old Trafford – fler poliser på plats",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/1v74ke/nya-protester-pa-old-trafford-fler-poliser-pa-plats?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T16:42:48.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Hattrickskytt i startcomebacken – sen skadad",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/nLw23a/joao-pedro-hattrickskytt-och-skadad-i-aterkomsten?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T15:55:06.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Därför lämnade Riveiro AIK: ”Ambitionen saknades”",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/GPQRz9/darfor-lamnade-jose-riveiro-aik-ambitionen-saknades?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T15:54:06.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Real Madrid-spelaren fick eskorteras av polis",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/2v3z6x/real-madrids-yan-diomande-behovde-eskorteras-av-polis?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T14:45:52.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "AVSLÖJAR: Hammarby nära att värva Matej Tuka från FC Nordsjälland",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/xJ42LG/hammarby-nara-att-varva-matej-tuka-fran-fc-nordsjalland?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T14:26:11.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Anton Salétros kommenterar mysteriet",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/4EzwKa/anton-saletros-om-mystiska-klubbuppgifterna-ingen-aning?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T13:00:25.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Låste in sig i flera månader",
+        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/PvyqnJ/serge-junior-martinsson-ngouali-oppnar-upp-laste-in-sig?utm_medium=rss",
+        "publisher": "Sportbladet",
+        "publishedAt": "2026-12-27T09:31:36.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
         "title": "City vann – trots Donnarummas nya tabbe",
         "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/kM3V6B/manchester-city-slog-newcastle-trots-donnarummas-tabbe?utm_medium=rss",
         "publisher": "Sportbladet",
@@ -208,13 +278,6 @@
         "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/oM6b4R/premier-league-alexander-isak-med-jattemiss-i-hullliverpool?utm_medium=rss",
         "publisher": "Sportbladet",
         "publishedAt": "2026-12-26T18:26:09.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Yasin Ayari målskytt för Brighton",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/KLpm0M/yasin-ayari-malskytt-i-fulhambrighton?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-26T16:53:32.000Z",
         "verdict": "no Häcken relation"
       },
       {
@@ -407,66 +470,66 @@
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Bellingham i tårar när mormor dök upp",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/0v4JKJ/jude-bellingham-i-tarar-nar-mormor-dok-upp?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T20:07:03.000Z",
+        "title": "Avslöjar: Örgryte har erbjudit Mikkel Rygaard ett kontrakt",
+        "url": "https://www.expressen.se/sport/fotboll/allsvenskan/avslojar-orgryte-har-erbjudit-mikkel-rygaard-ett-kontrakt/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-28T11:00:01.000Z",
+        "verdict": "kept"
+      },
+      {
+        "title": "Stjärnans sågning – av lagkamraterna: ”Irriterande”",
+        "url": "https://www.expressen.se/sport/fotboll/stjarnans-sagning-av-lagkamraterna-irriterande-/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-28T11:52:26.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Familjens känslosamma gest inne i rättssalen",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/Lo1Qy4/diego-armando-maradonas-familj-bar-prastkragar-i-rattssalen?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T17:09:46.000Z",
+        "title": "Klart: Chefsscouten lämnar AIK",
+        "url": "https://www.expressen.se/sport/fotboll/allsvenskan/klart-chefsscouten-lamnar-aik/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-28T10:22:29.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Sex personer döms efter Diego Maradonas död",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/z0rwBv/sex-personer-doms-efter-maradonas-dod?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T15:35:11.000Z",
+        "title": "Bakslag för Arsenal – tappade poäng mot Crystal Palace",
+        "url": "https://www.expressen.se/sport/fotboll/premier-league/bakslag-for-arsenal-tappade-poang-mot-crystal-palace/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-27T22:26:20.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Lista: 15 heta säljobjekt från allsvenskan – och prislapparna",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/qORb6e/15-heta-spelare-i-allsvenskan-som-kan-saljas-i-vinter?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T11:43:34.000Z",
-        "verdict": "general allsvenskan, no Häcken relation"
-      },
-      {
-        "title": "Här är spelschemat för damallsvenskan 2027",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/j3znz9/sa-spelas-damallsvenskan-2027-hacken-mot-hammarby-i-premiaren?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T11:36:34.000Z",
-        "verdict": "men-excluded"
-      },
-      {
-        "title": "WAGNER: Gör grovjobbet som SvFF och Fifa misslyckats med",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/4EzlOg/michael-wagners-kronika-efter-atalet-mot-jadama?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T11:27:46.000Z",
+        "title": "Glenn Strömbergs märkliga avslöjande: ”Har alltid med mig det”",
+        "url": "https://www.expressen.se/sport/fotboll/premier-league/glenn-strombergs-markliga-avslojande-har-alltid-med-mig-det/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-27T19:04:57.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Jadama: ”Skulle haft över 100 miljoner för Isaks övergångar”",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/qOREAE/jadama-skulle-haft-over-100-miljoner-for-isaks-overgangar?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T09:42:55.000Z",
+        "title": "Blytung United-seger – efter krisdraget",
+        "url": "https://www.expressen.se/sport/fotboll/premier-league/blytung-united-seger--efter-krisdraget/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-27T18:23:40.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Lägger ner utredningen efter Göteborgsderbyt",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/mM1xLL/lagger-ner-utredningen-efter-goteborgsderbyt?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T08:17:38.000Z",
+        "title": "Uppgifter: Sverige möter Brasilien i mars",
+        "url": "https://www.expressen.se/sport/fotboll/landslaget/uppgifter-sverige-moter-brasilien-i-mars/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-27T20:18:22.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "KLART: Stjärnagenten åtalad – riskerar långt fängelsestraff",
-        "url": "https://www.aftonbladet.se/sportbladet/fotboll/a/6Pkdnr/agenten-masireh-jadama-atalas-riskerar-fangelse-i-sex-ar?utm_medium=rss",
-        "publisher": "Sportbladet",
-        "publishedAt": "2026-12-22T08:14:11.000Z",
+        "title": "Klaas-Jan Huntelaar gick in i väggen – öppnar upp om tuffa tiden",
+        "url": "https://www.expressen.se/sport/fotboll/klaas-jan-huntelaar-gick-in-i-vaggen-oppnar-upp-om-tuffa-tiden/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-27T15:43:29.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Succécomeback för Joao Pedro – hattrick i Chelsea-segern",
+        "url": "https://www.expressen.se/sport/fotboll/premier-league/succecomabackfor-joao-pedro-hattrick-i-chelsea-segern/",
+        "publisher": "Expressen",
+        "publishedAt": "2026-12-27T17:39:26.000Z",
         "verdict": "no Häcken relation"
       },
       {
@@ -491,7 +554,7 @@
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Martin Mutumba dyker upp: ”Som Messi”",
+        "title": "Oväntade TV4-bilder: ”En av mina drömmar”",
         "url": "https://www.expressen.se/sport/trav/martin-mutumbas-nya-hobby-en-av-mina-drommar/",
         "publisher": "Expressen",
         "publishedAt": "2026-12-26T23:56:22.000Z",
@@ -547,66 +610,129 @@
         "verdict": "advertisement"
       },
       {
-        "title": "Dif-toppen om Bosse Andersson: ”Det tog på oss båda”",
-        "url": "https://www.expressen.se/sport/fotboll/allsvenskan/dif-toppens-om-bosse-andersson-det-tog-pa-oss-bada/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-26T05:16:49.000Z",
+        "title": "Vem är Sveriges bäste beachvolleyspelare?",
+        "url": "https://www.svt.se/sport/beachvolleyboll/vem-ar-sveriges-baste-beachvolleyspelare",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T10:02:36.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Hammarby detaljer från att värva Örgrytes Marlon Ebietomere",
-        "url": "https://www.expressen.se/sport/fotboll/allsvenskan/hammarby-detaljer-fran-att-varva-orgrytes-marlon-ebietomere/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-25T20:05:21.000Z",
+        "title": "Turkisk cupfinal i basket avbröts – bengal brann på planen",
+        "url": "https://www.svt.se/sport/basket/turkisk-cupfinal-i-basket-avbrots-bengal-brann-pa-planen",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T08:47:32.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Ser vi ett maktskifte i Premier League?",
-        "url": "https://www.expressen.se/sport/fotboll/premier-league/tips/bjorn-johnson-ser-vi-ett-maktskifte-i-premier-league/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-25T13:58:42.000Z",
+        "title": "Experten blixtrankar allsvenskan 2027: ”Det är helt tomt!”",
+        "url": "https://www.svt.se/sport/fotboll/experten-blixtrankar-allsvenskan-2027-det-ar-helt-tomt",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T08:44:36.000Z",
+        "verdict": "general allsvenskan, no Häcken relation"
+      },
+      {
+        "title": "Love Härenstams svar om otäcka smällen: ”Tog rätt hårt”",
+        "url": "https://www.svt.se/sport/ishockey/love-harenstams-svar-om-otacka-smallen-tog-ratt-hart",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T07:48:30.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Allsvenska kulisserna: AIK siktar på kupp ✓ Bajenspelaren jagas utomlands",
-        "url": "https://www.expressen.se/sport/fotboll/allsvenskan/allsvenska-kulisserna-aik-siktar-pa-kupp--bajenspelaren-jagas-utomlands/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-25T11:00:27.000Z",
+        "title": "Toronto bryter med tränaren",
+        "url": "https://www.svt.se/sport/ishockey/toronto-bryter-med-tranaren",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T05:38:18.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Rolfö om missfallen och kampen för att bli mamma",
-        "url": "https://www.expressen.se/sport/fotboll/rolfo-om-missfallen-och--kampen-for-att-bli-mamma/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-25T10:52:51.000Z",
+        "title": "Leo Carlssons succékväll: ”Kanonskott”",
+        "url": "https://www.svt.se/sport/ishockey/leo-carlssons-succekvall-kanonskott",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T05:31:39.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Expertpanelen inför lördagens jackpot på Stryktipset",
-        "url": "https://www.expressen.se/sport/fotboll/premier-league/tips/expertpanelen-infor-lordagens-jackpot-pa-stryktipset/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-25T07:00:00.000Z",
+        "title": "Svenskens perfekta manöver hyllas: ”Det är helt otagbart”",
+        "url": "https://www.svt.se/sport/ishockey/svenskens-perfekta-manover-tokhyllas-ar-helt-otagbart",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T00:22:50.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Joey Barton isolerad efter den nya kuppen",
-        "url": "https://www.expressen.se/sport/fotboll/premier-league/joey-barton-isolerad-efter-den-nya-kuppen/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-24T22:51:46.000Z",
+        "title": "Sascha Boumediennes jättematch: ”Sjukt kul”",
+        "url": "https://www.svt.se/sport/ishockey/sascha-boumediennes-jattematch-sjukt-kul",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-28T00:05:54.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Molly Hammar avslöjar flörten med stjärnorna",
-        "url": "https://www.expressen.se/sport/fotboll/molly-hammar-avslojar-florten-med-stjarnorna/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-24T20:09:38.000Z",
+        "title": "Eddie Genborg hattrickhjälte mot Slovakien: ”Magnifikt”",
+        "url": "https://www.svt.se/sport/ishockey/eddie-genborg-hattrickhjalte-mot-slovakien-magnifikt",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T23:05:36.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Alisson säljer mångmiljonvillan",
-        "url": "https://www.expressen.se/sport/fotboll/alisson-saljer-miljonvillan/",
-        "publisher": "Expressen",
-        "publishedAt": "2026-12-24T22:17:55.000Z",
+        "title": "Virala JVM-klippet hånas: ”Låter som en chihuahua”",
+        "url": "https://www.svt.se/sport/ishockey/virala-jvm-klippet-hanas-later-som-en-chihuahua",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T20:22:04.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Svaret efter JVM-petningen – föll ändå mot nästjumbon",
+        "url": "https://www.svt.se/sport/ishockey/svaret-efter-jvm-petningen-foll-anda-mot-nastjumbon",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T19:41:55.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Vilt slagsmål när AIK föll mot Leksand i Globen",
+        "url": "https://www.svt.se/sport/ishockey/vilt-slagsmal-nar-aik-foll-mot-leksand-i-globen",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T19:20:49.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Manchester United ovanför nedflyttningsstrecket i Premier League",
+        "url": "https://www.svt.se/sport/fotboll/manchester-united-ovanfor-nedflyttningsstrecket-i-premier-league",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T18:24:14.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Här utbryter kaos vid Yan Diomandes konsertbesök",
+        "url": "https://www.svt.se/sport/fotboll/har-utbryter-kaos-vid-yan-diomandes-konsertbesok",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T17:10:15.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Kommentatorn tvingas ställa virala frågan igen: ”Took it on the skridsko?”",
+        "url": "https://www.svt.se/sport/ishockey/kommentatorn-tvingas-stalla-virala-fragan-igen-took-it-on-the-skridsko",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T16:08:45.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Joao Pedros succé – hattrick i första starten på två månader",
+        "url": "https://www.svt.se/sport/fotboll/joao-pedros-succe-hattrick-i-forsta-starten-pa-tva-manader",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T15:32:05.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Nya beskedet om Casper Kjölmoen: ”Allvarlig nackskada”",
+        "url": "https://www.svt.se/sport/ishockey/nya-beskedet-om-casper-kjolmoen-allvarlig-nackskada",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T12:18:28.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Rasmus Sandin med tre poäng i Washingtons seger",
+        "url": "https://www.svt.se/sport/ishockey/rasmus-sandin-med-tre-poang-i-washingtons-seger",
+        "publisher": "SVT Sport",
+        "publishedAt": "2026-12-27T11:16:41.000Z",
         "verdict": "no Häcken relation"
       },
       {
@@ -624,136 +750,10 @@
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Svensk enduroförare död under träning – blev 36 år",
-        "url": "https://www.svt.se/sport/motorsport/svensk-enduroforare-dod-under-traning-blev-36-ar",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-27T08:40:07.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Ryske ex-världsmästaren i tresteg död – blev 38 år",
-        "url": "https://www.svt.se/sport/friidrott/ryske-ex-varldsmastaren-i-tresteg-dod-blev-38-ar",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-27T07:56:14.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Ivar Stenberg satte svenskt rookierekord",
-        "url": "https://www.svt.se/sport/ishockey/ivar-stenberg-satte-svenskt-rookierekord",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-27T05:47:01.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Inzoomat: Bilderna frustrerar experten i JVM: ”Gå, gå, gå”",
-        "url": "https://www.svt.se/sport/ishockey/inzoomat-bilderna-frustrerar-experten-i-jvm-ga-ga-ga",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-27T00:55:23.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Love Härenstam knockad av finsk spelare: ”Tappade andan”",
-        "url": "https://www.svt.se/sport/ishockey/love-harenstam-knockad-av-finsk-spelare-tappade-andan",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-27T00:33:25.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "SVT:s expert Mikael Renberg dömer ut Sveriges guldchanser",
-        "url": "https://www.svt.se/sport/ishockey/sveriges-agerande-i-jvm-premiaren-kritiseras-forstar-det-inte",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T23:06:12.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Jonathan Ang gjorde utfall mot domaren: ”Idiotiskt”",
-        "url": "https://www.svt.se/sport/ishockey/jonathan-ang-gjorde-utfall-mot-domaren-idiotiskt",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T20:01:16.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Matchstraff för Jack Berglund i Färjestads seger",
-        "url": "https://www.svt.se/sport/ishockey/matchstraff-for-jack-berglund-i-farjestads-seger",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T19:39:44.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Herman Liv leddes av isen efter otäck smäll mot Rögle",
-        "url": "https://www.svt.se/sport/ishockey/herman-liv-leddes-av-isen-efter-otack-small-mot-rogle",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T19:26:58.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Kommer tillbaka i intervjun för att visa stöd",
-        "url": "https://www.svt.se/sport/ishockey/kommer-tillbaka-i-intervjun-for-att-visa-stod",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T16:57:39.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Yasin Ayari målskytt i Brightons kross",
-        "url": "https://www.svt.se/sport/fotboll/yasin-ayari-malskytt-i-brightons-kross",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T16:53:34.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Matchstraff för stjärnan Skellefteås Oscar Lindberg mot Luleå",
-        "url": "https://www.svt.se/sport/ishockey/matchstraff-for-stjarnan-skellefteas-oscar-lindberg-mot-lulea",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T16:40:53.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Brynäs slog Timrå efter kanadensarens fräckis",
-        "url": "https://www.svt.se/sport/ishockey/brynas-slog-timra-efter-kanadensarens-frackis",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T16:23:24.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Linn Svahn bäst av alla i prispengar",
-        "url": "https://www.svt.se/sport/langdskidor/linn-svahn-bast-av-alla-i-prispengar",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T15:08:09.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Hammarbys bandylag grejade sen poäng – i fotbollens skugga",
-        "url": "https://www.svt.se/sport/bandy/hammarbys-bandylag-grejade-sen-poang-i-fotbollens-skugga",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T14:26:37.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Eddie Genborg jämförs med svenske NHL-ikonen: ”En ära”",
-        "url": "https://www.svt.se/sport/ishockey/eddie-genborg-jamfors-med-svenske-nhl-ikonen-en-ara",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T12:29:02.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Lutande tornet i Pisa fick uppleva bisarr tävling: ”Hade varit förbryllat”",
-        "url": "https://www.svt.se/sport/friidrott/lutade-tornet-i-pisa-fick-uppleva-bisarr-tavling-hade-varit-forbryllat",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T10:38:49.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Sant eller falskt med Björn Ferry",
-        "url": "https://www.svt.se/sport/skidskytte/sant-eller-falskt-med-bjorn-ferry",
-        "publisher": "SVT Sport",
-        "publishedAt": "2026-12-26T09:20:38.000Z",
-        "verdict": "no Häcken relation"
-      },
-      {
-        "title": "Gozzi: ”Det hänger på mig” – därför har Bosse-rådgivningen knappt utnyttjats i Djurgården",
-        "url": "https://bollsvenskan.se/nyhetsflode/?post_id=b0995ab6-534e-27b7-341d-e4829c2ecd7c",
+        "title": "Officiellt: Herish Sadi lämnar AIK – exit i samförstånd",
+        "url": "https://bollsvenskan.se/nyhetsflode/?post_id=cbff6cfc-a807-53aa-2efd-2c23a7f273ca",
         "publisher": "Bollsvenskan",
-        "publishedAt": "2026-12-26T23:37:47.000Z",
+        "publishedAt": "2026-12-28T10:09:02.000Z",
         "verdict": "no Häcken relation"
       },
       {
@@ -825,6 +825,20 @@
         "publisher": "Allsvenskan",
         "publishedAt": "2026-12-06T17:40:26.000Z",
         "verdict": "general allsvenskan, no Häcken relation"
+      },
+      {
+        "title": "Uppgifter: Allsvensk klubb med bud till Rygaard",
+        "url": "https://fotbolltransfers.com/nyheter/uppgifter-orgryte-is-med-bud-till-mikkel-rygaard/225862",
+        "publisher": "Fotbolltransfers",
+        "publishedAt": "2026-12-28T12:03:34.000Z",
+        "verdict": "kept"
+      },
+      {
+        "title": "Officiellt: Danilo Al-Saed återvänder till BK Häcken",
+        "url": "https://fotbolltransfers.com/nyheter/officiellt-danilo-alsaed-blir-inte-kvar-i-hamkam/225830",
+        "publisher": "Fotbolltransfers",
+        "publishedAt": "2026-12-27T14:00:40.000Z",
+        "verdict": "kept"
       },
       {
         "title": "Uppgifter: PL-klubb utmanar om Häckens kugge",
@@ -943,118 +957,174 @@
         "url": "https://fotbolltransfers.com/nyheter/allsvenskans-stora-pris--har-ar-alla-vinnare-2026/224829",
         "publisher": "Fotbolltransfers",
         "publishedAt": "2026-12-02T22:23:14.000Z",
-        "verdict": "kept"
+        "verdict": "over candidate cap"
       },
       {
         "title": "Officiellt: BK Häcken förlänger med back",
         "url": "https://fotbolltransfers.com/nyheter/officiellt-bk-hacken-forlanger-med-leo-vaisanen/224817",
         "publisher": "Fotbolltransfers",
         "publishedAt": "2026-12-02T15:00:37.000Z",
-        "verdict": "kept"
-      },
-      {
-        "title": "Hammarbys svar om Gustafson och Bojanic",
-        "url": "https://fotbolltransfers.com/nyheter/hammarbys-svar-om-gustafson-och-bojanic/224786",
-        "publisher": "Fotbolltransfers",
-        "publishedAt": "2026-12-01T19:47:00.000Z",
         "verdict": "over candidate cap"
       },
       {
-        "title": "Målvakt lämnar Häcken - och Seger klar för AIK?",
-        "url": "https://fotbolltransfers.com/nyheter/linde-lamnar-hacken--seger-helt-klar-for-aik/224735",
-        "publisher": "Fotbolltransfers",
-        "publishedAt": "2026-11-30T17:29:17.000Z",
-        "verdict": "over candidate cap"
-      },
-      {
-        "title": "Bröt nacken – tillbaka argare än någonsin",
-        "url": "https://www.gp.se/kultur/lambrini-girls-om-vanskap-skador-och-nya-plattan.d44e46e7-ee3d-515b-8675-1d49624fee49",
+        "title": "Efter USA:s attack mot Kuba: Tyst från regeringen",
+        "url": "https://www.gp.se/nyheter/sverige/efter-usa-s-attack-mot-kuba-tyst-fran-regeringen.14419d14-a379-59b9-ba71-2f877994e286",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T10:06:32.000Z",
+        "publishedAt": "2026-12-28T11:40:23.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Dubbelmord i villaområde i Stockholm – två gripna",
-        "url": "https://www.gp.se/nyheter/sverige/dubbelmord-i-villaomrade-i-stockholm-tva-gripna.85a141d1-2f17-54eb-be7c-2a3012bd91f3",
+        "title": "Nya Frank Ocean är fullkomligt hjärtskärande",
+        "url": "https://www.gp.se/kultur/kulturkronika/rosalia-och-frank-ocean-ger-oss-tva-ljuvliga-musikaliska-mellandagsklappar.3ee10ecc-ec73-5327-8951-d16cee9a3544",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T09:32:19.000Z",
+        "publishedAt": "2026-12-28T11:16:33.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Företagen som måste ha en krigsorganisation",
-        "url": "https://www.gp.se/nyheter/sverige/foretagen-som-maste-krigsplacera-sin-personal-fran-arsskiftet.8e6f156d-ef3a-5b42-b08e-3d4f306e0181",
+        "title": "Experten: ”Attacken bryter mot internationell rätt”",
+        "url": "https://www.gp.se/nyheter/varlden/experten-usa-s-attack-mot-kuba-bryter-mot-internationell-ratt.3cce42ab-3a66-5838-a782-b983149a8e63",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T09:25:06.000Z",
+        "publishedAt": "2026-12-28T11:11:13.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Så ofta borde du byta bil",
-        "url": "https://www.gp.se/ekonomi/sa-ofta-borde-du-byta-bil.e9833785-4161-500c-95ac-eb297ee3fd41",
+        "title": "Kubas motvapen: Flyktingströmmar",
+        "url": "https://www.gp.se/nyheter/varlden/experten-om-attacken-trump-vill-oka-trycket-pa-kubanska-regimen.f5fb2dd7-a504-507a-9dd2-a78fd439b62c",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T07:34:21.000Z",
+        "publishedAt": "2026-12-28T11:08:32.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Özz starka hyllning till bortgångna systern",
-        "url": "https://www.gp.se/kultur/recension-vinter-i-p1-med-ozz-nujen.04446ce1-52a9-5304-94b2-4162e777d506",
+        "title": "Stjärnorna som fick sitt stora genombrott 2026",
+        "url": "https://www.gp.se/sport/svenska-stjarnorna-som-fick-sitt-stora-genombrott-2026.b7eb6bd4-84fd-5b50-9bdf-6725cf2aef84",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T06:14:43.000Z",
+        "publishedAt": "2026-12-28T10:53:02.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Min far gick nyligen bort – det här är det finaste han gav mig",
-        "url": "https://www.gp.se/kultur/kulturkronika/min-far-gick-nyligen-bort-det-har-ar-det-finaste-han-gav-mig.2ae559dd-dc3a-593b-b61c-81cede7fbfc2",
+        "title": "Är Kuba avväpnat för att USA slår ut ett varv?",
+        "url": "https://www.gp.se/asikt-och-debatt/debatt/ar-kuba-avvapnat-for-att-usa-slar-ut-ett-varv.bd039ad9-eea2-5068-be21-d67a12428178",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T05:56:47.000Z",
+        "publishedAt": "2026-12-28T10:51:27.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Kanske inte mäktigast – men mest omskrivna i GP 2026",
-        "url": "https://www.gp.se/nyheter/goteborg/kanske-inte-maktigast-men-mest-omskrivna-i-gp.55e4b9a0-5451-597d-9bb4-12015e928f58",
+        "title": "Frölundas tunga besked: Stjärnmålvkaten borta länge",
+        "url": "https://www.gp.se/sport/ishockey/frolunda/frolundas-small-lasse-johansson-borta-6-8-veckor.3f08f7d4-71af-56b9-9b89-b9254188b43e",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T05:00:50.000Z",
+        "publishedAt": "2026-12-28T09:58:40.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "De är mäktigast i Göteborg – maktlistan plats 76-100",
-        "url": "https://www.gp.se/nyheter/goteborg/maktlistan-2026-plats-76-100.02bdc38f-7ce8-51f2-85e2-fa09772e5bab",
+        "title": "Orden om Trumps bilder: ”Ingen högteknologi”",
+        "url": "https://www.gp.se/nyheter/varlden/experten-om-usa-s-attack-mot-kuba-finns-inget-militart-hot.54271ac8-8e7e-540d-9c65-00aa248c60c3",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T05:00:23.000Z",
+        "publishedAt": "2026-12-28T09:55:59.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Harry Hjörnes plats rustas upp: ”Risk för olyckor”",
-        "url": "https://www.gp.se/politik/sa-ska-harry-hjornes-plats-rustas-upp.6161ad85-09dd-5c05-bb49-a86c44ddb5a8",
+        "title": "Spelar fotboll norr om polcirkeln: ”Väldigt speciellt”",
+        "url": "https://www.gp.se/sport/fotboll/isak-dahlqvist-har-hittat-ratt-pa-andra-sidan-polcirkeln.a3f9a6a7-9220-54ed-ae47-759fe5f0b4f1",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T04:59:50.000Z",
+        "publishedAt": "2026-12-28T09:23:06.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Adam Cwejman: Nästa ryska sprängdåd kan ske i Sverige",
-        "url": "https://www.gp.se/asikt-och-debatt/ledare/nasta-ryska-sprangdad-kan-ske-i-sverige.df733a4f-c5d0-5365-a61c-b02abf5fd355",
+        "title": "Skippa champagnen på nyår – här är åtta lika festliga öl: ”Burk går bort”",
+        "url": "https://www.gp.se/livsstil/tva-dagar/skala-i-ol-pa-nyar-atta-tips-till-hela-festmenyn.799b373c-3c3f-518a-9e39-beabfdada030",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T04:00:00.000Z",
+        "publishedAt": "2026-12-28T09:18:19.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Tänk vad lätt att slösa bort skattepengar på knasiga projekt",
-        "url": "https://www.gp.se/asikt-och-debatt/fria-ord/tank-vad-latt-att-slosa-bort-skattepengar-pa-knasiga-projekt.4e1b30fe-4a9f-5942-a23e-42234e605718",
+        "title": "Det finns bara en enda regel för julmiddagen",
+        "url": "https://www.gp.se/kultur/varldens-gang/det-finns-bara-en-enda-regel-for-julmiddagen.b2f47bdd-f4c8-5d3b-b30b-bd1e666ced8f",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T04:00:00.000Z",
+        "publishedAt": "2026-12-28T07:17:48.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Tala klarspråk: vart ska våldtagna ta vägen?",
-        "url": "https://www.gp.se/asikt-och-debatt/debatt/tala-klarsprak-vart-ska-valdtagna-ta-vagen.92c79773-482c-523f-b09e-71e98c68f4cb",
+        "title": "Trump: USA har attackerat Kuba",
+        "url": "https://www.gp.se/nyheter/varlden/usa-har-attackerat-kuba.f58ca321-03dd-5061-aaa4-ef2b6520ef2e",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T04:00:00.000Z",
+        "publishedAt": "2026-12-28T07:15:14.000Z",
         "verdict": "no Häcken relation"
       },
       {
-        "title": "Är det så fel att vi tänker lite på oss själva också?",
-        "url": "https://www.gp.se/asikt-och-debatt/fria-ord/ar-det-sa-fel-att-vi-tanker-lite-pa-oss-sjalva-ocksa.149b7b95-2c40-5278-b376-810d84345710",
+        "title": "”Jag tycker bättre om ordet inflytande”",
+        "url": "https://www.gp.se/nyheter/goteborg/det-ar-makt-enligt-goteborgs-makthavare.5c5fc195-b478-5fbb-b60f-1e0bdd1efba2",
         "publisher": "Göteborgs-Posten",
-        "publishedAt": "2026-12-27T04:00:00.000Z",
+        "publishedAt": "2026-12-28T06:13:33.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Underhållande men lite tomprat av Sarenbrant",
+        "url": "https://www.gp.se/kultur/underhallande-men-lite-tomt-med-sofie-sarenbrant.b018ae89-ffec-5ff6-bb87-96cb761c6996",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T06:02:37.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Här är årets alla nyord",
+        "url": "https://www.gp.se/kultur/krig-politik-och-skepticism-mot-ai-praglar-arets-nyord-2026.009704d4-24dc-58d3-b99f-14e72add7ed3",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T06:00:00.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Blåvitts nya tränare: ”Ingen vanlig nykomling”",
+        "url": "https://www.gp.se/sport/fotboll/ifk-goteborg/rickard-johanssons-plan-for-ifk-goteborg-infor-historiska-sasongen.f6685898-f9a0-5e5b-b482-9569b0a24113",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T05:12:31.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Kapade antalet mellanchefer – med AI",
+        "url": "https://www.gp.se/ekonomi/tog-bort-tva-tredjedelar-av-chefernas-jobb-med-ai.7b777acf-49bb-565d-bdc0-924824bef960",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T05:03:42.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Därför byggs det så mycket i Göteborg",
+        "url": "https://www.gp.se/nyheter/goteborg/de-10-storsta-byggprojekten-i-goteborg-just-nu.8e053db3-601d-5e48-aa61-1c388057db4e",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T04:59:53.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "De är mäktigast i Göteborg – maktlistan plats 51-75",
+        "url": "https://www.gp.se/nyheter/goteborg/maktlistan-2026-plats-51-75.287a8e36-e9b0-52eb-941e-0d752efa6361",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T04:51:06.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Handeln behöver hållbara villkor när konkurrensen hårdnar",
+        "url": "https://www.gp.se/asikt-och-debatt/debatt/handeln-behover-hallbara-villkor-nar-konkurrensen-hardnar.9020436e-b7d9-54ba-b859-38c9e67300ec",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T04:00:00.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Håkan Boström: Tyskland borde ta efter Sverige snarare än Turkiet",
+        "url": "https://www.gp.se/asikt-och-debatt/ledare/tyskland-borde-ta-efter-sverige-snarare-an-turkiet.8813c4f6-10c5-542e-98a8-31d0877301c6",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T04:00:00.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Tidöregeringen förvärrar äldreomsorgens bemanningskris",
+        "url": "https://www.gp.se/asikt-och-debatt/fria-ord/tidoregeringen-forvarrar-aldreomsorgens-bemanningskris.4fb95eba-5fa5-521a-8dfc-5688b880f85d",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T04:00:00.000Z",
+        "verdict": "no Häcken relation"
+      },
+      {
+        "title": "Per Gudmundson: Hemliga gerillan som skulle försvara Sverige",
+        "url": "https://www.gp.se/asikt-och-debatt/ledare/gastkolumn/hemliga-gerillan-som-skulle-forsvara-sverige.a8bed718-80f2-5925-b6bb-a1c391bbdf16",
+        "publisher": "Göteborgs-Posten",
+        "publishedAt": "2026-12-28T04:00:00.000Z",
         "verdict": "no Häcken relation"
       }
     ]
@@ -1064,7 +1134,7 @@
     "publicSite": "allsvenskan.se",
     "provenance": "SportoMedia data service used by allsvenskan.se (Svensk Elitfotboll)",
     "sourceUrl": "https://gql.sportomedia.se/graphql",
-    "retrievedAt": "2026-12-27T10:40:12.450Z",
+    "retrievedAt": "2026-12-28T12:13:10.001Z",
     "season": "2026",
     "competition": "Allsvenskan",
     "dataStatus": "current",
@@ -5711,7 +5781,47 @@
   "cardMatchesInspected": 30,
   "news": [
     {
-      "id": "Expressen-1-https://www.expressen.se/sport/fotboll/allsvenskan/spar-succe-i-hammarby-ar-alla-ratt/",
+      "id": "Fotbolltransfers-0-https://fotbolltransfers.com/nyheter/uppgifter-orgryte-is-med-bud-till-mikkel-rygaard/225862",
+      "title": "Uppgifter: Allsvensk klubb med bud till Rygaard",
+      "url": "https://fotbolltransfers.com/nyheter/uppgifter-orgryte-is-med-bud-till-mikkel-rygaard/225862",
+      "summary": "Mikkel Rygaard har lämnat BK Häcken. Nu har rivalen erbjudit dansken ett kontraktsförslag, enligt uppgifter.",
+      "publishedAt": "2026-12-28T12:03:34.000Z",
+      "publisher": "Fotbolltransfers",
+      "category": "men",
+      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01792240157/528x300.jpg",
+      "discoveredVia": "rss",
+      "dedupeKey": "https://fotbolltransfers.com/nyheter/uppgifter-orgryte-is-med-bud-till-mikkel-rygaard/225862",
+      "clubScoped": true,
+      "sourceRole": "secondary"
+    },
+    {
+      "id": "Expressen-0-https://www.expressen.se/sport/fotboll/allsvenskan/avslojar-orgryte-har-erbjudit-mikkel-rygaard-ett-kontrakt/",
+      "title": "Avslöjar: Örgryte har erbjudit Mikkel Rygaard ett kontrakt",
+      "url": "https://www.expressen.se/sport/fotboll/allsvenskan/avslojar-orgryte-har-erbjudit-mikkel-rygaard-ett-kontrakt/",
+      "summary": "Mikkel Rygaard fick inte förlängt kontrakt med BK Häcken. Dansken är fri på marknaden och enligt uppgifter till Expressen har Örgryte erbjudit mittfältaren ett kontrakt. Spelaren har ännu inte tagit ett beslut och överväger även alternativ hemma i Danmark.",
+      "publishedAt": "2026-12-28T11:00:01.000Z",
+      "publisher": "Expressen",
+      "category": "men",
+      "discoveredVia": "rss",
+      "dedupeKey": "https://www.expressen.se/sport/fotboll/allsvenskan/avslojar-orgryte-har-erbjudit-mikkel-rygaard-ett-kontrakt/",
+      "sourceRole": "secondary"
+    },
+    {
+      "id": "Fotbolltransfers-1-https://fotbolltransfers.com/nyheter/officiellt-danilo-alsaed-blir-inte-kvar-i-hamkam/225830",
+      "title": "Officiellt: Danilo Al-Saed återvänder till BK Häcken",
+      "url": "https://fotbolltransfers.com/nyheter/officiellt-danilo-alsaed-blir-inte-kvar-i-hamkam/225830",
+      "summary": "I somras lånade BK Häcken ut Danilo Al-Saed. Nu bekräftar den norska klubben att anfallaren inte blir kvar.",
+      "publishedAt": "2026-12-27T14:00:40.000Z",
+      "publisher": "Fotbolltransfers",
+      "category": "men",
+      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01784469967/528x300.jpg",
+      "discoveredVia": "rss",
+      "dedupeKey": "https://fotbolltransfers.com/nyheter/officiellt-danilo-alsaed-blir-inte-kvar-i-hamkam/225830",
+      "clubScoped": true,
+      "sourceRole": "secondary"
+    },
+    {
+      "id": "Expressen-10-https://www.expressen.se/sport/fotboll/allsvenskan/spar-succe-i-hammarby-ar-alla-ratt/",
       "title": "Spår succé i Hammarby: ”Är alla rätt”",
       "url": "https://www.expressen.se/sport/fotboll/allsvenskan/spar-succe-i-hammarby-ar-alla-ratt/",
       "summary": "Hammarby föll på målsnåret i jakten på SM-guldet. Är det nästa år det händer? Exakt hur bra kommer Samuel Gustafson att vara? Och vilka nyckelspelare lär försvinna i vinter? ✓ Tokhyllas: ”Det är alla rätt” ✓ Inflytandet döms ut: ”Den tiden känns förbi” ✓ ”Känns som att de jagar en flytt i vinter”",
@@ -5724,7 +5834,7 @@
     },
     {
       "id": "BK Häcken-0-https://bkhacken.se/nyhet/erik-friberg-summerar-2026-bland-det-basta-jag-har-varit-med-om-i-bk-hacken",
-      "title": "INTERVJU med Erik Friberg: ”Bland det bästa jag har varit med om i BK Häcken”",
+      "title": "INTERVJU: Erik Friberg summerar året – ”Bland det bästa jag har varit med om i BK Häcken”",
       "url": "https://bkhacken.se/nyhet/erik-friberg-summerar-2026-bland-det-basta-jag-har-varit-med-om-i-bk-hacken",
       "summary": "BK Häckens sportchef på herrsidan sammanfattar året – och blickar fram mot ett spännande 2027.",
       "publishedAt": "2026-12-25T19:00:00.000Z",
@@ -5739,7 +5849,7 @@
       ]
     },
     {
-      "id": "Fotbolltransfers-0-https://fotbolltransfers.com/nyheter/uppgifter-newcastle-utmanar-om-abdoulaye-doumbia/225619",
+      "id": "Fotbolltransfers-2-https://fotbolltransfers.com/nyheter/uppgifter-newcastle-utmanar-om-abdoulaye-doumbia/225619",
       "title": "Uppgifter: PL-klubb utmanar om Häckens kugge",
       "url": "https://fotbolltransfers.com/nyheter/uppgifter-newcastle-utmanar-om-abdoulaye-doumbia/225619",
       "summary": "Abdoulaye Doumbia kan lämna BK Häcken nästa månad. De ger sig in i dragkampen, enligt uppgifter.",
@@ -5766,7 +5876,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-1-https://fotbolltransfers.com/nyheter/lista-30-allsvenska-spelare-som-kan-varvas-gratis/225419",
+      "id": "Fotbolltransfers-3-https://fotbolltransfers.com/nyheter/lista-30-allsvenska-spelare-som-kan-varvas-gratis/225419",
       "title": "LISTA: 30 allsvenska spelare som kan värvas gratis",
       "url": "https://fotbolltransfers.com/nyheter/lista-30-allsvenska-spelare-som-kan-varvas-gratis/225419",
       "summary": "Vi listar några spelare som ännu inte har förlängt eller gjort klart med nya klubbar.",
@@ -5780,7 +5890,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-2-https://fotbolltransfers.com/nyheter/uppgifter-nykobing-fc-vill-varva-mikkel-rygaard/225492",
+      "id": "Fotbolltransfers-4-https://fotbolltransfers.com/nyheter/uppgifter-nykobing-fc-vill-varva-mikkel-rygaard/225492",
       "title": "Uppgifter: Flera klubbar jagar Mikkel Rygaard",
       "url": "https://fotbolltransfers.com/nyheter/uppgifter-nykobing-fc-vill-varva-mikkel-rygaard/225492",
       "summary": "Mikkel Rygaard har lämnat BK Häcken. Nu visar flera klubbar intresse för mittfältaren, enligt uppgifter.",
@@ -5794,7 +5904,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-3-https://fotbolltransfers.com/nyheter/officiellt-andreas-linde-lamnar-bk-hacken/225472",
+      "id": "Fotbolltransfers-5-https://fotbolltransfers.com/nyheter/officiellt-andreas-linde-lamnar-bk-hacken/225472",
       "title": "Officiellt: Andreas Linde lämnar BK Häcken",
       "url": "https://fotbolltransfers.com/nyheter/officiellt-andreas-linde-lamnar-bk-hacken/225472",
       "summary": "Andreas Linde har gjort sitt i BK Häcken. Parterna har beslutat att gå skilda vägar.",
@@ -5824,7 +5934,7 @@
       ]
     },
     {
-      "id": "Fotbolltransfers-4-https://fotbolltransfers.com/nyheter/uppgifter-sebastian-banozic-nara-bk-hacken/225453",
+      "id": "Fotbolltransfers-6-https://fotbolltransfers.com/nyheter/uppgifter-sebastian-banozic-nara-bk-hacken/225453",
       "title": "Uppgifter: Sebastian Banozic nära allsvensk klubb",
       "url": "https://fotbolltransfers.com/nyheter/uppgifter-sebastian-banozic-nara-bk-hacken/225453",
       "summary": "Sebastian Banozic är på väg bort från Norrby IF. Målvakten är nära en allsvensk klubb, enligt uppgifter.",
@@ -5838,7 +5948,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-5-https://fotbolltransfers.com/nyheter/gustaf-nilsson-gar-vi-upp-till-bundesliga-blir-jag-kvar/225416",
+      "id": "Fotbolltransfers-7-https://fotbolltransfers.com/nyheter/gustaf-nilsson-gar-vi-upp-till-bundesliga-blir-jag-kvar/225416",
       "title": "Gustaf Nilsson: \"Då blir jag kvar\"",
       "url": "https://fotbolltransfers.com/nyheter/gustaf-nilsson-gar-vi-upp-till-bundesliga-blir-jag-kvar/225416",
       "summary": "Nu berättar Nilsson att han blir kvar i Hertha BSC om kravet uppfylls.",
@@ -5865,7 +5975,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-6-https://fotbolltransfers.com/nyheter/rosenborg-jagar-gustav-lindgren-och-oliver-jordan-hagen/225335",
+      "id": "Fotbolltransfers-8-https://fotbolltransfers.com/nyheter/rosenborg-jagar-gustav-lindgren-och-oliver-jordan-hagen/225335",
       "title": "Uppgifter: Rosenborg jagar allsvensk duo",
       "url": "https://fotbolltransfers.com/nyheter/rosenborg-jagar-gustav-lindgren-och-oliver-jordan-hagen/225335",
       "summary": "Rosenborg BK är intresserade av att värva från BK Häcken och Hammarby IF, enligt uppgifter.",
@@ -5879,7 +5989,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-7-https://fotbolltransfers.com/nyheter/bk-hacken-uppges-visa-intresse-for-mohamed-trabelsi/225291",
+      "id": "Fotbolltransfers-9-https://fotbolltransfers.com/nyheter/bk-hacken-uppges-visa-intresse-for-mohamed-trabelsi/225291",
       "title": "BK Häcken uppges visa intresse för mittfältaren",
       "url": "https://fotbolltransfers.com/nyheter/bk-hacken-uppges-visa-intresse-for-mohamed-trabelsi/225291",
       "summary": "Mittfältaren, som tillhör Club Sportif Sfaxien, drar till sig intresse från allsvenska Häcken, enligt uppgifter.",
@@ -5905,7 +6015,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-8-https://fotbolltransfers.com/nyheter/officiellt-david-seger-klar-for-aik/225179",
+      "id": "Fotbolltransfers-10-https://fotbolltransfers.com/nyheter/officiellt-david-seger-klar-for-aik/225179",
       "title": "Officiellt: AIK värvar från konkurrent",
       "url": "https://fotbolltransfers.com/nyheter/officiellt-david-seger-klar-for-aik/225179",
       "summary": "Han förlänger inte sitt utgående kontrakt med BK Häcken. Mittfältaren fortsätter karriären i AIK.",
@@ -5960,7 +6070,7 @@
       ]
     },
     {
-      "id": "Fotbolltransfers-9-https://fotbolltransfers.com/nyheter/orgryte-oppnar-for-rygaard-vore-dumt-att-inte-se-over-den-mojligheten/225105",
+      "id": "Fotbolltransfers-11-https://fotbolltransfers.com/nyheter/orgryte-oppnar-for-rygaard-vore-dumt-att-inte-se-over-den-mojligheten/225105",
       "title": "Öppnar för Rygaard: \"Dumt att inte se över möjligheten\"",
       "url": "https://fotbolltransfers.com/nyheter/orgryte-oppnar-for-rygaard-vore-dumt-att-inte-se-over-den-mojligheten/225105",
       "summary": "Mikkel Rygaard har lämnat BK Häcken. Nu öppnar konkurrenten för att värva mittfältaren.",
@@ -5986,7 +6096,7 @@
       "sourceRole": "secondary"
     },
     {
-      "id": "Fotbolltransfers-10-https://fotbolltransfers.com/nyheter/officiellt-ibrahim-agger-och-haaland-lamnar-bk-hacken/225057",
+      "id": "Fotbolltransfers-12-https://fotbolltransfers.com/nyheter/officiellt-ibrahim-agger-och-haaland-lamnar-bk-hacken/225057",
       "title": "Officiellt: Trio lämnar BK Häcken",
       "url": "https://fotbolltransfers.com/nyheter/officiellt-ibrahim-agger-och-haaland-lamnar-bk-hacken/225057",
       "summary": "Den allsvenska toppklubben BK Häcken går skilda vägar med den inlånade trion.",
@@ -6016,7 +6126,7 @@
       ]
     },
     {
-      "id": "Fotbolltransfers-11-https://fotbolltransfers.com/nyheter/celtic-uppges-utmana-abdoulaye-doumbia/225024",
+      "id": "Fotbolltransfers-13-https://fotbolltransfers.com/nyheter/celtic-uppges-utmana-abdoulaye-doumbia/225024",
       "title": "De uppges utmana Abdoulaye Doumbia",
       "url": "https://fotbolltransfers.com/nyheter/celtic-uppges-utmana-abdoulaye-doumbia/225024",
       "summary": "Häcken riskerar att tappa Abdoulaye Doumbia. De är nästa klubb att visa intresse, enligt uppgifter.",
@@ -6028,55 +6138,71 @@
       "dedupeKey": "https://fotbolltransfers.com/nyheter/celtic-uppges-utmana-abdoulaye-doumbia/225024",
       "clubScoped": true,
       "sourceRole": "secondary"
-    },
-    {
-      "id": "Fotbolltransfers-12-https://fotbolltransfers.com/nyheter/johannes-engvall-tillbaka-i-hacken-jag-kanner-mig-redo/225003",
-      "title": "Är tillbaka i Häcken: \"Jag känner mig redo\"",
-      "url": "https://fotbolltransfers.com/nyheter/johannes-engvall-tillbaka-i-hacken-jag-kanner-mig-redo/225003",
-      "summary": "21-åringen tillbringade den här säsongen i Superettan. Nu är han tillbaka i BK Häcken - för att stanna.",
-      "publishedAt": "2026-12-07T10:10:28.000Z",
-      "publisher": "Fotbolltransfers",
-      "category": "former",
-      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01796634603/528x300.jpg",
-      "discoveredVia": "rss",
-      "dedupeKey": "https://fotbolltransfers.com/nyheter/johannes-engvall-tillbaka-i-hacken-jag-kanner-mig-redo/225003",
-      "clubScoped": true,
-      "sourceRole": "secondary"
-    },
-    {
-      "id": "BK Häcken-18-https://bkhacken.se/nyhet/johannes-engvall-tillbaka-fran-lan-tillhor-a-laget-2027",
-      "title": "Johannes Engvall tillbaka från lån – tillhör A-laget 2027",
-      "url": "https://bkhacken.se/nyhet/johannes-engvall-tillbaka-fran-lan-tillhor-a-laget-2027",
-      "summary": "21-åringen har under två år varit utlånad till Norrby IF i Superettan.",
-      "publishedAt": "2026-12-07T09:00:00.000Z",
-      "publisher": "BK Häcken",
-      "category": "men",
-      "imageUrl": "https://hacken.ams3.digitaloceanspaces.com/c16be37f-ae47-476e-8bb3-d3df25cc0623.jpg",
-      "discoveredVia": "rss",
-      "dedupeKey": "https://bkhacken.se/nyhet/johannes-engvall-tillbaka-fran-lan-tillhor-a-laget-2027",
-      "sourceRole": "primary",
-      "sourceTags": [
-        "Herr"
-      ]
-    },
-    {
-      "id": "Fotbolltransfers-13-https://fotbolltransfers.com/nyheter/uppgifter-samuel-gustafson-klar-for-hammarby/224993",
-      "title": "Uppgifter: Hammarby gör prestigevärvning",
-      "url": "https://fotbolltransfers.com/nyheter/uppgifter-samuel-gustafson-klar-for-hammarby/224993",
-      "summary": "Den tidigare landslagsmannen är överens med Hammarby IF, enligt uppgifter.",
-      "publishedAt": "2026-12-07T08:46:58.000Z",
-      "publisher": "Fotbolltransfers",
-      "category": "former",
-      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01728311243/528x300.jpg",
-      "discoveredVia": "rss",
-      "dedupeKey": "https://fotbolltransfers.com/nyheter/uppgifter-samuel-gustafson-klar-for-hammarby/224993",
-      "clubScoped": true,
-      "sourceRole": "secondary"
     }
   ],
   "newsEvents": [
     {
-      "id": "event-Expressen-1-https://www.expressen.se/sport/fotboll/allsvenskan/spar-succe-i-hammarby-ar-alla-ratt/",
+      "id": "event-Fotbolltransfers-0-https://fotbolltransfers.com/nyheter/uppgifter-orgryte-is-med-bud-till-mikkel-rygaard/225862",
+      "title": "Uppgifter: Allsvensk klubb med bud till Rygaard",
+      "summary": "Mikkel Rygaard har lämnat BK Häcken. Nu har rivalen erbjudit dansken ett kontraktsförslag, enligt uppgifter.",
+      "publishedAt": "2026-12-28T12:03:34.000Z",
+      "latestPublishedAt": "2026-12-28T12:03:34.000Z",
+      "category": "men",
+      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01792240157/528x300.jpg",
+      "body": "BK Häcken värvade danske mittfältaren Mikkel Rygaard, 35, från polska LKS Lodz inför säsongen 2022.\n\nHan blev snabbt en nyckelspelare i Göteborgsklubben. Rygaard har vid upprepade tillfällen uttryckt att han gärna hade stannat i Häcken till nästa säsong.\n\nMen Häcken valde att inte erbjuda honom en förlängning. Han gjorde fem mål och sex assist på 29 allsvenska matcher, varav 25 från start, i år.\n\nÖrgryte IS och Pontus Farnerud har tidigare öppnat för att värva Rygaard inför 2027. Mittfältaren har också varit tydlig med att han trivs väldigt bra i Göteborg.\n\nFör tio dagar sedan rapporterade Tipsbladet att flera danska klubbar, inklusive moderklubben Nyköbing FC, är ute efter 35-åringen.\n\nNu skriver Expressen att Örgryte trappar upp jakten på Rygaard och har presenterat ett kontraktsförslag.\n\nMichael Erichsen / BILDBYRÅN\n\nVeteranen funderar på Örgrytes bud, men har ännu inte tagit något beslut om framtiden, enligt uppgifterna.\n\nRygaard överväger även anbud från hemlandet. Ett besked kan dröja ytterligare några veckor.\n\nÖrgryte har redan förstärkt sin offensiv inför nästa säsong. Dijan Vukojevic har värvats från Degerfors IF medan Taylor Silverholt lånats in från IF Elfsborg.",
+      "sources": [
+        {
+          "publisher": "Fotbolltransfers",
+          "url": "https://fotbolltransfers.com/nyheter/uppgifter-orgryte-is-med-bud-till-mikkel-rygaard/225862",
+          "publishedAt": "2026-12-28T12:03:34.000Z",
+          "role": "secondary",
+          "discoveredVia": "rss",
+          "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01792240157/528x300.jpg"
+        }
+      ],
+      "summaryMethod": "rss-description"
+    },
+    {
+      "id": "event-Expressen-0-https://www.expressen.se/sport/fotboll/allsvenskan/avslojar-orgryte-har-erbjudit-mikkel-rygaard-ett-kontrakt/",
+      "title": "Avslöjar: Örgryte har erbjudit Mikkel Rygaard ett kontrakt",
+      "summary": "Mikkel Rygaard fick inte förlängt kontrakt med BK Häcken. Dansken är fri på marknaden och enligt uppgifter till Expressen har Örgryte erbjudit mittfältaren ett kontrakt. Spelaren har ännu inte tagit ett beslut och överväger även alternativ hemma i Danmark.",
+      "publishedAt": "2026-12-28T11:00:01.000Z",
+      "latestPublishedAt": "2026-12-28T11:00:01.000Z",
+      "category": "men",
+      "sources": [
+        {
+          "publisher": "Expressen",
+          "url": "https://www.expressen.se/sport/fotboll/allsvenskan/avslojar-orgryte-har-erbjudit-mikkel-rygaard-ett-kontrakt/",
+          "publishedAt": "2026-12-28T11:00:01.000Z",
+          "role": "secondary",
+          "discoveredVia": "rss"
+        }
+      ],
+      "summaryMethod": "rss-description"
+    },
+    {
+      "id": "event-Fotbolltransfers-1-https://fotbolltransfers.com/nyheter/officiellt-danilo-alsaed-blir-inte-kvar-i-hamkam/225830",
+      "title": "Officiellt: Danilo Al-Saed återvänder till BK Häcken",
+      "summary": "I somras lånade BK Häcken ut Danilo Al-Saed. Nu bekräftar den norska klubben att anfallaren inte blir kvar.",
+      "publishedAt": "2026-12-27T14:00:40.000Z",
+      "latestPublishedAt": "2026-12-27T14:00:40.000Z",
+      "category": "men",
+      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01784469967/528x300.jpg",
+      "body": "Danilo Al-Saed, 27, lämnade SC Heerenveen för BK Häcken sommaren 2025. Under den hösten gjorde han en assist på tolv allsvenska matcher, varav tre starter.\n\nHan inledde säsongen 2026 med spel i Häcken. Anfallaren spelade en ligamatch och lånades ut till HamKam i somras.\n\nNu bekräftar den norska klubben på sin officiella hemsida att Al-Saed inte blir kvar. Därmed återvänder han till Häcken.\n\nÖnskar honom all lycka till i framtiden.\n\n– Danilo är en spelare som, när han är som bäst, har egenskaper som få andra i norsk fotboll har. Vi såg även glimtar av dessa egenskaper i HamKam, bland annat med målet mot Kristiansund på Briskeby. Skador präglade den sista delen av hans vistelse. Danilo är en trevlig kille som vi önskar honom all lycka till i framtiden, säger sportchefen Jørgen Bjørn.\n\nMichael Erichsen / BILDBYRÅN\n\nAl-Saed gjorde ett mål på elva ligamatcher för HamKam, varav en från start. Han sitter på ett kontrakt med Häcken över säsongen 2028.\n\nDenna säsongen slutade Häcken på en fjärdeplats i Allsvenskan. Tidigare i karriären har Al-Saed tillhört bland annat Sandvikens IF.",
+      "sources": [
+        {
+          "publisher": "Fotbolltransfers",
+          "url": "https://fotbolltransfers.com/nyheter/officiellt-danilo-alsaed-blir-inte-kvar-i-hamkam/225830",
+          "publishedAt": "2026-12-27T14:00:40.000Z",
+          "role": "secondary",
+          "discoveredVia": "rss",
+          "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01784469967/528x300.jpg"
+        }
+      ],
+      "summaryMethod": "rss-description"
+    },
+    {
+      "id": "event-Expressen-10-https://www.expressen.se/sport/fotboll/allsvenskan/spar-succe-i-hammarby-ar-alla-ratt/",
       "title": "Spår succé i Hammarby: ”Är alla rätt”",
       "summary": "Hammarby föll på målsnåret i jakten på SM-guldet. Är det nästa år det händer? Exakt hur bra kommer Samuel Gustafson att vara? Och vilka nyckelspelare lär försvinna i vinter? ✓ Tokhyllas: ”Det är alla rätt” ✓ Inflytandet döms ut: ”Den tiden känns förbi” ✓ ”Känns som att de jagar en flytt i vinter”",
       "publishedAt": "2026-12-27T04:00:00.000Z",
@@ -6095,7 +6221,7 @@
     },
     {
       "id": "event-BK Häcken-0-https://bkhacken.se/nyhet/erik-friberg-summerar-2026-bland-det-basta-jag-har-varit-med-om-i-bk-hacken",
-      "title": "INTERVJU med Erik Friberg: ”Bland det bästa jag har varit med om i BK Häcken”",
+      "title": "INTERVJU: Erik Friberg summerar året – ”Bland det bästa jag har varit med om i BK Häcken”",
       "summary": "BK Häckens sportchef på herrsidan sammanfattar året – och blickar fram mot ett spännande 2027.",
       "publishedAt": "2026-12-25T19:00:00.000Z",
       "latestPublishedAt": "2026-12-25T19:00:00.000Z",
@@ -6115,7 +6241,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-0-https://fotbolltransfers.com/nyheter/uppgifter-newcastle-utmanar-om-abdoulaye-doumbia/225619",
+      "id": "event-Fotbolltransfers-2-https://fotbolltransfers.com/nyheter/uppgifter-newcastle-utmanar-om-abdoulaye-doumbia/225619",
       "title": "Uppgifter: PL-klubb utmanar om Häckens kugge",
       "summary": "Abdoulaye Doumbia kan lämna BK Häcken nästa månad. De ger sig in i dragkampen, enligt uppgifter.",
       "publishedAt": "2026-12-21T15:43:41.000Z",
@@ -6136,7 +6262,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-1-https://fotbolltransfers.com/nyheter/lista-30-allsvenska-spelare-som-kan-varvas-gratis/225419",
+      "id": "event-Fotbolltransfers-3-https://fotbolltransfers.com/nyheter/lista-30-allsvenska-spelare-som-kan-varvas-gratis/225419",
       "title": "LISTA: 30 allsvenska spelare som kan värvas gratis",
       "summary": "Vi listar några spelare som ännu inte har förlängt eller gjort klart med nya klubbar.",
       "publishedAt": "2026-12-20T21:30:00.000Z",
@@ -6157,7 +6283,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-2-https://fotbolltransfers.com/nyheter/uppgifter-nykobing-fc-vill-varva-mikkel-rygaard/225492",
+      "id": "event-Fotbolltransfers-4-https://fotbolltransfers.com/nyheter/uppgifter-nykobing-fc-vill-varva-mikkel-rygaard/225492",
       "title": "Uppgifter: Flera klubbar jagar Mikkel Rygaard",
       "summary": "Mikkel Rygaard har lämnat BK Häcken. Nu visar flera klubbar intresse för mittfältaren, enligt uppgifter.",
       "publishedAt": "2026-12-18T00:26:33.000Z",
@@ -6178,7 +6304,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-3-https://fotbolltransfers.com/nyheter/officiellt-andreas-linde-lamnar-bk-hacken/225472",
+      "id": "event-Fotbolltransfers-5-https://fotbolltransfers.com/nyheter/officiellt-andreas-linde-lamnar-bk-hacken/225472",
       "title": "Officiellt: Andreas Linde lämnar BK Häcken",
       "summary": "Andreas Linde har gjort sitt i BK Häcken. Parterna har beslutat att gå skilda vägar.",
       "publishedAt": "2026-12-17T16:00:47.000Z",
@@ -6220,7 +6346,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-4-https://fotbolltransfers.com/nyheter/uppgifter-sebastian-banozic-nara-bk-hacken/225453",
+      "id": "event-Fotbolltransfers-6-https://fotbolltransfers.com/nyheter/uppgifter-sebastian-banozic-nara-bk-hacken/225453",
       "title": "Uppgifter: Sebastian Banozic nära allsvensk klubb",
       "summary": "Sebastian Banozic är på väg bort från Norrby IF. Målvakten är nära en allsvensk klubb, enligt uppgifter.",
       "publishedAt": "2026-12-17T10:29:59.000Z",
@@ -6241,7 +6367,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-5-https://fotbolltransfers.com/nyheter/gustaf-nilsson-gar-vi-upp-till-bundesliga-blir-jag-kvar/225416",
+      "id": "event-Fotbolltransfers-7-https://fotbolltransfers.com/nyheter/gustaf-nilsson-gar-vi-upp-till-bundesliga-blir-jag-kvar/225416",
       "title": "Gustaf Nilsson: \"Då blir jag kvar\"",
       "summary": "Nu berättar Nilsson att han blir kvar i Hertha BSC om kravet uppfylls.",
       "publishedAt": "2026-12-16T15:27:30.000Z",
@@ -6262,7 +6388,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-6-https://fotbolltransfers.com/nyheter/rosenborg-jagar-gustav-lindgren-och-oliver-jordan-hagen/225335",
+      "id": "event-Fotbolltransfers-8-https://fotbolltransfers.com/nyheter/rosenborg-jagar-gustav-lindgren-och-oliver-jordan-hagen/225335",
       "title": "Uppgifter: Rosenborg jagar allsvensk duo",
       "summary": "Rosenborg BK är intresserade av att värva från BK Häcken och Hammarby IF, enligt uppgifter.",
       "publishedAt": "2026-12-15T08:29:08.000Z",
@@ -6283,7 +6409,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-7-https://fotbolltransfers.com/nyheter/bk-hacken-uppges-visa-intresse-for-mohamed-trabelsi/225291",
+      "id": "event-Fotbolltransfers-9-https://fotbolltransfers.com/nyheter/bk-hacken-uppges-visa-intresse-for-mohamed-trabelsi/225291",
       "title": "BK Häcken uppges visa intresse för mittfältaren",
       "summary": "Mittfältaren, som tillhör Club Sportif Sfaxien, drar till sig intresse från allsvenska Häcken, enligt uppgifter.",
       "publishedAt": "2026-12-14T09:16:43.000Z",
@@ -6304,7 +6430,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-8-https://fotbolltransfers.com/nyheter/officiellt-david-seger-klar-for-aik/225179",
+      "id": "event-Fotbolltransfers-10-https://fotbolltransfers.com/nyheter/officiellt-david-seger-klar-for-aik/225179",
       "title": "Officiellt: AIK värvar från konkurrent",
       "summary": "Han förlänger inte sitt utgående kontrakt med BK Häcken. Mittfältaren fortsätter karriären i AIK.",
       "publishedAt": "2026-12-10T17:57:17.000Z",
@@ -6346,7 +6472,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-9-https://fotbolltransfers.com/nyheter/orgryte-oppnar-for-rygaard-vore-dumt-att-inte-se-over-den-mojligheten/225105",
+      "id": "event-Fotbolltransfers-11-https://fotbolltransfers.com/nyheter/orgryte-oppnar-for-rygaard-vore-dumt-att-inte-se-over-den-mojligheten/225105",
       "title": "Öppnar för Rygaard: \"Dumt att inte se över möjligheten\"",
       "summary": "Mikkel Rygaard har lämnat BK Häcken. Nu öppnar konkurrenten för att värva mittfältaren.",
       "publishedAt": "2026-12-09T09:46:16.000Z",
@@ -6367,7 +6493,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-10-https://fotbolltransfers.com/nyheter/officiellt-ibrahim-agger-och-haaland-lamnar-bk-hacken/225057",
+      "id": "event-Fotbolltransfers-12-https://fotbolltransfers.com/nyheter/officiellt-ibrahim-agger-och-haaland-lamnar-bk-hacken/225057",
       "title": "Officiellt: Trio lämnar BK Häcken",
       "summary": "Den allsvenska toppklubben BK Häcken går skilda vägar med den inlånade trion.",
       "publishedAt": "2026-12-08T10:00:42.000Z",
@@ -6409,7 +6535,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-11-https://fotbolltransfers.com/nyheter/celtic-uppges-utmana-abdoulaye-doumbia/225024",
+      "id": "event-Fotbolltransfers-13-https://fotbolltransfers.com/nyheter/celtic-uppges-utmana-abdoulaye-doumbia/225024",
       "title": "De uppges utmana Abdoulaye Doumbia",
       "summary": "Häcken riskerar att tappa Abdoulaye Doumbia. De är nästa klubb att visa intresse, enligt uppgifter.",
       "publishedAt": "2026-12-07T15:12:43.000Z",
@@ -6430,7 +6556,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-12-https://fotbolltransfers.com/nyheter/johannes-engvall-tillbaka-i-hacken-jag-kanner-mig-redo/225003",
+      "id": "event-Fotbolltransfers-14-https://fotbolltransfers.com/nyheter/johannes-engvall-tillbaka-i-hacken-jag-kanner-mig-redo/225003",
       "title": "Är tillbaka i Häcken: \"Jag känner mig redo\"",
       "summary": "21-åringen tillbringade den här säsongen i Superettan. Nu är han tillbaka i BK Häcken - för att stanna.",
       "publishedAt": "2026-12-07T10:10:28.000Z",
@@ -6472,7 +6598,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-13-https://fotbolltransfers.com/nyheter/uppgifter-samuel-gustafson-klar-for-hammarby/224993",
+      "id": "event-Fotbolltransfers-15-https://fotbolltransfers.com/nyheter/uppgifter-samuel-gustafson-klar-for-hammarby/224993",
       "title": "Uppgifter: Hammarby gör prestigevärvning",
       "summary": "Den tidigare landslagsmannen är överens med Hammarby IF, enligt uppgifter.",
       "publishedAt": "2026-12-07T08:46:58.000Z",
@@ -6493,7 +6619,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-14-https://fotbolltransfers.com/nyheter/officiellt-tekie-och-johansson-schellhas-lamnar-hammarby/224881",
+      "id": "event-Fotbolltransfers-16-https://fotbolltransfers.com/nyheter/officiellt-tekie-och-johansson-schellhas-lamnar-hammarby/224881",
       "title": "Officiellt: Två spelare lämnar Hammarby",
       "summary": "Duon har gjort sitt i Hammarby IF. Deras utgående avtal förlängs inte.",
       "publishedAt": "2026-12-03T23:11:23.000Z",
@@ -6514,7 +6640,7 @@
       "summaryMethod": "rss-description"
     },
     {
-      "id": "event-Fotbolltransfers-15-https://fotbolltransfers.com/nyheter/batan-om-hotbilden-tva-livvakter-eskorterade-mig-dit-och-tillbaka/224267",
+      "id": "event-Fotbolltransfers-17-https://fotbolltransfers.com/nyheter/batan-om-hotbilden-tva-livvakter-eskorterade-mig-dit-och-tillbaka/224267",
       "title": "Stefan Batan om hotbilden: \"Två livvakter eskorterade mig\"",
       "summary": "Han skrev på för AIK – men blev klar för Djurgården. I Transferpodden berättar Stefan Batan om transfersoppan 2005.",
       "publishedAt": "2026-12-03T18:30:00.000Z",
@@ -6530,48 +6656,6 @@
           "role": "secondary",
           "discoveredVia": "rss",
           "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/1603349770/528x300.jpg"
-        }
-      ],
-      "summaryMethod": "rss-description"
-    },
-    {
-      "id": "event-Fotbolltransfers-16-https://fotbolltransfers.com/nyheter/allsvenskans-stora-pris--har-ar-alla-vinnare-2026/224829",
-      "title": "Han är årets spelare i Allsvenskan - alla vinnare",
-      "summary": "Allsvenskans stora pris-galan har precis avslutats. Djurgårdens stjärna är utsedd till årets spelare.",
-      "publishedAt": "2026-12-02T22:23:14.000Z",
-      "latestPublishedAt": "2026-12-02T22:23:14.000Z",
-      "category": "men",
-      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01796244423/528x300.jpg",
-      "body": "IK Sirius är svenska mästare för första gången. Under onsdagskvällen har “Allsvenskans stora pris”-galan ägt rum. Årets bästa tränare samt spelare i respektive position har utnämnts.\n\nSamtliga 16 huvudtränare och lagkaptener till lagen i Allsvenskan, Svensk Elitfotboll samt flertalet journalister har röstat fram vinnarna.\n\nBo Hegland, som gjorde elva mål och 17 assist från sin mittfältsposition i år, blir årets spelare.\n\nDet har varit en riktigt kul säsong att spela i Djurgården.\n\n– Man är stolt, med tanke på fjolåret. Hade vi spolat tillbaka ett år så hade jag aldrig förväntat mig det att stå här idag med det här priset. Det kan gå snabbt med lite självförtroende och chanser. Det har varit en riktigt kul säsong att spela i Djurgården, säger Hegland enligt SVT Sport.\n\nHÄR ÄR ALLA VINNARNA:\n\nÅrets tränare: Andreas Engelmark - IK Sirius\n\nCaisa Rasmussen / BILDBYRÅN\n\nÅrets målvakt: Jacob Rinne - Djurgårdens IF\n\n– Det har gått bra i år. Jag är stolt över min prestation, och det har varit jättehård konkurrens. Det finns många bra målvakter där ute i Allsvenskan. Det känns bra, jag känner mig i bra form och det är kul att spela fotboll i Djurgården, säger han till SVT Sport.\n\nCaisa Rasmussen / BILDBYRÅN\n\nÅrets back: Frederik Winther - Hammarby IF\n\n– Det är alltid roligt att få individuella priser. Det var kanske inte det priset man hade velat haft nu, men det känns bra ändå, säger Winther till SVT Sport.\n\nCaisa Rasmussen / BILDBYRÅN\n\nÅrets mittfältare: Bo Hegland - Djurgårdens IF\n\nEmma Wallskog / BILDBYRÅN\n\nÅrets forward: Paulos Abraham - Hammarby IF\n\n– Alla tre som blev nominerade har gjort det väldigt bra i år. Jag kanske inte var helt säker, men jag tycker ändå att jag förtjänar priset och jag är väldigt stolt över det, säger Abraham till SVT Sport.\n\nCaisa Rasmussen / BILDBYRÅN\n\nÅrets unga spelare: Oliver Månsson - IFK Göteborg\n\nÅrets bästa spelare: Bo Hegland - Djurgårdens IF\n\nÅrets målvakt: Jacob Rinne, Djurgården Warner Hahn, Hammarby Robin Olsen, Malmö FF\n\nÅrets ba",
-      "sources": [
-        {
-          "publisher": "Fotbolltransfers",
-          "url": "https://fotbolltransfers.com/nyheter/allsvenskans-stora-pris--har-ar-alla-vinnare-2026/224829",
-          "publishedAt": "2026-12-02T22:23:14.000Z",
-          "role": "secondary",
-          "discoveredVia": "rss",
-          "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01796244423/528x300.jpg"
-        }
-      ],
-      "summaryMethod": "rss-description"
-    },
-    {
-      "id": "event-Fotbolltransfers-17-https://fotbolltransfers.com/nyheter/officiellt-bk-hacken-forlanger-med-leo-vaisanen/224817",
-      "title": "Officiellt: BK Häcken förlänger med back",
-      "summary": "Den landslagsmeriterade försvararen blir kvar i BK Häcken. Han har signerat ett nytt flerårskontrakt.",
-      "publishedAt": "2026-12-02T15:00:37.000Z",
-      "latestPublishedAt": "2026-12-02T15:00:37.000Z",
-      "category": "men",
-      "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01796220171/528x300.jpg",
-      "body": "Leo Väisänen, 29, anslöt till BK Häcken inför 2025. Han värvades från Austin FC i Major League Soccer.\n\nDet blev ett inhopp i Allsvenskan under debutsäsongen. Han åkte dock på en skada några minuter in i debuten.\n\nDet visade sig vara en korsbandsskada. 29-åringen gjorde comeback i augusti i år. Det blev till slut tio allsvenska matcher den här säsongen.\n\nNu meddelar Häcken på sin officiella hemsida att Väisänen förlängt sitt kontrakt över säsongen 2030.\n\n– De senaste två åren har inte blivit som jag förväntade mig när jag kom hit. Jag har haft stora skadeproblem, men nu känns det äntligen som att kroppen är i bra skick. Jag kan fokusera på framtiden och förhoppningsvis få en bra och skadefri försäsong, säger Väisänen till hemsidan och fortsätter:\n\nJag tror att jag har mycket att bidra med till klubben.\n\n– Jag hade naturligtvis inte förlängt kontraktet om jag inte trivdes i klubben och med människorna som arbetar här, så jag är mycket nöjd med beslutet och med det förtroende klubben visar mig. Jag tror att jag har mycket att bidra med till klubben, och förhoppningsvis kan jag visa det under de kommande åren. Jag är väldigt tacksam för detta!\n\nMartin Ericsson, fotbollschef i Häcken, är nöjd.\n\n– Det har varit glädjande att se Leo tillbaka på fotbollsplanen under året. Trots att han inte fått den kontinuitet han önskat har han visat prov på sina stora kvalitéer som mittback, säger han till hemsidan och fortsätter:\n\nMichael Erichsen / BILDBYRÅN\n\n– Med en hel försäsong i ryggen ser vi fram emot att få se Leo växa ytterligare och bidra med sin fulla kapacitet. Att vi nu har kommit överens om en förlängning känns väldigt bra och är en viktig pusselbit i vårt fortsatta truppbygge.\n\nLeo Väisänen skriver fyraårskontrakt Under säsongen har den landslagsmeriterade finländaren kommit tillbaka från sin korsbandsskada. Nu är Leo klar för fyra nya år på Hisingen Läs mer här ⤵️ https://t.co/SfYuHVGhmE #bkhäcken — BK Häcken (@bkhackenofcl) December 2, 2026",
-      "sources": [
-        {
-          "publisher": "Fotbolltransfers",
-          "url": "https://fotbolltransfers.com/nyheter/officiellt-bk-hacken-forlanger-med-leo-vaisanen/224817",
-          "publishedAt": "2026-12-02T15:00:37.000Z",
-          "role": "secondary",
-          "discoveredVia": "rss",
-          "imageUrl": "https://fotbolltransfers-images.ams3.cdn.digitaloceanspaces.com/uploads/images/news/01796220171/528x300.jpg"
         }
       ],
       "summaryMethod": "rss-description"
