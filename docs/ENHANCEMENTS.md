@@ -25,12 +25,14 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
-## E-027 · The installed iOS app showed a white/black band at the bottom and the nav sat too high — FIXED, NOT YET DEPLOYED
+## E-027 · The installed iOS app showed a white/black band at the bottom and the nav sat too high — DONE
 
-**Status: FIXED locally (2027-01-01) — not yet deployed.** Build, lint,
-typecheck and unit tests pass; the layout e2e asserts the rule and its scoping.
-**Not yet verified on the iPhone** — this needs the deploy and a device check
-(AGENTS.md §12).
+**Status: DONE — deployed and verified 2027-01-01.** App code commit `29d22d0`;
+deploy run `53146707366` and CI run `53146707341` are green (Chromium and
+WebKit). Served build id `29d22d0.2a97c8a`; the served CSS is byte-identical to
+the local build and carries the standalone rule; the served `app.json` remains
+byte-identical (`826d5ad9…`). **Not yet confirmed on the iPhone**: the device
+check is still owed (AGENTS.md §12).
 
 ### What a supporter saw
 
@@ -86,9 +88,11 @@ are unchanged because the rule is scoped to installed display modes.
   not apply in a browser tab.
 - The declaration resolves to `min(844px, 100% + 0px)` at a 390×844 viewport
   with no page scroll in Chromium.
-- Not verifiable locally: iOS 27 standalone viewport growth. Needs the deploy
-  and a real iPhone check; the band should disappear and the nav should sit
-  just above the home indicator.
+- Deployed and verified in production 2027-01-01 (`29d22d0.2a97c8a`); the
+  served CSS matches the local build. The iOS 27 standalone viewport growth
+  cannot be reproduced locally, so the final confirmation is a real iPhone
+  check: the band should disappear and the nav should sit just above the home
+  indicator.
 
 ---
 
@@ -104,11 +108,11 @@ all 240 `leagueMatches`. Typecheck, lint, **762/762** unit tests, matches e2e
 field is populated from SportoMedia's `matchesForLeague` through the pipeline's
 new fetcher/normalizer.
 
-**Refinement 2027-01-01 (not yet deployed):** Senaste 5/10 now show a history
-icon + number so all five mode buttons fit one line at phone width; the form
-squares use the kit palette instead of green/red (yellow win, neutral draw,
-outlined loss) with 2px gaps between them, and there is an ~8px gap between the
-MS numbers and the first square. Rides in the same deploy as E-027.
+**Refinement 2027-01-01 (deployed with E-027, build `29d22d0.2a97c8a`):**
+Senaste 5/10 now show a history icon + number so all five mode buttons fit one
+line at phone width; the form squares use the kit palette instead of green/red
+(yellow win, neutral draw, outlined loss) with 2px gaps between them, and there
+is an ~8px gap between the MS numbers and the first square.
 
 ### What a supporter sees
 
