@@ -25,15 +25,17 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
-## E-026 · The table now works like a real league table, on phone and computer — DONE, NOT YET DEPLOYED
+## E-026 · The table now works like a real league table, on phone and computer — DONE
 
-**Status: DONE locally (2027-01-01) — not yet deployed.** Typecheck, lint,
-**762/762** unit tests, the matches e2e suite (Chromium), axe on the Tabell tab
-(0 serious violations in light and dark, 390 and 1024px) and rendered checks at
-320/390/1024px all pass. WebKit e2e could not run on this host (Playwright's
-system libraries are not installed); CI runs both projects. The committed
-`public/data/app.json` carries the new `leagueMatches` field, populated from
-SportoMedia's `matchesForLeague` through the pipeline's new fetcher/normalizer.
+**Status: DONE — deployed and verified 2027-01-01.** App code commit `c81ec4b`;
+deploy run `53140383432` and CI run `53140383429` are green (Chromium and
+WebKit e2e included). The served build id was `c81ec4b.019cac1`, and the served
+`app.json` is sha256-identical to the committed file (`826d5ad9…`), carrying
+all 240 `leagueMatches`. Typecheck, lint, **762/762** unit tests, matches e2e
+7/7, axe on the Tabell tab (0 serious violations in light and dark, 390 and
+1024px) and rendered checks at 320/390/1024px all pass. The `leagueMatches`
+field is populated from SportoMedia's `matchesForLeague` through the pipeline's
+new fetcher/normalizer.
 
 ### What a supporter sees
 
