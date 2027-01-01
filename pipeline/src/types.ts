@@ -213,13 +213,40 @@ export interface LeagueTableRow {
   played: number;
   points: number;
   goalDiff: number;
-  /** Season win/draw/loss record (SportoMedia standings stats w/t/l).
-   *  The team sheet shows this as the closest honest form context we have:
-   *  the pipeline only ingests Häcken's fixtures, so a per-team LAST-5 form
-   *  strip is not computable, but the season record is measured fact. */
+  /** Season win/draw/loss record (SportoMedia standings stats w/t/l). */
   wins?: number;
   draws?: number;
   losses?: number;
+}
+
+/**
+ * One Allsvenskan match (both teams), used by the league table's
+ * Totalt/Hemma/Borta/Senaste 5/Senaste 10 modes, the "Efter speldag" date
+ * filter and the per-team form strip.
+ *
+ * The standings endpoint only returns season totals. The table modes need
+ * every played match, which SportoMedia's `matchesForLeague` returns (240
+ * matches for a 16-team season). The app computes the table client-side from
+ * this list — the same way xzt.se does from its match list — so an arbitrary
+ * date filter costs no extra data.
+ *
+ * Optional in AppData: absent in payloads generated before this field existed;
+ * the app then falls back to the standings-only table.
+ */
+export interface LeagueMatch {
+  id: number;
+  /** ISO start timestamp (UTC). */
+  date: string;
+  home: string;
+  away: string;
+  homeAbbrv: string;
+  awayAbbrv: string;
+  /** Final score, present only when `status === "finished"`. */
+  homeScore: number | null;
+  awayScore: number | null;
+  status: MatchRef["status"];
+  round?: number | null;
+  arena?: string;
 }
 
 export type SourceRole = "primary" | "secondary" | "discovery" | "unknown";
@@ -446,6 +473,9 @@ export interface AppData {
   matchDetails?: Record<string, MatchDetail>;
   table: LeagueTableRow[];
   tablePosition: LeagueTableRow | null;
+  /** Every Allsvenskan match this season (both teams), chronological.
+   *  Drives the league table's modes, as-of-date filter and form strip. */
+  leagueMatches?: LeagueMatch[];
   warnings: WarningsReport | null;
   news: NewsItem[];
   /** Deduplicated news events (one card per underlying story). */

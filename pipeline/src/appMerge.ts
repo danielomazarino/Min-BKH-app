@@ -124,6 +124,9 @@ export function mergeAppData(prev: AppData, next: AppData): AppData {
     matchDetails: { ...(prev.matchDetails ?? {}), ...(next.matchDetails ?? {}) },
     table: next.table.length ? next.table : prev.table,
     tablePosition: next.tablePosition ?? prev.tablePosition,
+    // League-wide match list: same last-known-good rule as seasonMatches — a
+    // failed additive fetch must not erase the list that powers the table.
+    leagueMatches: next.leagueMatches?.length ? next.leagueMatches : prev.leagueMatches,
     warnings: next.warnings ?? prev.warnings,
     discipline: next.discipline?.length ? next.discipline : prev.discipline ?? [],
     cardMatchesInspected: next.cardMatchesInspected || prev.cardMatchesInspected || 0,

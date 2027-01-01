@@ -1836,6 +1836,248 @@ main {
    (.result .ven and .hero-tap .ven are the chevron icon and remain.) */
 
 /* ==========================================================================
+   League table — the Allsvenskan table with modes, date filter and form
+   --------------------------------------------------------------------------
+   Mirrors xzt.se's table functions (verified 2027-01-01): Totalt/Hemma/Borta/
+   Senaste 5/Senaste 10, "Efter speldag" + "Senaste", full columns and a
+   V/O/F form strip. On a phone the condensed set is # Lag M MS Form P — the
+   fixed columns total 208px, leaving 80px for the team name at 320px. From
+   560px viewport (where the content column reaches the desktop layer's 528px)
+   V/O/F/Mål appear too. Fixed layout keeps the numbers aligned and lets the
+   team name ellipsize rather than pushing the table wider than the phone.
+   ========================================================================== */
+
+.lt-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+
+.lt-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lt-pill {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--t-meta);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lt-pill[aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--hairline-strong);
+  color: var(--text);
+}
+.lt-pill:disabled {
+  opacity: 0.45;
+}
+
+.lt-asof {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.lt-asof label {
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.lt-asof input[type="date"] {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: 180px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-meta);
+  /* The native calendar glyph follows the page kit, not the OS default. */
+  color-scheme: dark;
+}
+[data-theme="light"] .lt-asof input[type="date"] {
+  color-scheme: light;
+}
+
+.ltable-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.ltable-wrap:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.ltable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.ltable th {
+  padding: 0 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.ltable td {
+  padding: 0 2px;
+  height: 40px;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--hairline);
+}
+.ltable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ltable .lt-c-rank {
+  width: 22px;
+  text-align: center;
+}
+.ltable th.lt-c-rank {
+  text-align: center;
+}
+.ltable .lt-c-team {
+  width: auto;
+  padding-left: 0;
+  text-align: left;
+}
+.ltable th.lt-c-team {
+  padding-left: 0;
+  text-align: left;
+}
+.ltable .lt-c-num {
+  width: 26px;
+}
+.ltable .lt-c-goals {
+  width: 46px;
+}
+.ltable .lt-c-form {
+  /* Five 24×24 form badges = 120px + 4px cell padding. 24px is the WCAG 2.2
+     minimum target size (axe target-size, WCAG 2.5.8); 18×22 failed it. */
+  width: 124px;
+}
+.ltable .lt-c-points {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.lt-team-btn {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 2px 0 0;
+  text-align: left;
+  color: var(--text);
+  font-size: var(--t-body);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lt-self .lt-team-btn,
+.lt-self .lt-c-rank {
+  color: var(--accent-ink);
+}
+.lt-self .lt-team-btn {
+  font-weight: 700;
+}
+
+.lt-form {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 0;
+  vertical-align: middle;
+}
+.lt-form-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.lt-form-btn.lt-form-v {
+  color: var(--ok);
+  background: rgba(70, 167, 88, 0.14);
+}
+.lt-form-btn.lt-form-o {
+  color: var(--text-2);
+  background: var(--surface-3);
+}
+.lt-form-btn.lt-form-f {
+  color: var(--danger);
+  background: var(--danger-dim);
+}
+
+.lt-key {
+  margin: var(--s3) 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.lt-key b {
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+.lt-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: var(--s2);
+  font-size: var(--t-meta);
+  color: var(--text-3);
+}
+.lt-summary b {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below 560px the content column is narrower than the desktop layer (528px),
+   so V/O/F/Mål are hidden. The team sheet and the row's accessible name keep
+   the full record. The remaining columns tighten so the team name keeps
+   ~80px even at 320px (five 24px form badges are the floor on the right). */
+@media (max-width: 559px) {
+  .ltable .lt-col-wide {
+    display: none;
+  }
+  .ltable .lt-c-rank {
+    width: 18px;
+  }
+  .ltable .lt-c-num {
+    width: 22px;
+  }
+  .lt-team-btn {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
    Match timeline — the last match's events, which the old UI never showed
    ========================================================================== */
 

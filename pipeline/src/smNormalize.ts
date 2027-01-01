@@ -2,7 +2,7 @@
  * Normalizers for SportoMedia GraphQL data → app types.
  * All functions are pure and unit-testable.
  */
-import type { LeagueTableRow, MatchRef, PlayerMatchStat, SeasonPlayerStat } from "./types";
+import type { LeagueMatch, LeagueTableRow, MatchRef, PlayerMatchStat, SeasonPlayerStat } from "./types";
 import { BKH_ABBRV, HAMMARBY_ABBRV, type SmMatch, type SmMatchEvent, type SmSquadPlayer, type SmStandingsRow } from "./sportomedia";
 import { resolveCanonicalId } from "./playerIdentity";
 
@@ -78,6 +78,31 @@ export function normalizeSmMatch(m: SmMatch): MatchRef {
   };
 }
 
+/**
+ * Normalize one league-wide match (both teams) for the table modes.
+ *
+ * Unlike normalizeSmMatch this does NOT require a Häcken side — it is the
+ * whole league's fixture list. Scores are kept only when the match is
+ * finished: SportoMedia reports 0–0 for unplayed fixtures, and a 0–0 that
+ * has not happened yet must not count in the table.
+ */
+export function normalizeSmLeagueMatch(m: SmMatch): LeagueMatch {
+  const finished = m.status === "FINISHED";
+  return {
+    id: m.id,
+    date: m.startDate,
+    home: m.homeTeamName,
+    away: m.visitingTeamName,
+    homeAbbrv: m.homeTeamAbbrv,
+    awayAbbrv: m.visitingTeamAbbrv,
+    homeScore: finished ? m.homeTeamScore : null,
+    awayScore: finished ? m.visitingTeamScore : null,
+    status: smStatusToMatchStatus(m.status),
+    round: m.round ?? null,
+    arena: m.arenaName?.trim() || undefined,
+  };
+}
+
 /** stats names in SportoMedia standings: gp, w, t (draws), l, gf, ga, d (diff), pts */
 export function normalizeSmStandings(rows: SmStandingsRow[]): LeagueTableRow[] {
   return rows.map((r) => {
@@ -92,9 +117,7 @@ export function normalizeSmStandings(rows: SmStandingsRow[]): LeagueTableRow[] {
       played: Number(stats.gp ?? 0),
       points: Number(stats.pts ?? 0),
       goalDiff: Number.isFinite(Number(stats.d)) ? Number(stats.d) : gf - ga,
-      // Season W/D/L record — shown in the team sheet as form context. The
-      // pipeline only ingests Häcken's fixtures, so a per-team last-5 form
-      // strip is NOT computable; the season record is what we can prove.
+      // Season W/D/L record — shown in the team sheet as form context.
       wins: Number(stats.w ?? 0),
       draws: Number(stats.t ?? 0),
       losses: Number(stats.l ?? 0),

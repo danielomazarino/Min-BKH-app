@@ -12,6 +12,7 @@ import {
   assertNotHammarby,
   gameTimeToMinute,
   normalizeSmEvents,
+  normalizeSmLeagueMatch,
   normalizeSmMatch,
   normalizeSmSquad,
   normalizeSmStandings,
@@ -159,6 +160,47 @@ describe("SportoMedia fixture parsing", () => {
     const m = normalizeSmMatch({ ...base, homeTeamAbbrv: "BKH", homeTeamName: "BK Häcken", visitingTeamAbbrv: "HAM", visitingTeamName: "Hammarby" });
     expect(m.opponent).toBe("Hammarby");
     expect(m.homeAway).toBe("home");
+  });
+});
+
+describe("SportoMedia league-wide match parsing (table modes)", () => {
+  const base: SmMatch = {
+    id: 6529830,
+    startDate: "2026-04-04T13:00:00.000Z",
+    homeTeamName: "Hammarby",
+    visitingTeamName: "Mjällby AIF",
+    homeTeamScore: 3,
+    visitingTeamScore: 0,
+    status: "FINISHED",
+    round: 1,
+    arenaName: "3Arena ",
+    homeTeamAbbrv: "HAM",
+    visitingTeamAbbrv: "MAIF",
+  };
+
+  it("normalizes a match that does NOT involve Häcken", () => {
+    // Unlike normalizeSmMatch, the league list covers every team; requiring a
+    // Häcken side here would throw for 232 of the 240 matches.
+    const m = normalizeSmLeagueMatch(base);
+    expect(m).toMatchObject({
+      id: 6529830,
+      home: "Hammarby",
+      away: "Mjällby AIF",
+      homeAbbrv: "HAM",
+      awayAbbrv: "MAIF",
+      homeScore: 3,
+      awayScore: 0,
+      status: "finished",
+      round: 1,
+      arena: "3Arena", // trimmed
+    });
+  });
+
+  it("nulls the scores for an unplayed fixture (feed carries 0–0)", () => {
+    const m = normalizeSmLeagueMatch({ ...base, status: "UPCOMING", homeTeamScore: 0, visitingTeamScore: 0 });
+    expect(m.status).toBe("scheduled");
+    expect(m.homeScore).toBeNull();
+    expect(m.awayScore).toBeNull();
   });
 });
 

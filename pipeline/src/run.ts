@@ -4,6 +4,7 @@ import type {
   AppData,
   Freshness,
   FootballSourceMeta,
+  LeagueMatch,
   LeagueTableRow,
   MatchDetail,
   MatchRef,
@@ -34,6 +35,7 @@ import { normalizeSearch } from "./search";
 import {
   BKH_ABBRV,
   CURRENT_SEASON,
+  fetchLeagueMatchesSm,
   fetchMatchDetailSm,
   fetchMatchesSm,
   fetchSquadSm,
@@ -42,6 +44,7 @@ import {
 import {
   assertNotHammarby,
   normalizeSmEvents,
+  normalizeSmLeagueMatch,
   normalizeSmMatch,
   normalizeSmSquad,
   normalizeSmStandings,
@@ -243,6 +246,8 @@ async function attachSourceTags(items: NewsItem[]): Promise<void> {
 interface FootballData {
   matches: MatchRef[];
   table: LeagueTableRow[];
+  /** Every league match this season (both teams) — table modes + form. */
+  leagueMatches: LeagueMatch[];
   lastMatchDetail: MatchDetail | null;
   /** Event details for every finished match (see AppData.matchDetails). */
   matchDetails: Record<string, MatchDetail>;
@@ -282,7 +287,7 @@ function footballSourceMeta(retrievedAt: string, dataStatus: FootballSourceMeta[
  * fails, the dataset is marked unavailable and the UI must say so.
  */
 async function collectCurrentFootballData(): Promise<FootballData> {
-  const empty: FootballData = { matches: [], table: [], lastMatchDetail: null, matchDetails: {}, warningEvents: [], source: null, unavailableReason: null, squadStats: [], discipline: [], cardMatchesInspected: 0 };
+  const empty: FootballData = { matches: [], table: [], leagueMatches: [], lastMatchDetail: null, matchDetails: {}, warningEvents: [], source: null, unavailableReason: null, squadStats: [], discipline: [], cardMatchesInspected: 0 };
   const retrievedAt = generatedAt();
 
   // Identity guard: we query BKH and must never receive Hammarby data.
@@ -310,6 +315,18 @@ async function collectCurrentFootballData(): Promise<FootballData> {
   STATUS.sportomedia = "ok";
   const squadStats = sq.status.ok && sq.squad ? normalizeSmSquad(sq.squad) : [];
   if (!sq.status.ok) console.error("SportoMedia squad error:", sq.status.error);
+
+  // 3b) League-wide match list (both teams) — powers the table modes
+  //     (Totalt/Hemma/Borta/Senaste 5/Senaste 10), the as-of-date filter and
+  //     the form strip. ADDITIVE: a failure here must not fail the run or
+  //     erase the previous list (appMerge keeps last-known-good).
+  const lm = await fetchLeagueMatchesSm(seasonStart, seasonEnd);
+  if (!lm.status.ok || !lm.matches) {
+    console.error("SportoMedia league matches error:", lm.status.error);
+  }
+  const leagueMatches = (lm.matches ?? [])
+    .map(normalizeSmLeagueMatch)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 
   const matches = fx.matches.map(normalizeSmMatch);
   const table = normalizeSmStandings(st.rows);
@@ -403,6 +420,7 @@ async function collectCurrentFootballData(): Promise<FootballData> {
   return {
     matches,
     table,
+    leagueMatches,
     lastMatchDetail,
     matchDetails,
     warningEvents,
@@ -819,6 +837,7 @@ async function main() {
     table: foot.table,
     tablePosition:
       foot.table.find((r) => normalizeSearch(r.team).includes(normalizeSearch("Häcken"))) ?? null,
+    leagueMatches: foot.leagueMatches.length ? foot.leagueMatches : undefined,
     warnings: null,
     discipline: foot.discipline,
     cardMatchesInspected: foot.cardMatchesInspected,

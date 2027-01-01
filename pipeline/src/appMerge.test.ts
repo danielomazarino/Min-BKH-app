@@ -227,4 +227,26 @@ describe("mergeAppData", () => {
     expect(merged.seasonMatches).toHaveLength(1);
     expect(merged.seasonMatches![0].id).toBe(2);
   });
+
+  // leagueMatches (2027-01-01): the table modes read the league-wide match
+  // list. The fetch is additive, so a failed run must not erase the previous
+  // list and leave the app on the legacy standings-only table.
+  it("empty next leagueMatches falls back to previous", () => {
+    const prev = base();
+    prev.leagueMatches = [
+      { id: 1, date: "2026-04-04T13:00:00.000Z", home: "Hammarby", away: "Mjällby AIF", homeAbbrv: "HAM", awayAbbrv: "MAIF", homeScore: 3, awayScore: 0, status: "finished" },
+    ] as never;
+    const merged = mergeAppData(prev, base());
+    expect(merged.leagueMatches).toHaveLength(1);
+  });
+
+  it("fresh next leagueMatches replace previous", () => {
+    const next = base();
+    next.leagueMatches = [
+      { id: 2, date: "2026-04-04T15:00:00.000Z", home: "AIK", away: "GAIS", homeAbbrv: "AIK", awayAbbrv: "GAIS", homeScore: 1, awayScore: 0, status: "finished" },
+    ] as never;
+    const merged = mergeAppData(base(), next);
+    expect(merged.leagueMatches).toHaveLength(1);
+    expect(merged.leagueMatches![0].id).toBe(2);
+  });
 });

@@ -17,6 +17,7 @@ import type { AppDataState } from "../data";
 import type { MatchRef } from "../../pipeline/src/types";
 import { MatchSheet } from "../shared/MatchSheet";
 import { NextMatchBanner } from "../shared/NextMatchBanner";
+import { LeagueTable } from "../shared/LeagueTable";
 import { TeamSheet } from "../shared/TeamSheet";
 import { UpcomingMatchSheet } from "../shared/UpcomingMatchSheet";
 import {
@@ -144,48 +145,13 @@ export default function Matches({ state }: { state: AppDataState }) {
 
         <div className="module" style={{ paddingTop: 12 }}>
           {tab === "tabell" ? (
-            <section aria-labelledby="table-h" data-testid="league-table">
-              <h2 className="mod-label" id="table-h">
-                Tabell
-              </h2>
-              {data.table.length === 0 ? (
-                <p className="empty">Tabellen är inte tillgänglig just nu.</p>
-              ) : (
-                data.table.map((t) => {
-                  const self = t.team === "BK Häcken";
-                  return (
-                    <button
-                      type="button"
-                      className="mrow"
-                      key={t.team}
-                      style={self ? { color: "var(--text)" } : undefined}
-                      data-testid="table-row"
-                      onClick={() => setOpenTeam(t.team)}
-                      aria-label={`${t.team}, ${t.rank}. plats, ${t.points} poäng. Visa lagets uppgifter.`}
-                    >
-                      {/* --accent-ink, NOT --yellow. Yellow is a FILL token:
-                          as text on the light theme's white row it measures
-                          1.45:1, which is unreadable. --accent-ink is the
-                          text/icon role and resolves to #6b5900 (6.9:1) on
-                          white while staying #ffd200 (14.5:1) on black. */}
-                      <span className="score" style={{ fontSize: 13, color: self ? "var(--accent-ink)" : "var(--text-3)" }}>
-                        {t.rank}
-                      </span>
-                      <span className="body">
-                        <span className="opponent" style={self ? { color: "var(--accent-ink)" } : undefined}>
-                          {t.team}
-                        </span>
-                        <span className="meta">
-                          {t.played} matcher · {t.goalDiff > 0 ? "+" : ""}
-                          {t.goalDiff}
-                        </span>
-                      </span>
-                      <span className="res">{t.points} p</span>
-                    </button>
-                  );
-                })
-              )}
-            </section>
+            <LeagueTable
+              table={data.table}
+              leagueMatches={data.leagueMatches}
+              matchDetails={data.matchDetails}
+              onTeamOpen={setOpenTeam}
+              onOpenMatch={setOpenPlayedId}
+            />
           ) : list.length === 0 ? (
             <p className="empty">
               <strong>{tab === "spelade" ? "Inga spelade matcher" : "Inga kommande matcher"}</strong>

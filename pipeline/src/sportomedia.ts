@@ -136,6 +136,17 @@ function matchesQuery(from: string, to: string): string {
 }`;
 }
 
+function leagueMatchesQuery(from: string, to: string): string {
+  return `{
+  matchesForLeague(configLeagueName: "allsvenskan", configSeasonStartYear: ${CURRENT_SEASON}, startDate: "${from}", endDate: "${to}") {
+    matches {
+      id startDate homeTeamName visitingTeamName homeTeamScore visitingTeamScore
+      status round arenaName homeTeamAbbrv visitingTeamAbbrv
+    }
+  }
+}`;
+}
+
 function matchDetailQuery(id: number): string {
   return `{
   match(id: ${id}, configLeagueName: "allsvenskan", configSeasonStartYear: ${CURRENT_SEASON}) {
@@ -184,6 +195,16 @@ export async function fetchStandingsSm(): Promise<{ rows: SmStandingsRow[] | nul
 export async function fetchMatchesSm(from: string, to: string): Promise<{ matches: SmMatch[] | null; status: SportoMediaStatus }> {
   const { data, status } = await gql<{ matchesForTeam: { matches: SmMatch[] } }>(matchesQuery(from, to));
   return { matches: data?.matchesForTeam?.matches ?? null, status };
+}
+
+/**
+ * Every match in the league for the season window (both teams). Verified
+ * 2027-01-01: returns all 240 Allsvenskan 2026 matches, 16 teams × 30 rounds.
+ * Additive: a failure must not invalidate the rest of the football data.
+ */
+export async function fetchLeagueMatchesSm(from: string, to: string): Promise<{ matches: SmMatch[] | null; status: SportoMediaStatus }> {
+  const { data, status } = await gql<{ matchesForLeague: { matches: SmMatch[] } }>(leagueMatchesQuery(from, to));
+  return { matches: data?.matchesForLeague?.matches ?? null, status };
 }
 
 export async function fetchMatchDetailSm(id: number): Promise<{ match: (SmMatch & { fogisId?: number | null; matchEvents?: SmMatchEvent[] }) | null; status: SportoMediaStatus }> {

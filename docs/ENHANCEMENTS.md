@@ -25,6 +25,74 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-026 · The table now works like a real league table, on phone and computer — DONE, NOT YET DEPLOYED
+
+**Status: DONE locally (2027-01-01) — not yet deployed.** Typecheck, lint,
+**762/762** unit tests, the matches e2e suite (Chromium), axe on the Tabell tab
+(0 serious violations in light and dark, 390 and 1024px) and rendered checks at
+320/390/1024px all pass. WebKit e2e could not run on this host (Playwright's
+system libraries are not installed); CI runs both projects. The committed
+`public/data/app.json` carries the new `leagueMatches` field, populated from
+SportoMedia's `matchesForLeague` through the pipeline's new fetcher/normalizer.
+
+### What a supporter sees
+
+The Tabell tab is now the same kind of table as xzt.se/sport/allsvenskan/#tabell,
+on a phone and on a computer:
+
+- **Five views:** Totalt, Hemma, Borta, Senaste 5, Senaste 10. The table is
+  recomputed from the matches in that view — points, goal difference, goals
+  for, then team name (sv).
+- **Efter speldag:** pick any match day to see the table as it stood then;
+  **Senaste** returns to the latest table and disables itself when already
+  there.
+- **Columns:** #, Lag, M, V, O, F, Mål, MS, Form, P. On a phone the condensed
+  set is #, Lag, M, MS, Form, P (V/O/F/Mål stay in the team sheet and the
+  row's accessible name); from 560px the full record appears.
+- **Form:** the last five results as V/O/F badges. Tapping a badge opens the
+  match — the full match sheet for Häcken's matches, a compact facts sheet
+  (score, date, round, arena) for every other team's.
+- **Footer:** the M/V/O/F/MS/P legend plus played matches, goals and team count
+  as of the chosen day.
+
+### What changed
+
+- `pipeline/src/sportomedia.ts` — `fetchLeagueMatchesSm` queries
+  `matchesForLeague` (verified 2027-01-01: 240 matches, 16 teams, 30 rounds).
+- `pipeline/src/smNormalize.ts` — `normalizeSmLeagueMatch` (scores nulled unless
+  FINISHED).
+- `pipeline/src/run.ts`, `appMerge.ts`, `validate.ts`, `types.ts` —
+  `leagueMatches` is fetched additively, merged last-known-good, validated, and
+  optional in `AppData`.
+- `app/shared/leagueTable.ts` — pure computation (`computeLeagueTable`,
+  `tableDateBounds`, `tableSummary`, `leagueTeams`, `stockholmDay`), unit-tested
+  with an asymmetric mini-league.
+- `app/shared/LeagueTable.tsx` + `app/theme.css` — the table UI. Form badges are
+  24×24px (WCAG 2.5.8 target size; 18×22 failed axe). Falls back to the old
+  standings-only list when `leagueMatches` is absent.
+- `app/pages/Matches.tsx` — renders `LeagueTable`.
+
+### Verification
+
+- The 240 league matches reproduce the served 2026 standings exactly (points,
+  goal difference, W/D/L and order for all 16 teams).
+- `e2e/matches.spec.ts` derives its expected values from the committed
+  `app.json` (B-032 lesson), checks every mode, the date filter + Senaste, form
+  badges opening both sheets, and column visibility/overflow at 320 and 1024px.
+- The table fits 320px without horizontal overflow (inner and document).
+
+### Not included
+
+- **Season selector** (xzt.se has one): the app serves only the current season;
+  historical seasons are not ingested.
+- **Noticed, not changed:** `seasonMatches` contains 3 Svenska Cupen matches
+  (2026-02-22 IK Oddevold, 2026-03-01 Västerås SK, 2026-03-09 AIK) labelled
+  `allsvenskan` because `normalizeSmMatch` hardcodes the competition. The table
+  uses `matchesForLeague`, which correctly excludes them; the team sheet's
+  head-to-head and the match archive still see those 3 as Allsvenskan.
+
+---
+
 ## E-025 · The top of the app looked flatter than the bottom — DONE
 
 **Status: DONE, verified on the device (2026-11-30).** Both parts work: the

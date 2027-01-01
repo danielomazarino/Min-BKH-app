@@ -82,3 +82,191 @@ test("Hem keeps the unavailable notice in Settings with the last SportoMedia upd
     "Matchdata från SportoMedia senast hämtad:",
   );
 });
+
+// ---------------------------------------------------------------------------
+// The league table's xzt.se-style functions.
+//
+// Every expected value is derived from the committed app.json, never
+// hard-coded: the nightly regenerates the data (B-032 lesson — a fixture
+// pinned to one matchday's numbers fails the moment the data moves).
+// ---------------------------------------------------------------------------
+
+type LeagueMatch = {
+  id: number;
+  date: string;
+  homeAbbrv: string;
+  awayAbbrv: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  status: string;
+};
+
+const svDay = (iso: string) =>
+  new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+
+function hackenSummary(matches: LeagueMatch[], abbrv: string) {
+  const played = matches
+    .filter((m) => m.status === "finished" && m.homeScore != null && m.awayScore != null)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const all = { played: 0, points: 0 };
+  const home = { played: 0, points: 0 };
+  const away = { played: 0, points: 0 };
+  const results: Array<"V" | "O" | "F"> = [];
+  for (const m of played) {
+    const isHome = m.homeAbbrv === abbrv;
+    const isAway = m.awayAbbrv === abbrv;
+    if (!isHome && !isAway) continue;
+    const mine = isHome ? m.homeScore! : m.awayScore!;
+    const theirs = isHome ? m.awayScore! : m.homeScore!;
+    const pts = mine > theirs ? 3 : mine === theirs ? 1 : 0;
+    all.played++;
+    all.points += pts;
+    if (isHome) {
+      home.played++;
+      home.points += pts;
+    } else {
+      away.played++;
+      away.points += pts;
+    }
+    results.push(mine > theirs ? "V" : mine === theirs ? "O" : "F");
+  }
+  const last5 = results.slice(-5);
+  return {
+    all,
+    home,
+    away,
+    last5: {
+      played: last5.length,
+      points: last5.reduce((n, r) => n + (r === "V" ? 3 : r === "O" ? 1 : 0), 0),
+    },
+    form: last5.join(""),
+  };
+}
+
+test("the table has Totalt/Hemma/Borta/Senaste 5/10, Efter speldag and Form", async ({ page }) => {
+  const matches = (appData.leagueMatches ?? []) as LeagueMatch[];
+  const abbrv = appData.tablePosition?.teamAbbrv as string | undefined;
+  const hasPlayed = matches.some((m) => m.status === "finished" && m.homeScore != null && m.awayScore != null);
+  if (matches.length === 0 || !abbrv || !hasPlayed) test.skip(true, "no played leagueMatches in the committed data");
+
+  const expected = hackenSummary(matches, abbrv);
+  await page.goto("/#/matcher");
+  await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
+  await page.getByTestId("tab-table").click();
+  await expect(page.getByTestId("league-table")).toBeVisible();
+
+  const row = page.locator('[data-testid="table-row"]', { hasText: "BK Häcken" });
+  const cell = (col: string) => row.locator(`td[data-col="${col}"]`);
+  const formLetters = async () =>
+    (await cell("form").getByTestId("table-form-badge").allTextContents()).join("");
+
+  // Totalt is the default.
+  await expect(page.getByTestId("table-mode-all")).toHaveAttribute("aria-pressed", "true");
+  await expect(cell("played")).toHaveText(String(expected.all.played));
+  await expect(cell("points")).toHaveText(String(expected.all.points));
+  expect(await formLetters()).toBe(expected.form);
+
+  // Hemma / Borta recompute the table on the home/away record.
+  await page.getByTestId("table-mode-home").click();
+  await expect(page.getByTestId("table-mode-home")).toHaveAttribute("aria-pressed", "true");
+  await expect(cell("played")).toHaveText(String(expected.home.played));
+  await expect(cell("points")).toHaveText(String(expected.home.points));
+
+  await page.getByTestId("table-mode-away").click();
+  await expect(cell("played")).toHaveText(String(expected.away.played));
+  await expect(cell("points")).toHaveText(String(expected.away.points));
+
+  // Senaste 5 / Senaste 10 count the team's last N matches.
+  await page.getByTestId("table-mode-5").click();
+  await expect(cell("played")).toHaveText(String(expected.last5.played));
+  await expect(cell("points")).toHaveText(String(expected.last5.points));
+
+  await page.getByTestId("table-mode-10").click();
+  await expect(cell("played")).toHaveText(String(Math.min(10, expected.all.played)));
+
+  // Efter speldag: the first match day has fewer played matches; Senaste
+  // restores the latest table and disables itself again.
+  await page.getByTestId("table-mode-all").click();
+  const asOf = page.getByTestId("table-asof");
+  const min = await asOf.getAttribute("min");
+  const max = await asOf.getAttribute("max");
+  expect(min).toBeTruthy();
+  expect(max).toBeTruthy();
+  await expect(asOf).toHaveValue(max!);
+  await expect(page.getByTestId("table-latest")).toBeDisabled();
+
+  const day1Played = matches
+    .filter((m) => m.status === "finished" && m.homeScore != null && m.awayScore != null)
+    .filter((m) => svDay(m.date) <= min!)
+    .filter((m) => m.homeAbbrv === abbrv || m.awayAbbrv === abbrv).length;
+  await asOf.fill(min!);
+  await expect(cell("played")).toHaveText(String(day1Played));
+  await expect(page.getByTestId("table-latest")).toBeEnabled();
+  await page.getByTestId("table-latest").click();
+  await expect(asOf).toHaveValue(max!);
+  await expect(cell("played")).toHaveText(String(expected.all.played));
+});
+
+test("a form badge opens the match — full sheet for Häcken, facts sheet otherwise", async ({ page }) => {
+  const matches = (appData.leagueMatches ?? []) as LeagueMatch[];
+  const hasPlayed = matches.some((m) => m.status === "finished" && m.homeScore != null && m.awayScore != null);
+  if (matches.length === 0 || !hasPlayed) test.skip(true, "no played leagueMatches in the committed data");
+
+  await page.goto("/#/matcher");
+  await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
+  await page.getByTestId("tab-table").click();
+  await expect(page.getByTestId("league-table")).toBeVisible();
+
+  // Another team's form badge: compact match facts sheet.
+  const otherRow = page.locator('[data-testid="table-row"]').filter({ hasNotText: "BK Häcken" }).first();
+  await expect(otherRow.getByTestId("table-form-badge").first()).toBeVisible();
+  await otherRow.getByTestId("table-form-badge").first().click();
+  await expect(page.getByTestId("league-match-sheet")).toBeVisible();
+  await expect(page.getByTestId("league-match-meta")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("league-match-sheet")).toHaveCount(0);
+
+  // Häcken's form badge: the full match sheet with the fixture header.
+  const hackenRow = page.locator('[data-testid="table-row"]', { hasText: "BK Häcken" });
+  await hackenRow.getByTestId("table-form-badge").first().click();
+  await expect(page.getByTestId("sheet")).toBeVisible();
+  await expect(page.getByTestId("fixture")).toBeVisible();
+});
+
+test("the table is condensed on a phone and full on desktop, with no overflow", async ({ page }) => {
+  const matches = (appData.leagueMatches ?? []) as LeagueMatch[];
+  if (matches.length === 0) test.skip(true, "no leagueMatches in the committed data");
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#/matcher");
+  await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
+  await page.getByTestId("tab-table").click();
+  await expect(page.getByTestId("league-table")).toBeVisible();
+
+  // Phone: V/O/F/Mål are hidden; #, Lag, M, MS, Form, P stay.
+  for (const hidden of ["wins", "draws", "losses", "goals"]) {
+    await expect(page.locator(`.ltable th[data-col="${hidden}"]`)).toBeHidden();
+  }
+  for (const shown of ["rank", "team", "played", "goalDiff", "form", "points"]) {
+    await expect(page.locator(`.ltable th[data-col="${shown}"]`)).toBeVisible();
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+  const innerOverflow = await page
+    .getByTestId("table-scroll")
+    .evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(innerOverflow).toBeLessThanOrEqual(1);
+
+  // Desktop: the full record is shown.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const shown of ["wins", "draws", "losses", "goals", "form"]) {
+    await expect(page.locator(`.ltable th[data-col="${shown}"]`)).toBeVisible();
+  }
+});

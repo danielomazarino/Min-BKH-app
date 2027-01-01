@@ -158,6 +158,23 @@ const AppData = z.object({
   tablePosition: z
     .object({ rank: z.number(), team: z.string(), played: z.number(), points: z.number(), goalDiff: z.number() })
     .nullable(),
+  leagueMatches: z
+    .array(
+      z.object({
+        id: z.number(),
+        date: z.string(),
+        home: z.string(),
+        away: z.string(),
+        homeAbbrv: z.string(),
+        awayAbbrv: z.string(),
+        homeScore: z.number().nullable(),
+        awayScore: z.number().nullable(),
+        status: z.enum(["scheduled", "finished", "postponed", "other"]),
+        round: z.number().nullable().optional(),
+        arena: z.string().optional(),
+      }),
+    )
+    .optional(),
   warnings: WarningsReport.nullable(),
   news: z.array(NewsItem),
   newsEvents: z.array(NewsEvent),
