@@ -30,22 +30,16 @@ import {
 } from "../shared/format";
 import { idFromSearch } from "../shared/nav";
 
-type MatchTab = "spelade" | "kommande" | "tabell";
+type MatchTab = "spelade" | "kommande";
 
 export default function Matches({ state }: { state: AppDataState }) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  // `/tabell` is the Tabell destination (the sixth nav icon, right of
-  // Matcher); `/matcher` is the Matcher destination. The route decides the
-  // initial tab so a deep link to #/tabell shows the table directly.
+  // `/tabell` is the Tabell destination — its own page, reached from the sixth
+  // nav icon right of Matcher. `/matcher` is the Matcher destination with the
+  // Spelade/Kommande switch. The table no longer lives inside Matcher.
   const isTableRoute = pathname === "/tabell";
-  const [tab, setTab] = useState<MatchTab>(isTableRoute ? "tabell" : "spelade");
-
-  // Keep the tab in step when the route changes (nav icon tap, deep link).
-  // On /tabell the table is shown; on /matcher the default is Spelade.
-  useEffect(() => {
-    setTab(isTableRoute ? "tabell" : "spelade");
-  }, [isTableRoute]);
+  const [tab, setTab] = useState<MatchTab>("spelade");
 
   // ?section=tabellen — the old "Hela tabellen" link shape. Brief now links
   // straight to /tabell, but bookmarks and cached links still carry the query;
@@ -74,18 +68,6 @@ export default function Matches({ state }: { state: AppDataState }) {
     if (!wantsTable || state.status !== "ready") return;
     navigate("/tabell", { replace: true });
   }, [wantsTable, state.status, navigate]);
-
-  // Switching the internal tab also moves between the two destinations:
-  // Tabell lives at /tabell, Spelade/Kommande at /matcher, so the active nav
-  // icon always agrees with the content on screen.
-  const selectTab = (next: MatchTab) => {
-    setTab(next);
-    if (next === "tabell") {
-      if (!isTableRoute) navigate("/tabell");
-      return;
-    }
-    if (isTableRoute) navigate("/matcher");
-  };
 
   if (state.status === "loading") {
     return (
@@ -140,35 +122,10 @@ export default function Matches({ state }: { state: AppDataState }) {
       <div className="layer" data-testid="matches-page">
         <h1 className="sr-only">{isTableRoute ? "Tabell — BK Häcken" : "Matcher — BK Häcken"}</h1>
 
-        {/* Next match is repeated here deliberately: "when do we play" is the
-            first question this destination must answer. Same shared banner as
-            Brief (B-021 round 3) — one component, one layout, and the tap
-            opens the upcoming-match sheet with the lineup section. */}
-        {data.nextMatch && (
-          <section className="matches-next-match">
-            <NextMatchBanner
-              next={data.nextMatch}
-              onOpen={() => setOpenUpcomingId(data.nextMatch!.id)}
-            />
-          </section>
-        )}
-
-        <div className="match-tabs" style={{ paddingTop: 12 }}>
-          <div className="seg" role="tablist" aria-label="Matchtyp">
-            <button role="tab" aria-selected={tab === "spelade"} onClick={() => selectTab("spelade")} data-testid="tab-played">
-              Spelade
-            </button>
-            <button role="tab" aria-selected={tab === "kommande"} onClick={() => selectTab("kommande")} data-testid="tab-upcoming">
-              Kommande
-            </button>
-            <button role="tab" aria-selected={tab === "tabell"} onClick={() => selectTab("tabell")} data-testid="tab-table">
-              Tabell
-            </button>
-          </div>
-        </div>
-
-        <div className="module" style={{ paddingTop: 12 }}>
-          {tab === "tabell" ? (
+        {isTableRoute ? (
+          // The Tabell destination is its own page: just the table, no
+          // next-match banner and no Spelade/Kommande switch.
+          <div className="module" style={{ paddingTop: 12 }}>
             <LeagueTable
               table={data.table}
               leagueMatches={data.leagueMatches}
@@ -176,30 +133,60 @@ export default function Matches({ state }: { state: AppDataState }) {
               onTeamOpen={setOpenTeam}
               onOpenMatch={setOpenPlayedId}
             />
-          ) : list.length === 0 ? (
-            <p className="empty">
-              <strong>{tab === "spelade" ? "Inga spelade matcher" : "Inga kommande matcher"}</strong>
-              {tab === "spelade" ? "Säsongen har inte börjat om." : "Inget schema är inlagt just nu."}
-            </p>
-          ) : (
-            list.map((m) => (
-              <MatchRow
-                key={m.id}
-                m={m}
-                onOpen={
-                  tab === "spelade"
-                    ? m.id === detailId && detail
-                      ? () => navigate(`/matcher?id=${m.id}`)
-                      : data.matchDetails?.[String(m.id)]
-                        ? () => setOpenPlayedId(m.id)
-                        : undefined
-                    : () => setOpenUpcomingId(m.id)
-                }
-              />
-            ))
-          )}
-        </div>
+          </div>
+        ) : (
+          <>
+            {/* Next match is repeated here deliberately: "when do we play" is
+                the first question this destination must answer. Same shared
+                banner as Brief (B-021 round 3) — one component, one layout,
+                and the tap opens the upcoming-match sheet with the lineup
+                section. */}
+            {data.nextMatch && (
+              <section className="matches-next-match">
+                <NextMatchBanner
+                  next={data.nextMatch}
+                  onOpen={() => setOpenUpcomingId(data.nextMatch!.id)}
+                />
+              </section>
+            )}
 
+            <div className="match-tabs" style={{ paddingTop: 12 }}>
+              <div className="seg" role="tablist" aria-label="Matchtyp">
+                <button role="tab" aria-selected={tab === "spelade"} onClick={() => setTab("spelade")} data-testid="tab-played">
+                  Spelade
+                </button>
+                <button role="tab" aria-selected={tab === "kommande"} onClick={() => setTab("kommande")} data-testid="tab-upcoming">
+                  Kommande
+                </button>
+              </div>
+            </div>
+
+            <div className="module" style={{ paddingTop: 12 }}>
+              {list.length === 0 ? (
+                <p className="empty">
+                  <strong>{tab === "spelade" ? "Inga spelade matcher" : "Inga kommande matcher"}</strong>
+                  {tab === "spelade" ? "Säsongen har inte börjat om." : "Inget schema är inlagt just nu."}
+                </p>
+              ) : (
+                list.map((m) => (
+                  <MatchRow
+                    key={m.id}
+                    m={m}
+                    onOpen={
+                      tab === "spelade"
+                        ? m.id === detailId && detail
+                          ? () => navigate(`/matcher?id=${m.id}`)
+                          : data.matchDetails?.[String(m.id)]
+                            ? () => setOpenPlayedId(m.id)
+                            : undefined
+                        : () => setOpenUpcomingId(m.id)
+                    }
+                  />
+                ))
+              )}
+            </div>
+          </>
+        )}
       </div>
       {openMatch && <MatchSheet detail={openMatch} onClose={closeMatch} />}
       {openPlayed && <MatchSheet detail={openPlayed} onClose={() => setOpenPlayedId(null)} />}

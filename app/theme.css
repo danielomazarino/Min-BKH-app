@@ -156,16 +156,19 @@
    * bar's edge. Then both curves share a centre and the gap is the same on
    * every side, all the way round.
    *
-   * 39 - 4 = 35, not 39 - 3. The inset from the bar's OUTER edge is the CSS
+   * 32 - 4 = 28, not 32 - 3. The inset from the bar's OUTER edge is the CSS
    * inset PLUS the bar's 1px border, so the concentric radius has to allow for
-   * both. Using 36 here left the arc off-centre by 1px — invisible to the eye
+   * both. Using 29 here left the arc off-centre by 1px — invisible to the eye
    * but exactly the "does not quite follow the border" complaint.
    *
-   * 32 -> 39px on 2027-01-01: 39 is half of the 78px bar height, a full pill,
-   * so the bar's rounded ends match the iPhone's rounded screen corners.
-   * Kept as a token so the pair cannot drift apart. */
-  --fabnav-radius: 39px;
-  --fabnav-pill-radius: 35px;
+   * 39/35 was tried on 2027-01-01 to make the bar rounder, but the selected
+   * pill is only one tab wide (56px), so its corner radius caps at half that
+   * (28px) and the selected choice no longer followed the bar's curve. The
+   * bar's radius is therefore 32, which is 28 + the 4px inset: the pill and
+   * the bar stay exactly concentric. Kept as a token so the pair cannot drift
+   * apart. */
+  --fabnav-radius: 32px;
+  --fabnav-pill-radius: 28px;
 
   /* GLASS — every part of the floating-nav surface in one place, so the look
    * can be retuned without hunting through declarations.
@@ -890,9 +893,10 @@ main {
   -webkit-backdrop-filter: var(--fabnav-blur);
   backdrop-filter: var(--fabnav-blur);
   border: 1px solid var(--fabnav-edge);
-  /* 39px (half the 78px height, a full pill), and the indicator's radius is
-     derived from it (39 - 4 = 35) so the two curves stay concentric at any
-     inset. The rounded ends match the iPhone's screen corner curvature. */
+  /* 32px, and the indicator's radius is derived from it (32 - 4 = 28) so the
+     two curves stay concentric at any inset. The selected pill is one tab
+     wide (56px), so its corner radius caps at 28; 32 is the largest bar
+     radius that keeps the pill and the bar concentric. */
   border-radius: var(--fabnav-radius);
   box-shadow:
     var(--glass-shadow),
@@ -3316,11 +3320,12 @@ details.disc > summary .disc-summary {
    Match — next-match strip on the Matcher screen
    ========================================================================== */
 
+/* The Spelade/Kommande switch scrolls WITH the page. It used to be sticky
+   (position: sticky; top: 0), which left it pinned below the header while the
+   content scrolled up above it — the user reported (2027-01-01) that the menu
+   did not follow the page movement up. The table is no longer a tab here, so
+   only Spelade and Kommande remain. */
 .match-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--bg);
   padding-bottom: var(--s2);
 }
 

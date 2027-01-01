@@ -110,11 +110,11 @@ test.describe("Accessibility (axe-core)", () => {
    * a serious contrast failure that no scan could reach because the tab was
    * never opened. Scan every tab, not just the landing state.
    */
-  test("every Matcher tab is scanned, including Tabell", async ({ page }) => {
+  test("every Matcher tab is scanned, and the Tabell page is scanned separately", async ({ page }) => {
     await page.goto("/#/matcher");
     await page.waitForTimeout(600);
 
-    for (const tab of ["Spelade", "Kommande", "Tabell"]) {
+    for (const tab of ["Spelade", "Kommande"]) {
       await page.getByRole("tab", { name: tab }).click();
       await animationsSettled(page);
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();

@@ -203,7 +203,7 @@ test.describe("Brief (dashboard)", () => {
     await page.getByTestId("table-position").waitFor();
     await page.getByRole("link", { name: /Hela tabellen/ }).click();
     await expect(page).toHaveURL(/\u0023\/tabell/);
-    await expect(page.getByTestId("tab-table")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("tab-tabell")).toHaveAttribute("aria-current", "page");
     await expect(page.getByTestId("league-table")).toBeVisible();
   });
 });

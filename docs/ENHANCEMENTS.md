@@ -25,6 +25,52 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-029 · Selected-tab corners match the bar; Tabell is a standalone page; Spelade/Kommande scroll with the page — DONE, NOT YET DEPLOYED
+
+**Status: DONE locally (2027-01-01) — not yet deployed.** Lint, typecheck, build,
+762/762 unit tests and the full Chromium e2e suite (245 passed, 2 skipped) pass;
+rendered measurements confirm the geometry. WebKit e2e is covered by CI.
+
+### What a supporter saw
+
+1. The selected nav pill's rounding did not match the bar's ends. E-028 raised
+   the bar radius to 39px and the pill radius to 35px, but the pill is one tab
+   wide (56px), so CSS caps its corner radius at 28px: the selected choice
+   looked flatter than the bar's rounded ends.
+2. The Tabell page still showed the Matcher chrome (next-match banner and the
+   Spelade/Kommande/Tabell switch).
+3. On Matcher, the Spelade/Kommande switch was `position: sticky; top: 0`, so it
+   stayed pinned below the header while the page content scrolled up above it.
+
+### Fix
+
+- Restored `--fabnav-radius: 32px` and `--fabnav-pill-radius: 28px`
+  (32 - 4px inset = 28): the selected pill and the bar are concentric again
+  (bar 374×78 radius 32; pill 56×70 radius 28, 4px inset all round). The 8px
+  lower gap from E-028 stays.
+- `/tabell` is now a standalone page: only the LeagueTable (heading, modes,
+  date filter, table, legend, summary), no next-match banner and no
+  Spelade/Kommande switch. `/matcher` keeps only Spelade and Kommande; Brief's
+  "Hela tabellen" goes to `/tabell` and `?section=tabellen` redirects there.
+- `.match-tabs` no longer sticks: removed `position: sticky; top: 0; z-index;
+  background`, so the Spelade/Kommande switch scrolls up with the page.
+
+### Verification
+
+- Measured in the rendered app: bar 374×78 radius 32; selected pill 56×70
+  radius 28 inset 4px (concentric); `.match-tabs` top moves 156.6 → 42.6 when
+  the layer scrolls (no longer pinned); `/tabell` has no `.match-tabs` and no
+  next-match banner.
+- `npm run lint`, `npm run typecheck`, `npm run build`: clean.
+- `npm test`: 762/762.
+- Full Chromium e2e: 245 passed, 2 skipped, including "Matcher has only
+  Spelade and Kommande; the table is its own page", "the Spelade/Kommande
+  switch scrolls with the page" and updated Tabell destination tests.
+- Not yet verified on the iPhone: needs the deploy and a device check
+  (AGENTS.md §12).
+
+---
+
 ## E-028 · Closing a sheet no longer scrolls the table; Tabell is its own nav destination — DONE
 
 **Status: DONE — deployed and verified 2027-01-01.** App code commit `551149f`;

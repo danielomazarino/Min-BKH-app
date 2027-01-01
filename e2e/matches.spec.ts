@@ -61,14 +61,28 @@ test("Matcher banner has the same top spacing as Home", async ({ page }) => {
   expect(matcherGap).toBe(homeGap);
 });
 
-test("Matcher's Tabell tab shows the league table in the tab position", async ({ page }) => {
+test("Matcher has only Spelade and Kommande; the table is its own page", async ({ page }) => {
   await page.goto("/#/matcher");
   await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
-  await page.getByTestId("tab-table").click();
+  await expect(page.getByTestId("tab-played")).toBeVisible();
+  await expect(page.getByTestId("tab-upcoming")).toBeVisible();
+  await expect(page.getByTestId("tab-table")).toHaveCount(0);
+  await expect(page.getByTestId("league-table")).toHaveCount(0);
+});
 
-  await expect(page.getByTestId("tab-table")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByTestId("league-table")).toBeVisible();
-  await expect(page.getByTestId("league-table")).toBeInViewport();
+test("the Spelade/Kommande switch scrolls with the page", async ({ page }) => {
+  // It used to be position: sticky, which pinned it below the header while the
+  // content scrolled up above it (user report, 2027-01-01).
+  await page.goto("/#/matcher");
+  await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
+  await expect(page.getByTestId("tab-played")).toBeVisible();
+  const before = await page.locator(".match-tabs").evaluate((el) => el.getBoundingClientRect().top);
+  await page.locator(".layer").evaluate((el) => {
+    el.scrollTop = 200;
+  });
+  await page.waitForTimeout(200);
+  const after = await page.locator(".match-tabs").evaluate((el) => el.getBoundingClientRect().top);
+  expect(after, "the Spelade/Kommande switch stayed pinned while the page scrolled").toBeLessThan(before - 100);
 });
 
 test("Hem keeps the unavailable notice in Settings with the last SportoMedia update", async ({ page }) => {
@@ -155,9 +169,8 @@ test("the table has Totalt/Hemma/Borta/Senaste 5/10, Efter speldag and Form", as
   if (matches.length === 0 || !abbrv || !hasPlayed) test.skip(true, "no played leagueMatches in the committed data");
 
   const expected = hackenSummary(matches, abbrv);
-  await page.goto("/#/matcher");
+  await page.goto("/#/tabell");
   await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
-  await page.getByTestId("tab-table").click();
   await expect(page.getByTestId("league-table")).toBeVisible();
 
   const row = page.locator('[data-testid="table-row"]', { hasText: "BK Häcken" });
@@ -249,9 +262,8 @@ test("a form badge opens the match — full sheet for Häcken, facts sheet other
   const hasPlayed = matches.some((m) => m.status === "finished" && m.homeScore != null && m.awayScore != null);
   if (matches.length === 0 || !hasPlayed) test.skip(true, "no played leagueMatches in the committed data");
 
-  await page.goto("/#/matcher");
+  await page.goto("/#/tabell");
   await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
-  await page.getByTestId("tab-table").click();
   await expect(page.getByTestId("league-table")).toBeVisible();
 
   // Another team's form badge: compact match facts sheet.
@@ -277,13 +289,15 @@ test("the Tabell nav destination shows the table directly", async ({ page }) => 
   await expect(page).toHaveURL(/\u0023\/tabell$/);
   await expect(page.getByTestId("tab-tabell")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("league-table")).toBeVisible();
-  await expect(page.getByTestId("tab-table")).toHaveAttribute("aria-selected", "true");
+  // The Tabell page is standalone: no Matcher switch or next-match banner.
+  await expect(page.getByTestId("tab-played")).toHaveCount(0);
+  await expect(page.getByTestId("next-match")).toHaveCount(0);
 
-  // Switching to Spelade inside the page returns to the Matcher destination,
-  // so the active nav icon always agrees with the content.
-  await page.getByTestId("tab-played").click();
+  // The Matcher destination still shows the Spelade/Kommande switch.
+  await page.getByTestId("tab-matcher").click();
   await expect(page).toHaveURL(/\u0023\/matcher$/);
   await expect(page.getByTestId("tab-matcher")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("tab-played")).toHaveAttribute("aria-selected", "true");
 });
 
 test("closing a team sheet does not scroll the table", async ({ page }) => {
@@ -319,9 +333,8 @@ test("the table is condensed on a phone and full on desktop, with no overflow", 
   if (matches.length === 0) test.skip(true, "no leagueMatches in the committed data");
 
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/#/matcher");
+  await page.goto("/#/tabell");
   await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
-  await page.getByTestId("tab-table").click();
   await expect(page.getByTestId("league-table")).toBeVisible();
 
   // Phone: V/O/F/Mål are hidden; #, Lag, M, MS, Form, P stay.
