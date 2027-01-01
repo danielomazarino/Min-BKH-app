@@ -25,11 +25,14 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
-## E-029 · Selected-tab corners match the bar; Tabell is a standalone page; Spelade/Kommande scroll with the page — DONE, NOT YET DEPLOYED
+## E-029 · Selected-tab corners match the bar; Tabell is a standalone page; Spelade/Kommande scroll with the page — DONE
 
-**Status: DONE locally (2027-01-01) — not yet deployed.** Lint, typecheck, build,
-762/762 unit tests and the full Chromium e2e suite (245 passed, 2 skipped) pass;
-rendered measurements confirm the geometry. WebKit e2e is covered by CI.
+**Status: DONE — deployed and verified 2027-01-01.** App code commit `0324376`;
+deploy run `53197943951` and CI run `53197943930` are green (Chromium and
+WebKit). Served build id `0324376.c3c0a86`; the served CSS is byte-identical to
+the local build and the served `app.json` remains byte-identical (`826d5ad9…`).
+**Not yet confirmed on the iPhone**: the device check is still owed
+(AGENTS.md §12).
 
 ### What a supporter saw
 
@@ -66,8 +69,10 @@ rendered measurements confirm the geometry. WebKit e2e is covered by CI.
 - Full Chromium e2e: 245 passed, 2 skipped, including "Matcher has only
   Spelade and Kommande; the table is its own page", "the Spelade/Kommande
   switch scrolls with the page" and updated Tabell destination tests.
-- Not yet verified on the iPhone: needs the deploy and a device check
-  (AGENTS.md §12).
+- Deployed and verified in production 2027-01-01 (`0324376.c3c0a86`); the
+  served CSS matches the local build. The device check is still owed: the
+  selected pill should follow the bar's corners, Tabell should show only the
+  table, and Spelade/Kommande should scroll away with the page.
 
 ---
 
