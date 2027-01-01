@@ -12,10 +12,10 @@ import {
 } from "./navIndicatorDrag";
 
 /**
- * The five-destination navigation model.
+ * The six-destination navigation model.
  *
  * These tests pin the redesign's structural promises:
- *   1. exactly five primary destinations, each with its own route
+ *   1. exactly six primary destinations, each with its own route
  *   2. the active icon is derived from the route and can never disagree
  *   3. tap navigates
  *   4. swiping the NAVIGATION BAR navigates
@@ -30,6 +30,7 @@ const TABS = [
   { id: "tab-brief", label: "Hem", hash: "#/", page: "brief-page" },
   { id: "tab-nyheter", label: "Nyheter", hash: "#/nyheter", page: "news-page" },
   { id: "tab-matcher", label: "Matcher", hash: "#/matcher", page: "matches-page" },
+  { id: "tab-tabell", label: "Tabell", hash: "#/tabell", page: "matches-page" },
   { id: "tab-trupp", label: "Trupp", hash: "#/trupp", page: "squad-page" },
   { id: "tab-spelare", label: "Spelare", hash: "#/spelare", page: "former-page" },
 ] as const;
@@ -40,12 +41,12 @@ async function ready(page: Page) {
   await expect(page.locator(".tabbar-link, .fabnav-link").first()).toBeVisible();
 }
 
-test.describe("Five primary destinations", () => {
-  test("there are exactly five, in order, each with an accessible name", async ({ page }) => {
+test.describe("Six primary destinations", () => {
+  test("there are exactly six, in order, each with an accessible name", async ({ page }) => {
     await page.goto("/#/");
     await ready(page);
     const links = page.locator(".tabbar a, .fabnav a");
-    await expect(links).toHaveCount(5);
+    await expect(links).toHaveCount(6);
     for (const t of TABS) {
       const link = page.getByTestId(t.id);
       await expect(link).toBeVisible();
@@ -548,7 +549,7 @@ test.describe("Route handling", () => {
     await expect(page.locator('.fabnav a[aria-current="page"]')).toHaveCount(0);
   });
 
-  test("the not-found page links back into the five destinations", async ({ page }) => {
+  test("the not-found page links back into the six destinations", async ({ page }) => {
     await page.goto("/#/hittades-inte");
     await page.getByTestId("notfound-tab-trupp").click();
     await expect(page).toHaveURL(/\u0023\/trupp$/);
@@ -584,6 +585,7 @@ test.describe("Direct load and cold start", () => {
     { hash: "#/", page: "brief-page" },
     { hash: "#/nyheter", page: "news-page" },
     { hash: "#/matcher", page: "matches-page" },
+    { hash: "#/tabell", page: "matches-page" },
     { hash: "#/trupp", page: "squad-page" },
     { hash: "#/spelare", page: "former-page" },
   ];
@@ -608,7 +610,7 @@ test.describe("Direct load and cold start", () => {
   });
 
   test("#/trupp is reachable by navigation from every other destination", async ({ page }) => {
-    for (const from of ["#/", "#/nyheter", "#/matcher", "#/spelare"]) {
+    for (const from of ["#/", "#/nyheter", "#/matcher", "#/tabell", "#/spelare"]) {
       await page.goto(`/${from}`);
       await expect(page.locator(".fabnav")).toBeVisible();
       await page.waitForTimeout(300);

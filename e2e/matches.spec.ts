@@ -270,6 +270,50 @@ test("a form badge opens the match — full sheet for Häcken, facts sheet other
   await expect(page.getByTestId("fixture")).toBeVisible();
 });
 
+test("the Tabell nav destination shows the table directly", async ({ page }) => {
+  await page.goto("/#/");
+  await expect(page.getByTestId("brief-page")).toBeAttached({ timeout: 20_000 });
+  await page.getByTestId("tab-tabell").click();
+  await expect(page).toHaveURL(/\u0023\/tabell$/);
+  await expect(page.getByTestId("tab-tabell")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("league-table")).toBeVisible();
+  await expect(page.getByTestId("tab-table")).toHaveAttribute("aria-selected", "true");
+
+  // Switching to Spelade inside the page returns to the Matcher destination,
+  // so the active nav icon always agrees with the content.
+  await page.getByTestId("tab-played").click();
+  await expect(page).toHaveURL(/\u0023\/matcher$/);
+  await expect(page.getByTestId("tab-matcher")).toHaveAttribute("aria-current", "page");
+});
+
+test("closing a team sheet does not scroll the table", async ({ page }) => {
+  // The sheet restores focus to the row that opened it. Without
+  // `focus({ preventScroll: true })` the browser scrolls the layer to bring
+  // that row back into view, which left the table shifted up behind the
+  // header after closing the sheet (user report, 2027-01-01).
+  await page.goto("/#/tabell");
+  await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
+  await expect(page.getByTestId("league-table")).toBeVisible();
+
+  await page.locator('[data-testid="table-row"] .lt-team-btn').first().click();
+  await expect(page.getByTestId("team-sheet")).toBeVisible();
+
+  // Scroll the layer behind the open sheet, then close it.
+  await page.locator(".layer").evaluate((el) => {
+    el.scrollTop = 300;
+  });
+  await page.waitForTimeout(200);
+  const before = await page.evaluate(() => (document.querySelector(".layer") as HTMLElement).scrollTop);
+  expect(before).toBeGreaterThan(100);
+
+  await page.getByTestId("sheet-close").click();
+  await expect(page.getByTestId("team-sheet")).toHaveCount(0);
+  await page.waitForTimeout(300);
+
+  const after = await page.evaluate(() => (document.querySelector(".layer") as HTMLElement).scrollTop);
+  expect(after, "closing the sheet scrolled the table").toBe(before);
+});
+
 test("the table is condensed on a phone and full on desktop, with no overflow", async ({ page }) => {
   const matches = (appData.leagueMatches ?? []) as LeagueMatch[];
   if (matches.length === 0) test.skip(true, "no leagueMatches in the committed data");

@@ -164,10 +164,9 @@ function BriefBody({ data, threshold }: { data: AppData; threshold: number }) {
         <section className="module" aria-labelledby="table-h">
           <h2 className="mod-label" id="table-h">
             Tabellen
-            {/* ?section=tabellen: the tester's report (2026-10-07) was that the
-                link landed on Matcher but the table stayed below the fold.
-                Matches reads this param and scrolls the table into view. */}
-            <Link className="mod-more" to="/matcher?section=tabellen">
+            {/* The table is its own destination (the Tabell nav icon, right of
+                Matcher). /tabell shows the table directly. */}
+            <Link className="mod-more" to="/tabell">
               Hela tabellen <ChevronRight aria-hidden />
             </Link>
           </h2>

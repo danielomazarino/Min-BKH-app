@@ -1,7 +1,7 @@
 /**
  * Primary navigation model.
  *
- * The app has exactly FIVE primary destinations and every one of them owns a
+ * The app has exactly SIX primary destinations and every one of them owns a
  * stable, meaningful hash route. The route IS the navigation state — there is
  * no second, unsynchronised copy in component state. That is the single most
  * important structural decision in this file:
@@ -14,14 +14,14 @@
  * The ORDER here is also the swipe order, so it is declared once.
  */
 import type { ComponentType, SVGProps } from "react";
-import { Home, Newspaper, CalendarDays, Users, UserSearch } from "lucide-react";
+import { Home, Newspaper, CalendarDays, Table2, Users, UserSearch } from "lucide-react";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
 export interface Destination {
   /** Hash route WITHOUT the leading '#', exactly as HashRouter sees it. */
   path: string;
-  /** Visible label. Kept short so five of them fit on a 390px bar. */
+  /** Visible label. Kept short so six of them fit on a 390px bar. */
   label: string;
   icon: IconType;
   /** test id, used by e2e to assert the active state. */
@@ -32,6 +32,9 @@ export const DESTINATIONS: readonly Destination[] = [
   { path: "/", label: "Hem", icon: Home, testId: "tab-brief" },
   { path: "/nyheter", label: "Nyheter", icon: Newspaper, testId: "tab-nyheter" },
   { path: "/matcher", label: "Matcher", icon: CalendarDays, testId: "tab-matcher" },
+  // The league table is its own destination, to the right of Matcher: tapping
+  // it lands directly on the table instead of on Matcher's Spelade list.
+  { path: "/tabell", label: "Tabell", icon: Table2, testId: "tab-tabell" },
   { path: "/trupp", label: "Trupp", icon: Users, testId: "tab-trupp" },
   { path: "/spelare", label: "Spelare", icon: UserSearch, testId: "tab-spelare" },
 ] as const;

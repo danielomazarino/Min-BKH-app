@@ -102,14 +102,16 @@
   /* The app mark inside its button. Larger than the glyphs because the art is
      a detailed drawing, not a line icon — at 26px the stadium read as a smudge. */
   --header-mark: 34px;
-  /* The floating bar is 92px tall and floats 16px above the safe area, so
-     content needs ~92 + 2x16 + the inset of clearance to scroll fully clear.
-     Raised 64 -> 92px on 2026-10-04: the whole bar was too small to hit with a
-     thumb on a real iPhone, so it was scaled up by roughly 50% as a whole —
-     height, width, icon, label and indicator inset together. */
+  /* The floating bar is 78px tall and floats 8px above the safe area, so
+     content needs ~78 + 2x8 + the inset of clearance to scroll fully clear.
+     Raised 64 -> 78px on 2026-10-04: the whole bar was too small to hit with a
+     thumb on a real iPhone, so it was scaled up as a whole — height, width,
+     icon, label and indicator inset together. */
   --fabnav-h: 78px;
-  /* Distance from the viewport edge to the bar. */
-  --fabnav-gap: 16px;
+  /* Distance from the viewport edge to the bar. 16 -> 8px on 2027-01-01:
+     the bar was sitting too high above the home indicator, and a smaller inset
+     lets its rounded corners sit closer to the iPhone's screen corners. */
+  --fabnav-gap: 8px;
   /* WIDTH — 330px -> 480px on 2026-10-04.
    *
    * THUMB SCALING. Everything in the bar was too small to hit reliably with a
@@ -118,8 +120,8 @@
    * together. At 480px on a 390px screen the width token is capped by the
    * `min()` in `.fabnav`, so the bar spans the viewport minus the gaps.
    *
-   * 480 leaves a ~390px bar with 5 tabs = 78px each, comfortably above the
-   * 44px accessible minimum with room to spare. */
+   * With the 8px gap the bar is 374px on a 390px screen; six destinations are
+   * ~62px each (304px / 6 = ~51px at 320px), still above the 44px minimum. */
   --fabnav-w: 480px;
 
   /* Horizontal INSET of the glass pill inside the bar, and the matching
@@ -127,12 +129,12 @@
    *
    * THE PROTRUSION BUG (2026-10-03, found on a real iPhone): the pill was
    * flush to the bar's left and right edges. The bar has `border: 1px` and a
-   * 24px corner radius, so at the last stop the pill's square corners reached
-   * past the bar's rounded corner and visibly stuck out of the frame — worst
-   * at Spelare, the right-most tab. Clipping the overflow would have hidden
-   * the symptom while leaving the geometry wrong, so the pill is instead
-   * INSET by the same amount as the bar's radius on each side, which keeps it
-   * fully inside the rounded frame AND centres it on each icon.
+   * corner radius, so at the last stop the pill's square corners reached past
+   * the bar's rounded corner and visibly stuck out of the frame — worst at
+   * Spelare, the right-most tab. Clipping the overflow would have hidden the
+   * symptom while leaving the geometry wrong, so the pill is instead INSET by
+   * the same amount as the bar's radius on each side, which keeps it fully
+   * inside the rounded frame AND centres it on each icon.
    *
    * This value is read by JS in measure() and must match the pill's `top`/
    * `bottom` below.
@@ -154,14 +156,16 @@
    * bar's edge. Then both curves share a centre and the gap is the same on
    * every side, all the way round.
    *
-   * 32 - 4 = 28, not 32 - 3. The inset from the bar's OUTER edge is the CSS
+   * 39 - 4 = 35, not 39 - 3. The inset from the bar's OUTER edge is the CSS
    * inset PLUS the bar's 1px border, so the concentric radius has to allow for
-   * both. Using 29 here left the arc off-centre by 1px — invisible to the eye
+   * both. Using 36 here left the arc off-centre by 1px — invisible to the eye
    * but exactly the "does not quite follow the border" complaint.
    *
+   * 32 -> 39px on 2027-01-01: 39 is half of the 78px bar height, a full pill,
+   * so the bar's rounded ends match the iPhone's rounded screen corners.
    * Kept as a token so the pair cannot drift apart. */
-  --fabnav-radius: 32px;
-  --fabnav-pill-radius: 28px;
+  --fabnav-radius: 39px;
+  --fabnav-pill-radius: 35px;
 
   /* GLASS — every part of the floating-nav surface in one place, so the look
    * can be retuned without hunting through declarations.
@@ -886,8 +890,9 @@ main {
   -webkit-backdrop-filter: var(--fabnav-blur);
   backdrop-filter: var(--fabnav-blur);
   border: 1px solid var(--fabnav-edge);
-  /* 32px, and the indicator's radius is derived from it (32 - 3 = 29) so the
-     two curves stay concentric at any inset. */
+  /* 39px (half the 78px height, a full pill), and the indicator's radius is
+     derived from it (39 - 4 = 35) so the two curves stay concentric at any
+     inset. The rounded ends match the iPhone's screen corner curvature. */
   border-radius: var(--fabnav-radius);
   box-shadow:
     var(--glass-shadow),

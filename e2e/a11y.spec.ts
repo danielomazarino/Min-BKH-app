@@ -2,11 +2,12 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { AxeResults } from "axe-core";
 
-/** All five primary destinations, plus the not-found surface. */
+/** All six primary destinations, plus the not-found surface. */
 const PAGES = [
   { hash: "#/", name: "Hem" },
   { hash: "#/nyheter", name: "Nyheter" },
   { hash: "#/matcher", name: "Matcher" },
+  { hash: "#/tabell", name: "Tabell" },
   { hash: "#/trupp", name: "Trupp" },
   { hash: "#/spelare", name: "Spelare" },
 ];
@@ -155,12 +156,12 @@ test.describe("Accessibility (axe-core)", () => {
     await expect(page.getByTestId("not-found")).toContainText("Sidan finns inte");
   });
 
-  test("the five destinations are distinguishable to a screen reader", async ({ page }) => {
+  test("the six destinations are distinguishable to a screen reader", async ({ page }) => {
     await page.goto("/#/");
     const nav = page.getByRole("navigation", { name: "Huvudnavigation" });
     await expect(nav).toBeVisible();
     const names = await nav.locator("a").allInnerTexts();
-    expect(names).toEqual(["Hem", "Nyheter", "Matcher", "Trupp", "Spelare"]);
+    expect(names).toEqual(["Hem", "Nyheter", "Matcher", "Tabell", "Trupp", "Spelare"]);
     // The active destination is announced, not only coloured.
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
   });

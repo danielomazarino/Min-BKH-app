@@ -95,7 +95,12 @@ export function Sheet({
   useEffect(() => {
     restoreRef.current = document.activeElement as HTMLElement | null;
     const first = sheetRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? sheetRef.current)?.focus();
+    // `preventScroll` on BOTH focus moves. Restoring focus to an opener inside
+    // a scroll container (a team row in the league table) with a plain
+    // `el.focus()` made iOS WebKit scroll the layer to bring the button into
+    // view, so closing the sheet left the table shifted up behind the header.
+    // The user reported this on 2027-01-01 after closing a team sheet.
+    (first ?? sheetRef.current)?.focus({ preventScroll: true });
     return () => {
       // Prefer the exact control that opened the sheet.
       //
@@ -112,7 +117,7 @@ export function Sheet({
       const usable =
         el && el !== document.body && el !== document.documentElement && document.contains(el);
       if (usable) {
-        el.focus();
+        el.focus({ preventScroll: true });
         return;
       }
       const main = document.getElementById("main");

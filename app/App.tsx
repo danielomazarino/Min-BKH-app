@@ -54,9 +54,9 @@ export default function App() {
 /**
  * The shell.
  *
- * Navigation is reduced to FIVE persistent destinations, each owning a stable
+ * Navigation is reduced to SIX persistent destinations, each owning a stable
  * route. Everything else - settings, news detail, match detail, player detail -
- * is a URL-addressable CHILD of one of those five, so the browser/iOS back
+ * is a URL-addressable CHILD of one of those six, so the browser/iOS back
  * gesture always closes the most recent thing the user opened.
  *
  * There is no catch-all route any more. An unknown hash renders an explicit
@@ -135,6 +135,7 @@ function AppShell({ state }: { state: AppDataState }) {
           <Route path="/" element={<Brief state={state} />} />
           <Route path="/nyheter" element={<News state={state} />} />
           <Route path="/matcher" element={<Matches state={state} />} />
+          <Route path="/tabell" element={<Matches state={state} />} />
           <Route path="/trupp" element={<Squad state={state} />} />
           <Route path="/spelare" element={<FormerPlayers squadNames={(state.status === "ready" ? state.data.squadStats ?? [] : []).map((p) => p.playerName)} />} />
           <Route path={SETTINGS_PATH} element={null} />

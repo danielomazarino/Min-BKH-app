@@ -25,6 +25,59 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-028 · Closing a sheet no longer scrolls the table; Tabell is its own nav destination — DONE, NOT YET DEPLOYED
+
+**Status: DONE locally (2027-01-01) — not yet deployed.** Lint, typecheck, build,
+762/762 unit tests and the full Chromium e2e suite (243 passed, 3 skipped) pass;
+320/390/1024px screenshots inspected. WebKit e2e is covered by CI.
+
+### Bug: the table moved up after closing a team sheet
+
+Tapping a team row in the table and closing the sheet left the table shifted up
+behind the header: the TABELL heading and mode pills appeared above the sticky
+Spelade/Kommande/Tabell bar, partly behind the header buttons.
+
+Root cause: `Sheet` restored focus with `el.focus()` on the row button that
+opened it. That button is inside `.layer`, the scroll container, and browsers
+scroll a focused element into view. Reproduced in Chromium: with the layer
+scrolled to 374 behind an open team sheet, closing the sheet scrolled it back
+to 359; on iOS the shift was much larger (~237pt), which is what exposed the
+table heading above the sticky tabs.
+
+Fix: both focus moves in `app/shared/Sheet.tsx` now use
+`focus({ preventScroll: true })` (the initial focus into the sheet and the
+restore to the opener). Regression test: "closing a team sheet does not scroll
+the table" in `e2e/matches.spec.ts` (fails before the fix, passes after).
+
+### Enhancements
+
+- **Tabell nav destination:** a sixth icon (lucide `Table2`) to the right of
+  Matcher, at `/tabell`; tapping it shows the table directly. The internal
+  Spelade/Kommande/Tabell tabs now move between `/matcher` and `/tabell`, so
+  the active nav icon always agrees with the content. Brief's "Hela tabellen"
+  links to `/tabell`; the old `?section=tabellen` shape redirects there.
+- **Nav bar position and radius:** `--fabnav-gap` 16 → 8px (the bar sits 8px
+  lower), `--fabnav-radius` 32 → 39px (half the 78px height, a full pill) and
+  `--fabnav-pill-radius` 28 → 35px, so the rounded ends match the iPhone's
+  rounded screen corners. Six tabs are 62px wide at 390px and 50px at 320px,
+  with no label truncation.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npm run build`: clean.
+- `npm test`: 762/762.
+- Full Chromium e2e: 243 passed, 3 skipped, including the updated six-tab
+  navigation tests, the new Tabell destination test and the sheet-scroll
+  regression test.
+- Measured in the rendered app: nav bottom 8px, radius 39px, six 62px tabs at
+  390px (50px at 320px), no label overflow; `.layer.scrollTop` stays 300 after
+  closing a team sheet opened from the table (the before-fix run moved
+  374 → 359).
+- Not yet verified on the iPhone: needs the deploy and a device check
+  (AGENTS.md §12).
+
+---
+
 ## E-027 · The installed iOS app showed a white/black band at the bottom and the nav sat too high — DONE
 
 **Status: DONE — deployed and verified 2027-01-01.** App code commit `29d22d0`;

@@ -35,6 +35,7 @@ const ROUTE_FOR: Record<string, string> = {
   "tab-brief": "#/",
   "tab-nyheter": "#/nyheter",
   "tab-matcher": "#/matcher",
+  "tab-tabell": "#/tabell",
   "tab-trupp": "#/trupp",
   "tab-spelare": "#/spelare",
 };
@@ -44,6 +45,7 @@ export const TAB_IDS = [
   "tab-brief",
   "tab-nyheter",
   "tab-matcher",
+  "tab-tabell",
   "tab-trupp",
   "tab-spelare",
 ] as const;

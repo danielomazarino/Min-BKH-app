@@ -90,11 +90,12 @@ test.describe("Touch: floating nav swipe", () => {
     const spacing = tabSpacing(stops, TAB_IDS);
     const touch = touchDriver(page);
 
-    const routes = ["#/", "#/nyheter", "#/matcher", "#/trupp", "#/spelare"] as const;
+    const routes = ["#/", "#/nyheter", "#/matcher", "#/tabell", "#/trupp", "#/spelare"] as const;
     const expectations = [
       ["tab-brief", "#/"],
       ["tab-nyheter", "#/nyheter"],
       ["tab-matcher", "#/matcher"],
+      ["tab-tabell", "#/tabell"],
       ["tab-trupp", "#/trupp"],
       ["tab-spelare", "#/spelare"],
     ] as const;

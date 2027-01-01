@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 /**
- * The five primary destinations.
+ * The six primary destinations.
  *
  * `page` is the page-level test id. It CANNOT be derived from `name`: the
  * Swedish labels and the internal test ids differ (Nyheter → news-page,
@@ -13,6 +13,7 @@ const PAGES = [
   { hash: "#/", name: "Hem", page: "brief-page" },
   { hash: "#/nyheter", name: "Nyheter", page: "news-page" },
   { hash: "#/matcher", name: "Matcher", page: "matches-page" },
+  { hash: "#/tabell", name: "Tabell", page: "matches-page" },
   { hash: "#/trupp", name: "Trupp", page: "squad-page" },
   { hash: "#/spelare", name: "Spelare", page: "former-page" },
 ];
@@ -193,8 +194,8 @@ test.describe("Layout", () => {
       .locator(".fabnav")
       .evaluate((el) => getComputedStyle(el).bottom);
     // The declaration must include the safe-area inset, and the rendered gap
-    // must be at least the 12px float offset.
-    expect(parseFloat(bottom)).toBeGreaterThanOrEqual(12);
+    // must be at least the 8px float offset.
+    expect(parseFloat(bottom)).toBeGreaterThanOrEqual(8);
   });
 
   test("every nav target meets the 44px touch minimum", async ({ page }) => {
@@ -208,7 +209,7 @@ test.describe("Layout", () => {
     }
   });
 
-  test("all five destinations fit on one bar without clipping", async ({ page }) => {
+  test("all six destinations fit on one bar without clipping", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto("/#/");
     const bar = await page.locator(".fabnav").boundingBox();
@@ -379,8 +380,8 @@ test.describe("Settings", () => {
     await expect(page.getByTestId("diagnostics")).toBeVisible();
     await page.getByTestId("sheet-close").click();
     await expect(page.getByTestId("settings-sheet")).toHaveCount(0);
-    // It must NOT be one of the five bar destinations.
-    await expect(page.locator(".fabnav a")).toHaveCount(5);
+    // It must NOT be one of the six bar destinations.
+    await expect(page.locator(".fabnav a")).toHaveCount(6);
   });
 
   test("returns to the exact section it was opened from", async ({ page }) => {

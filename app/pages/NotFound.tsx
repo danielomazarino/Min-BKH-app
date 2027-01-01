@@ -3,7 +3,7 @@
  *
  * The old shell had a catch-all route that silently rendered Brief for any
  * unrecognised hash. That was the source of the "both tabs unhighlighted and
- * the URL lies" defect. An unknown route is now stated plainly, and the five
+ * the URL lies" defect. An unknown route is now stated plainly, and the six
  * destinations stay reachable, so the user is never stranded.
  */
 import { Link } from "react-router-dom";
