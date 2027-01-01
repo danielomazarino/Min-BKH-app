@@ -25,11 +25,14 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
-## E-028 · Closing a sheet no longer scrolls the table; Tabell is its own nav destination — DONE, NOT YET DEPLOYED
+## E-028 · Closing a sheet no longer scrolls the table; Tabell is its own nav destination — DONE
 
-**Status: DONE locally (2027-01-01) — not yet deployed.** Lint, typecheck, build,
-762/762 unit tests and the full Chromium e2e suite (243 passed, 3 skipped) pass;
-320/390/1024px screenshots inspected. WebKit e2e is covered by CI.
+**Status: DONE — deployed and verified 2027-01-01.** App code commit `551149f`;
+deploy run `53152698240` and CI run `53152698199` are green (Chromium and
+WebKit). Served build id `551149f.92cdb11`; the served CSS is byte-identical to
+the local build and the served `app.json` remains byte-identical (`826d5ad9…`).
+**Not yet confirmed on the iPhone**: the device check is still owed
+(AGENTS.md §12).
 
 ### Bug: the table moved up after closing a team sheet
 
@@ -73,8 +76,11 @@ the table" in `e2e/matches.spec.ts` (fails before the fix, passes after).
   390px (50px at 320px), no label overflow; `.layer.scrollTop` stays 300 after
   closing a team sheet opened from the table (the before-fix run moved
   374 → 359).
-- Not yet verified on the iPhone: needs the deploy and a device check
-  (AGENTS.md §12).
+- Deployed and verified in production 2027-01-01 (`551149f.92cdb11`); the
+  served CSS matches the local build. The device check is still owed: closing a
+  sheet on the iPhone should leave the table where it was, the Tabell icon
+  should open the table directly, and the nav should sit lower with the rounder
+  corners.
 
 ---
 
