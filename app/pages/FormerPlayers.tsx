@@ -383,7 +383,7 @@ export default function FormerPlayers({ squadNames = [] }: { squadNames?: string
           {draft.length > 0 && (
             <button
               type="button"
-              className="icon-btn"
+              className="search-clear"
               onClick={() => {
                 setDraft("");
                 setState({ status: "idle" });

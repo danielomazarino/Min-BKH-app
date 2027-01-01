@@ -2520,6 +2520,33 @@ main {
 .searchbar input::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
+/* The clear control is an INLINE glyph inside the field, not a floating
+   control. It used `.icon-btn` — the 48px glass circle from the header — so it
+   overflowed the 38px field above and below and read as another header button
+   sitting over the search box (user review, 2027-01-01). 36px is the field's
+   inner height; the negative right margin pulls it flush to the field's inner
+   edge so it does not squeeze the input. */
+.searchbar .search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-right: -12px;
+  border-radius: 50%;
+  color: var(--text-3);
+  background: transparent;
+}
+.searchbar .search-clear:active {
+  background: var(--hairline);
+}
+.searchbar .search-clear svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+
 
 /* Section B — focusing the search field must never move the page sideways.
  *

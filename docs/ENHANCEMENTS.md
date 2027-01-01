@@ -25,6 +25,30 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-030 · Search clear control is inline, not a floating header button — DONE
+
+**Status: DONE — built and verified locally 2027-01-01; not yet deployed.**
+
+### What a supporter saw
+
+On Spelare, the clear (×) control in the search field used `.icon-btn` — the
+48px glass circle from the header. It overflowed the 38px field above and
+below and read as another header button sitting on top of the search box.
+
+### Fix
+
+The clear control is now `.search-clear`: a 36px transparent inline glyph
+(16px icon) inside the field's inner height, pulled flush to the field's inner
+right edge with a negative margin so it does not squeeze the input. The bar
+itself stays full width, matching the results column.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npm run build`: clean.
+- e2e former-players + a11y + layout: 79 passed.
+
+---
+
 ## E-029 · Selected-tab corners match the bar; Tabell is a standalone page; Spelade/Kommande scroll with the page — DONE
 
 **Status: DONE — deployed and verified 2027-01-01.** App code commit `0324376`;
