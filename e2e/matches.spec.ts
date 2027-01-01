@@ -171,6 +171,38 @@ test("the table has Totalt/Hemma/Borta/Senaste 5/10, Efter speldag and Form", as
   await expect(cell("points")).toHaveText(String(expected.all.points));
   expect(await formLetters()).toBe(expected.form);
 
+  // All five mode buttons fit on one line at phone width; Senaste 5/10 use a
+  // history icon + number, with the full wording as the accessible name.
+  await expect(page.getByTestId("table-mode-5")).toHaveAttribute("aria-label", "Senaste 5");
+  await expect(page.getByTestId("table-mode-10")).toHaveAttribute("aria-label", "Senaste 10");
+  const pillTops = await page
+    .locator(".lt-modes .lt-pill")
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(pillTops).size).toBe(1);
+
+  // A small gap between the MS numbers and the form squares.
+  const formPad = await page
+    .locator('.ltable th[data-col="form"]')
+    .evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
+  expect(formPad).toBeGreaterThanOrEqual(4);
+
+  // Form squares use the kit palette: yellow win, neutral draw, outlined loss.
+  const badgeColors = await page.evaluate(() => {
+    const read = (sel: string) => {
+      const el = document.querySelector(sel) as HTMLElement | null;
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return { color: cs.color, background: cs.backgroundColor };
+    };
+    return {
+      win: read(".lt-form-btn.lt-form-v"),
+      draw: read(".lt-form-btn.lt-form-o"),
+      loss: read(".lt-form-btn.lt-form-f"),
+    };
+  });
+  expect(badgeColors.win?.background).toBe("rgb(255, 210, 0)");
+  expect(badgeColors.loss?.background).toBe("rgba(0, 0, 0, 0)");
+
   // Hemma / Borta recompute the table on the home/away record.
   await page.getByTestId("table-mode-home").click();
   await expect(page.getByTestId("table-mode-home")).toHaveAttribute("aria-pressed", "true");

@@ -25,6 +25,73 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-027 · The installed iOS app showed a white/black band at the bottom and the nav sat too high — FIXED, NOT YET DEPLOYED
+
+**Status: FIXED locally (2027-01-01) — not yet deployed.** Build, lint,
+typecheck and unit tests pass; the layout e2e asserts the rule and its scoping.
+**Not yet verified on the iPhone** — this needs the deploy and a device check
+(AGENTS.md §12).
+
+### What a supporter saw
+
+On the iPhone Home Screen app (iOS 27), the bottom ~47pt of the screen was a
+solid white band in the light kit and solid black in the dark kit. Article text
+was clipped at the band's top edge. The floating nav sat ~98pt above the
+bottom edge, about 50pt above the band.
+
+Measured on the screenshot (1170px wide at 3× = 390pt): band = 143px =
+**47.7pt**, exactly the status-bar height; nav bottom = 293px from the screen
+bottom; the gap between nav bottom and the band = 152px = **50.7pt** =
+`--fabnav-gap` 16px + `env(safe-area-inset-bottom)` 34px.
+
+### Root cause
+
+Known WebKit bug for installed iOS 26/27 web apps with `viewport-fit=cover` and
+`black-translucent` (the E-025 top-edge setup): the layout viewport starts one
+**status-bar height short at the bottom** — WebKit 301994 (reopened for iOS 27)
+and WebKit 313800. The missing strip is drawn by the system in the page
+background colour (`html`/`body`), and no DOM element can be placed there. The
+page cannot paint content into it, so the only way to remove the band is to make
+the viewport grow to the full screen.
+
+Because the layout viewport ends above the home indicator, the home indicator
+is outside it, yet `env(safe-area-inset-bottom)` still reports 34pt. The nav
+therefore reserved 16px + 34px above the already-short viewport, which is why
+it sat ~48pt too high.
+
+### Fix
+
+A page-level rule in `app/theme.css`:
+
+```css
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+}
+```
+
+A document at least as tall as the screen makes iOS grow the viewport to the
+full screen (the same approach as frappe-ui #1289, verified there on the iOS
+26.2 simulator, and the LivingSparks 100vh fix). Making the shell taller does
+not work: WebKit stops drawing fixed content at the short edge. Once the
+viewport grows, `#root`'s `100dvh` reaches the bottom edge, content scrolls
+behind the home indicator, and the nav's existing safe-area offset lands it at
+its designed 16pt above the home indicator. The `min()` cap keeps the page from
+scrolling when the top inset is 0 (opaque status bar). Browser tabs and Android
+are unchanged because the rule is scoped to installed display modes.
+
+### Verification
+
+- `e2e/layout.spec.ts` → "the installed-app viewport rule makes the page
+  screen-tall" checks the rule exists, is scoped to `display-mode`, and does
+  not apply in a browser tab.
+- The declaration resolves to `min(844px, 100% + 0px)` at a 390×844 viewport
+  with no page scroll in Chromium.
+- Not verifiable locally: iOS 27 standalone viewport growth. Needs the deploy
+  and a real iPhone check; the band should disappear and the nav should sit
+  just above the home indicator.
+
+---
+
 ## E-026 · The table now works like a real league table, on phone and computer — DONE
 
 **Status: DONE — deployed and verified 2027-01-01.** App code commit `c81ec4b`;
@@ -37,23 +104,32 @@ all 240 `leagueMatches`. Typecheck, lint, **762/762** unit tests, matches e2e
 field is populated from SportoMedia's `matchesForLeague` through the pipeline's
 new fetcher/normalizer.
 
+**Refinement 2027-01-01 (not yet deployed):** Senaste 5/10 now show a history
+icon + number so all five mode buttons fit one line at phone width; the form
+squares use the kit palette instead of green/red (yellow win, neutral draw,
+outlined loss) with 2px gaps between them, and there is an ~8px gap between the
+MS numbers and the first square. Rides in the same deploy as E-027.
+
 ### What a supporter sees
 
 The Tabell tab is now the same kind of table as xzt.se/sport/allsvenskan/#tabell,
 on a phone and on a computer:
 
-- **Five views:** Totalt, Hemma, Borta, Senaste 5, Senaste 10. The table is
-  recomputed from the matches in that view — points, goal difference, goals
-  for, then team name (sv).
+- **Five views:** Totalt, Hemma, Borta, Senaste 5, Senaste 10. Senaste 5/10
+  use a history icon + number so all five fit on one line; the full wording is
+  the accessible name and hover title. The table is recomputed from the
+  matches in that view — points, goal difference, goals for, then team name
+  (sv).
 - **Efter speldag:** pick any match day to see the table as it stood then;
   **Senaste** returns to the latest table and disables itself when already
   there.
 - **Columns:** #, Lag, M, V, O, F, Mål, MS, Form, P. On a phone the condensed
   set is #, Lag, M, MS, Form, P (V/O/F/Mål stay in the team sheet and the
   row's accessible name); from 560px the full record appears.
-- **Form:** the last five results as V/O/F badges. Tapping a badge opens the
-  match — the full match sheet for Häcken's matches, a compact facts sheet
-  (score, date, round, arena) for every other team's.
+- **Form:** the last five results as V/O/F badges in the kit palette (yellow
+  win, neutral draw, outlined loss) with a small gap from the MS numbers.
+  Tapping a badge opens the match — the full match sheet for Häcken's matches,
+  a compact facts sheet (score, date, round, arena) for every other team's.
 - **Footer:** the M/V/O/F/MS/P legend plus played matches, goals and team count
   as of the chosen day.
 

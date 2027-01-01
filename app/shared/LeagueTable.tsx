@@ -18,6 +18,7 @@
  * an old cached payload never renders an empty table.
  */
 import { useMemo, useState } from "react";
+import { History } from "lucide-react";
 import type { LeagueMatch, LeagueTableRow, MatchDetail } from "../../pipeline/src/types";
 import { Sheet } from "./Sheet";
 import { fmtDateTime, fmtDay } from "./format";
@@ -95,18 +96,33 @@ export function LeagueTable({
         <>
           <div className="lt-controls">
             <div className="lt-modes" role="group" aria-label="Tabellvy">
-              {TABLE_MODES.map(({ key, label }) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="lt-pill"
-                  aria-pressed={mode === key}
-                  onClick={() => setMode(key)}
-                  data-testid={`table-mode-${key}`}
-                >
-                  {label}
-                </button>
-              ))}
+              {TABLE_MODES.map(({ key, label }) => {
+                // Senaste 5/10 use a history symbol + the number so all five
+                // modes stay on one line at 390px; the full wording stays the
+                // accessible name and the hover title.
+                const recent = key === "5" || key === "10";
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className="lt-pill"
+                    aria-pressed={mode === key}
+                    aria-label={recent ? label : undefined}
+                    title={recent ? label : undefined}
+                    onClick={() => setMode(key)}
+                    data-testid={`table-mode-${key}`}
+                  >
+                    {recent ? (
+                      <>
+                        <History aria-hidden width={13} height={13} strokeWidth={2.1} />
+                        {key}
+                      </>
+                    ) : (
+                      label
+                    )}
+                  </button>
+                );
+              })}
             </div>
             {bounds && played && (
               <div className="lt-asof">
@@ -170,7 +186,7 @@ export function LeagueTable({
                   <th scope="col" className="lt-c-goals lt-col-wide" data-col="goals">
                     Mål
                   </th>
-                  <th scope="col" className="lt-c-num" data-col="goalDiff">
+                  <th scope="col" className="lt-c-num lt-c-diff" data-col="goalDiff">
                     MS
                   </th>
                   <th scope="col" className="lt-c-form lt-col-form" data-col="form">
@@ -214,7 +230,7 @@ export function LeagueTable({
                       <td className="lt-c-goals lt-col-wide" data-col="goals">
                         {row.goalsFor}–{row.goalsAgainst}
                       </td>
-                      <td className="lt-c-num" data-col="goalDiff">
+                      <td className="lt-c-num lt-c-diff" data-col="goalDiff">
                         {row.goalDiff > 0 ? "+" : ""}
                         {row.goalDiff}
                       </td>

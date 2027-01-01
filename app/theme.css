@@ -412,6 +412,39 @@ body {
   background: var(--bg);
 }
 
+/* ==========================================================================
+   iOS INSTALLED APP: GIVE THE PAGE THE FULL-SCREEN VIEWPORT
+   --------------------------------------------------------------------------
+   On iOS 26/27 a Home Screen web app with `viewport-fit=cover` and
+   `black-translucent` (index.html, the E-025 top-edge decision) starts with a
+   layout viewport one STATUS-BAR height short at the bottom: WebKit 301994
+   (reopened for iOS 27) and WebKit 313800. The missing strip is drawn by the
+   system in the page background colour and no DOM element can reach it. That
+   is the white/black band under the floating nav, and it is why the nav sat
+   ~48pt too high (it also reserved `env(safe-area-inset-bottom)` on top of
+   the already-short viewport).
+
+   The cure is page-level, not shell-level: a document at least as tall as
+   the screen makes iOS grow the viewport to the full screen. A taller shell
+   does NOT work — WebKit stops drawing fixed content at the short edge.
+   Once the viewport grows, `#root`'s `100dvh` reaches the bottom edge, content
+   scrolls behind the home indicator, and the nav's existing
+   `env(safe-area-inset-bottom)` offset lands it just above the home indicator
+   (the designed position).
+
+   `min(100lvh, 100% + env(safe-area-inset-top))` is the screen height only
+   while the top inset is real (the translucent status bar). With an opaque
+   status bar the top inset is 0 while `100lvh` still reports the full screen,
+   so the `min()` cap resolves to 100% and the page cannot scroll by the
+   status-bar height. Browser tabs and Android keep their normal `100dvh`
+   layout because the rule is scoped to installed display modes.
+   ========================================================================== */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+  }
+}
+
 /* --------------------------------------------------------------------------
    Focus — visible for EVERY interactive element, not just a couple.
    This is a keyboard/Switch Control requirement, not decoration.
@@ -1841,7 +1874,7 @@ main {
    Mirrors xzt.se's table functions (verified 2027-01-01): Totalt/Hemma/Borta/
    Senaste 5/Senaste 10, "Efter speldag" + "Senaste", full columns and a
    V/O/F form strip. On a phone the condensed set is # Lag M MS Form P — the
-   fixed columns total 208px, leaving 80px for the team name at 320px. From
+   fixed columns total 220px, leaving 66px for the team name at 320px. From
    560px viewport (where the content column reaches the desktop layer's 528px)
    V/O/F/Mål appear too. Fixed layout keeps the numbers aligned and lets the
    team name ellipsize rather than pushing the table wider than the phone.
@@ -1861,6 +1894,9 @@ main {
 }
 
 .lt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   min-height: 34px;
   padding: 0 10px;
   border-radius: 999px;
@@ -1972,13 +2008,23 @@ main {
 .ltable .lt-c-num {
   width: 26px;
 }
+/* MS needs its own width: "+25" is 20.4px wide, so the generic 22px mobile
+   column let the text overflow its padding and sit almost against the form
+   squares. 26px + 4px right padding leaves a clear gap. */
+.ltable .lt-c-num.lt-c-diff {
+  width: 26px;
+  padding-right: 4px;
+}
 .ltable .lt-c-goals {
   width: 46px;
 }
 .ltable .lt-c-form {
-  /* Five 24×24 form badges = 120px + 4px cell padding. 24px is the WCAG 2.2
-     minimum target size (axe target-size, WCAG 2.5.8); 18×22 failed it. */
-  width: 124px;
+  /* Five 24×24 form badges + four 2px gaps = 128px, plus a 4px gap to the MS
+     numbers (which also has 4px right padding) and 2px right padding. 24px is
+     the WCAG 2.2 minimum target size (axe target-size, WCAG 2.5.8); 18×22
+     failed it. */
+  width: 134px;
+  padding-left: 4px;
 }
 .ltable .lt-c-points {
   color: var(--text);
@@ -2009,7 +2055,7 @@ main {
 .lt-form {
   display: inline-flex;
   justify-content: flex-end;
-  gap: 0;
+  gap: 2px;
   vertical-align: middle;
 }
 .lt-form-btn {
@@ -2021,17 +2067,21 @@ main {
   font-weight: 700;
   line-height: 1;
 }
+/* Kit palette, not traffic lights: yellow is the Häcken win (the away-kit
+   yellow fill with dark ink, 13.9:1 in both themes), draw is neutral, loss is
+   an outlined chip. The letters V/O/F carry the meaning as well. */
 .lt-form-btn.lt-form-v {
-  color: var(--ok);
-  background: rgba(70, 167, 88, 0.14);
+  color: var(--yellow-ink);
+  background: var(--yellow);
 }
 .lt-form-btn.lt-form-o {
   color: var(--text-2);
   background: var(--surface-3);
 }
 .lt-form-btn.lt-form-f {
-  color: var(--danger);
-  background: var(--danger-dim);
+  color: var(--text-3);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 
 .lt-key {
@@ -2061,16 +2111,20 @@ main {
 /* Below 560px the content column is narrower than the desktop layer (528px),
    so V/O/F/Mål are hidden. The team sheet and the row's accessible name keep
    the full record. The remaining columns tighten so the team name keeps
-   ~80px even at 320px (five 24px form badges are the floor on the right). */
+   ~78px even at 320px (five 24px form badges plus the MS gap are the floor on
+   the right). */
 @media (max-width: 559px) {
   .ltable .lt-col-wide {
     display: none;
   }
   .ltable .lt-c-rank {
-    width: 18px;
+    width: 22px;
   }
   .ltable .lt-c-num {
-    width: 22px;
+    width: 19px;
+  }
+  .ltable .lt-c-num.lt-c-diff {
+    width: 26px;
   }
   .lt-team-btn {
     font-size: 12px;

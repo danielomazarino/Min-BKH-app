@@ -240,6 +240,40 @@ test.describe("Layout", () => {
     expect(declared).toBe(true);
   });
 
+  test("the installed-app viewport rule makes the page screen-tall", async ({ page }) => {
+    // The fix for the iOS 26/27 bottom strip (WebKit 301994 / 313800): an
+    // installed web app with viewport-fit=cover and black-translucent starts
+    // one status-bar height short at the bottom. A page at least as tall as
+    // the screen makes iOS grow the viewport to the full screen; the rule is
+    // scoped to installed display modes and capped so an opaque status bar
+    // cannot make the page scroll.
+    await page.goto("/#/");
+    await expect(page.getByTestId("brief-page")).toBeAttached({ timeout: 20_000 });
+
+    const standaloneCss = await page.evaluate(() => {
+      const parts: string[] = [];
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          for (const rule of Array.from(sheet.cssRules)) {
+            if (rule instanceof CSSMediaRule && /display-mode:\s*(standalone|fullscreen)/.test(rule.conditionText)) {
+              for (const inner of Array.from(rule.cssRules)) parts.push(inner.cssText);
+            }
+          }
+        } catch {
+          /* cross-origin sheet */
+        }
+      }
+      return parts.join("\n");
+    });
+    expect(standaloneCss).toContain("min-height");
+    expect(standaloneCss).toContain("100lvh");
+    expect(standaloneCss).toContain("safe-area-inset-top");
+
+    // A browser tab must not match the standalone rule.
+    const minHeight = await page.evaluate(() => getComputedStyle(document.documentElement).minHeight);
+    expect(["0px", "auto"]).toContain(minHeight);
+  });
+
   /**
    * REGRESSION: the sheet's CONTENT must clear the floating nav at EVERY
    * width.
