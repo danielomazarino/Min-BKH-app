@@ -25,6 +25,81 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-031 · Medelålders Häckenpodd: one-tap latest episode, mini-player and seek slider — DONE
+
+**Status: DONE — built and verified locally 2027-01-01; not yet deployed.**
+Deployment and the iPhone check are still owed (AGENTS.md §12).
+
+### What a supporter saw
+
+Under the last played game on Hem there was nothing to listen to. The club's
+podcast, Medelålders Häckenpodd, had to be found in a separate podcast app.
+
+### What was built
+
+- **A podcast row under "Senast"**, inside the same module as the last result.
+  It shows the show name, the latest episode's title, date and length, and one
+  yellow play button: one tap starts the latest episode. It renders nothing
+  until the feed has loaded, so a failed fetch leaves the brief untouched.
+- **A floating mini-player** above the tab bar on every page once playback has
+  started: cover, title, show name, −15 s, play/pause, +15 s, close, and a seek
+  row with current time, slider and total time. It uses the same glass tokens
+  and the same width/centring as the tab bar, so the two read as one chrome
+  family. While it is visible the scroll layer reserves its height and the
+  update banner moves above it.
+- **The seek slider** is a port of the Min Radio app's episode seek bar (same
+  owner): 22px strip with an invisible 12px hit overlay above and below (46px
+  total), 4px track, 14px dot. Horizontal drag previews and commits on release;
+  a vertical gesture cancels and lets the page scroll (`touch-action: pan-y`);
+  a tap seeks; keyboard Home/End and arrows seek (Shift = 15 s steps). The fill
+  and dot share the track's box by construction (absolute positioning), so
+  they cannot drift apart.
+- **Playback plumbing**: one `<audio>` element attached to `document.body`,
+  `preload="none"` (the episode is 50+ MB; metadata only up front), the `src`
+  set when the feed arrives so the first tap calls `play()` inside the gesture
+  (iOS refuses play after an async fetch), Media Session metadata and
+  play/pause/±15 s handlers, and the playback position remembered per episode
+  in `localStorage` (resumed unless it is near the end).
+
+### Source, and why the app fetches it directly
+
+The episode comes from the show's own RSS feed
+(`https://anchor.fm/s/101d2e180/podcast/rss`), verified 2027-01-01: 200
+episodes, CORS `*`, ~40 KB gzipped, ~280 ms to fetch and parse in the browser.
+The Apple iTunes lookup Min Radio uses for external podcasts was blocked by
+CORS from the deployed origin in the same test, so the feed is the reliable
+source. The show publishes around 03:30–05:11 UTC, after the 03:30 nightly, so
+fetching it in the app keeps the latest episode fresh instead of up to a day
+late through the pipeline. The feed is cached 30 minutes per session; a failed
+fetch is not cached, so a later load retries.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npm run build`: clean.
+- `npm test`: 777/777, including 15 new tests for the feed parser, duration
+  parsing, clock/length formatting and saved-position storage.
+- `e2e/podcast.spec.ts` (Chromium): 8/8 — the row under the last result, one
+  tap starting playback and showing the player, pause/resume/±15 s/close
+  (including a tap on the bottom edge of play/pause, which the slider's
+  invisible hit overlay used to cover), the player surviving navigation,
+  slider tap + drag preview/commit + vertical cancel, keyboard Home/End/arrows,
+  resume after reload, feed failure hiding the row, and axe (no
+  serious/critical) with the player open in both kits.
+- Full Chromium e2e: 251 passed, 3 skipped. One layout test failed first: Hem
+  now grows asynchronously when the podcast row arrives (77px with margin), and
+  the test's scroll-to-bottom raced that insertion. The test now re-scrolls
+  until `scrollHeight` is stable; podcast + layout re-ran 30/30.
+- Measured in the rendered app at 390×844 and 1280×900: the player is 82×374
+  at x=8 and the tab bar is 78×374 at x=8 (8px gap between them); on desktop
+  both are 480 wide at x=400. `--podcast-player-h: 82px` matches the real
+  height, so the layer padding and banner offset agree with the control.
+- Not verified: WebKit could not run locally (the host is missing Playwright's
+  system libraries: libicu74, libxml2, libevent, libavif16, libmanette), so
+  the first WebKit run is CI. Real playback of the real 50+ MB CloudFront MP3
+  on an iPhone, lock-screen controls and background audio need the device.
+
+---
+
 ## E-030 · Search clear control is inline, not a floating header button — DONE
 
 **Status: DONE — built and verified locally 2027-01-01; not yet deployed.**

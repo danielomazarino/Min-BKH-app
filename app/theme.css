@@ -223,6 +223,15 @@
 
   --chrome-bottom: calc(var(--fabnav-h) + var(--fabnav-gap) * 2 + env(safe-area-inset-bottom, 0px));
 
+  /* The podcast mini-player floats ABOVE the tab bar at the same width and
+     horizontal position. Its resting bottom edge is the same line the update
+     banner uses, so the two share one coordinate system; when both are on
+     screen the banner moves up by the player's height (see the rule below).
+     The height is a token because the layer's bottom padding, the banner's
+     offset and the e2e assertions all have to agree with the real control. */
+  --podcast-bottom: calc(var(--fabnav-gap) * 2 + var(--fabnav-h) + env(safe-area-inset-bottom, 0px));
+  --podcast-player-h: 82px;
+
   /* ==========================================================================
    * THE STATUS-BAR AREA IS PAINTED BY THE OS, NOT BY US.
    *
@@ -1367,6 +1376,310 @@ main {
 .btn-quiet:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Podcast — Medelålders Häckenpodd.
+   --------------------------------------------------------------------------
+   One row under "Senast" starts the latest episode; once playing, a mini
+   player floats above the tab bar on every page with a seek slider.
+
+   The slider is a port of the Min Radio app's episode seek bar (same owner):
+   a 22px strip with an invisible 12px hit overlay above and below (46px
+   total), a 4px track, a 14px dot, horizontal drags previewing and committing
+   on release, vertical movement cancelling so the page can still scroll
+   (`touch-action: pan-y`), tap to seek and keyboard Home/End/arrows.
+   podcastSeek.ts owns the pointer state machine; this file only paints it.
+   ========================================================================== */
+
+.podcast-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  margin-top: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--hairline);
+}
+.podcast-cover {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.podcast-cover-empty {
+  display: block;
+}
+.podcast-body {
+  flex: 1;
+  min-width: 0;
+}
+.podcast-kicker {
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.podcast-title {
+  margin-top: 2px;
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.podcast-meta {
+  margin-top: 1px;
+  font-size: var(--t-meta);
+  color: var(--text-3);
+}
+.podcast-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--fabnav-edge);
+  background: var(--yellow);
+  color: var(--yellow-ink);
+  cursor: pointer;
+  transition: transform var(--dur-tap) ease;
+}
+.podcast-play:active {
+  transform: scale(0.94);
+}
+.podcast-play svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The floating mini-player. Same glass tokens as the tab bar so the two read
+   as one chrome family; same width and centred with the same arithmetic the
+   tab bar's JS applies (`leftFor`), so their edges line up at every width.
+   NOTE the centring: the nav's CSS `left: calc(50% - min(var(--fabnav-w),
+   100%) / 2)` is only its PRE-JS fallback and is off-centre below 480px
+   (100% there is the viewport, so min() picks the viewport and left becomes
+   0). The player has no JS to correct that, so it computes the gap directly:
+   (viewport - width) / 2. */
+.podcast-player {
+  position: fixed;
+  left: calc((100% - min(var(--fabnav-w), 100% - var(--fabnav-gap) * 2)) / 2);
+  width: min(var(--fabnav-w), calc(100% - var(--fabnav-gap) * 2));
+  bottom: var(--podcast-bottom);
+  z-index: 44;
+  padding: 8px 10px 8px 10px;
+  border-radius: var(--r-sheet);
+  background: var(--fabnav-surface-opaque);
+  border: 1px solid var(--fabnav-edge);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--fabnav-sheen);
+  animation: podcast-player-in var(--dur-tap) ease;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .podcast-player {
+    background: var(--fabnav-surface);
+    -webkit-backdrop-filter: var(--fabnav-blur);
+    backdrop-filter: var(--fabnav-blur);
+  }
+}
+@keyframes podcast-player-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* The row paints ABOVE the seek slider's invisible hit overlay. The overlay
+   extends 12px above the 22px strip to make the slider easy to grab, which
+   reaches into the bottom of these buttons; without this stacking a tap near
+   the bottom edge of play/pause would land on the slider and seek instead. */
+.podcast-player-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.podcast-player-cover {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.podcast-player-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.podcast-player-title {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.podcast-player-sub {
+  font-size: var(--t-label);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.podcast-player-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform var(--dur-tap) ease;
+}
+.podcast-player-btn:active {
+  transform: scale(0.94);
+}
+.podcast-player-play {
+  width: 40px;
+  height: 40px;
+  background: var(--yellow);
+  color: var(--yellow-ink);
+}
+.podcast-player-play svg {
+  width: 18px;
+  height: 18px;
+}
+.podcast-player-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.podcast-player-close svg {
+  width: 16px;
+  height: 16px;
+}
+.podcast-play:focus-visible,
+.podcast-player-btn:focus-visible,
+.podcast-player-close:focus-visible,
+.podcast-slider:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* Seek row: clock — slider — duration. */
+.podcast-seek-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: 2px;
+}
+.podcast-time {
+  flex: none;
+  min-width: 34px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  text-align: center;
+}
+.podcast-slider {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  cursor: pointer;
+  /* Horizontal drags belong to the slider; vertical pans scroll the page. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The invisible hit overlay: 12px above and below the 22px strip. It carries
+   no paint, so the track, fill and dot stay where they are. */
+.podcast-slider::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+}
+.podcast-slider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--hairline-strong);
+}
+/* The fill is absolutely positioned across the track so the fill, the track
+   and the dot share ONE reference box. A normal-flow fill would resolve its
+   width against the content box instead — the exact drift Min Radio's WS81
+   fix removed. */
+.podcast-slider-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--accent-ink);
+  z-index: 1;
+}
+.podcast-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  transition: transform 0.12s ease;
+}
+.podcast-slider.dragging .podcast-slider-thumb {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* While the player is visible the scroll layer reserves its height, and the
+   update banner (same resting line) moves above it instead of overlapping. */
+html[data-podcast-player] .layer {
+  padding-bottom: calc(var(--chrome-bottom) + var(--podcast-player-h) + var(--fabnav-gap));
+}
+html[data-podcast-player] .update-banner {
+  bottom: calc(var(--podcast-bottom) + var(--podcast-player-h) + var(--fabnav-gap));
 }
 
 /* ==========================================================================
@@ -2546,7 +2859,6 @@ main {
   height: 16px;
   color: var(--text-3);
 }
-
 
 /* Section B — focusing the search field must never move the page sideways.
  *

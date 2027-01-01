@@ -11,6 +11,7 @@ import FormerPlayers from "./pages/FormerPlayers";
 import NotFound from "./pages/NotFound";
 import { loadAppData, type AppDataState } from "./data";
 import { FloatingTabBar } from "./shared/FloatingTabBar";
+import { PodcastMiniPlayer, PodcastProvider } from "./shared/PodcastPlayer";
 import { Sheet } from "./shared/Sheet";
 import { UpdateBanner } from "./shared/UpdateBanner";
 import { useAppUpdate } from "./shared/useAppUpdate";
@@ -45,9 +46,11 @@ export default function App() {
   }, []);
 
   return (
-    <HashRouter>
-      <AppShell state={state} />
-    </HashRouter>
+    <PodcastProvider>
+      <HashRouter>
+        <AppShell state={state} />
+      </HashRouter>
+    </PodcastProvider>
   );
 }
 
@@ -142,6 +145,8 @@ function AppShell({ state }: { state: AppDataState }) {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+
+      <PodcastMiniPlayer />
 
       <FloatingTabBar active={active} onSelect={(d) => go(d.path)} />
 

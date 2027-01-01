@@ -16,6 +16,7 @@ import { ChevronRight } from "lucide-react";
 import type { AppDataState } from "../data";
 import type { AppData, MatchRef, PlayerDiscipline } from "../../pipeline/src/types";
 import { NextMatchBanner } from "../shared/NextMatchBanner";
+import { PodcastRow } from "../shared/PodcastPlayer";
 import { UpcomingMatchSheet } from "../shared/UpcomingMatchSheet";
 import {
   competitionLabel,
@@ -122,6 +123,10 @@ function BriefBody({ data, threshold }: { data: AppData; threshold: number }) {
             Inget spelat resultat i den här säsongen ännu.
           </p>
         )}
+        {/* The show's latest episode, one tap from playback. It renders
+            nothing until the RSS feed has loaded, so a failed fetch leaves
+            the rest of the brief untouched. */}
+        <PodcastRow />
       </section>
 
       {/* 3 — discipline: EVERY qualifying current-squad player, uncapped */}

@@ -123,8 +123,17 @@ test.describe("Layout", () => {
       const res = await page.evaluate(async () => {
         const layer = document.querySelector(".layer") as HTMLElement;
         const nav = document.querySelector(".fabnav") as HTMLElement;
-        layer.scrollTop = layer.scrollHeight;
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // Hem now grows asynchronously (the podcast row arrives with the RSS
+        // feed). Keep re-scrolling to the end until the height stops changing,
+        // so a row inserted between the scroll and the measure cannot leave
+        // the last element sitting under the bar.
+        let height = -1;
+        for (let i = 0; i < 10; i++) {
+          layer.scrollTop = layer.scrollHeight;
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          if (layer.scrollHeight === height) break;
+          height = layer.scrollHeight;
+        }
         const children = [...layer.querySelectorAll("h2, .mrow, .news-row, .srow, [data-testid='next-match']")];
         const last = children[children.length - 1];
         if (!last) return null;
