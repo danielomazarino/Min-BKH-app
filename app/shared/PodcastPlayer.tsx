@@ -83,6 +83,8 @@ interface PodcastContextValue {
   active: boolean;
   currentTime: number;
   duration: number;
+  /** Load the latest episode if it is not loaded yet (called by the row). */
+  ensureEpisode: () => void;
   togglePlay: () => void;
   skip: (delta: number) => void;
   seekTo: (seconds: number) => void;
@@ -135,6 +137,7 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
   const durationRef = useRef(0);
   const pendingResumeRef = useRef<number | null>(null);
   const lastSaveRef = useRef(0);
+  const episodeRequestedRef = useRef(false);
 
   useEffect(() => {
     episodeRef.current = episode;
@@ -283,11 +286,20 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Fetch the latest episode once per session (cached in podcast.ts).
-  useEffect(() => {
-    let cancelled = false;
+  // Fetch the latest episode lazily — the podcast row calls this when it
+  // mounts. Loading the 250 KB feed on EVERY page load delayed first paint on
+  // pages that show no podcast UI at all (measured: the News layout e2e timed
+  // out in WebKit); the feed is only needed where the row is, and once loaded
+  // it stays in state (podcast.ts also caches it for 30 minutes).
+  const ensureEpisode = useCallback(() => {
+    if (episodeRequestedRef.current) return;
+    episodeRequestedRef.current = true;
     loadLatestPodcastEpisode().then((ep) => {
-      if (cancelled || !ep) return;
+      if (!ep) {
+        // A failed fetch is not cached: allow a later mount to try again.
+        episodeRequestedRef.current = false;
+        return;
+      }
       setEpisode(ep);
       setDuration(ep.durationSeconds ?? 0);
       durationRef.current = ep.durationSeconds ?? 0;
@@ -303,9 +315,6 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
             : null;
       }
     });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   // The floating player takes space above the nav; the scroll layer reserves
@@ -386,8 +395,8 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<PodcastContextValue>(
-    () => ({ episode, status, active, currentTime, duration, togglePlay, skip, seekTo, close }),
-    [episode, status, active, currentTime, duration, togglePlay, skip, seekTo, close],
+    () => ({ episode, status, active, currentTime, duration, ensureEpisode, togglePlay, skip, seekTo, close }),
+    [episode, status, active, currentTime, duration, ensureEpisode, togglePlay, skip, seekTo, close],
   );
 
   return <PodcastContext.Provider value={value}>{children}</PodcastContext.Provider>;
@@ -401,7 +410,10 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
  * action: one tap starts the latest episode.
  */
 export function PodcastRow() {
-  const { episode, status, togglePlay } = usePodcast();
+  const { episode, status, ensureEpisode, togglePlay } = usePodcast();
+  useEffect(() => {
+    ensureEpisode();
+  }, [ensureEpisode]);
   if (!episode) return null;
   const playing = status === "playing";
   const length = formatPodcastLength(episode.durationSeconds);

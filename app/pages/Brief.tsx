@@ -344,7 +344,7 @@ function CstatRow({
 
 function BriefSkeleton() {
   return (
-    <div className="layer" aria-busy="true" aria-label="Laddar" data-testid="brief-skeleton">
+    <div className="layer" role="status" aria-busy="true" aria-label="Laddar" data-testid="brief-skeleton">
       <div className="module">
         <div className="skeleton" style={{ height: 120, borderRadius: 12 }} />
       </div>

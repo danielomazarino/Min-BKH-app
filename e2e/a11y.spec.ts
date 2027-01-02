@@ -22,7 +22,7 @@ test.describe("Accessibility (axe-core)", () => {
         .analyze();
       const serious = results.violations.filter((v) => ["critical", "serious"].includes(v.impact ?? ""));
       expect(
-        serious.map((v) => `${v.id}: ${v.nodes.length} nodes`),
+        describe(serious),
         `Accessibility violations on ${p.name}`,
       ).toEqual([]);
     });

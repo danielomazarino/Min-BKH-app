@@ -53,7 +53,7 @@ export default function Squad({ state }: { state: AppDataState }) {
 
   if (state.status === "loading") {
     return (
-      <div className="layer" aria-busy="true" aria-label="Laddar" data-testid="squad-page">
+      <div className="layer" role="status" aria-busy="true" aria-label="Laddar" data-testid="squad-page">
         <div className="module">
           <div className="skeleton" style={{ height: 260 }} />
         </div>

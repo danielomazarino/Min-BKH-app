@@ -71,7 +71,7 @@ export default function Matches({ state }: { state: AppDataState }) {
 
   if (state.status === "loading") {
     return (
-      <div className="layer" aria-busy="true" aria-label="Laddar" data-testid="matches-page">
+      <div className="layer" role="status" aria-busy="true" aria-label="Laddar" data-testid="matches-page">
         <div className="module">
           <div className="skeleton" style={{ height: 200 }} />
         </div>
