@@ -1,6 +1,6 @@
 {
   "freshness": {
-    "generatedAt": "2027-01-02T10:47:59.199Z",
+    "generatedAt": "2027-01-02T10:59:46.709Z",
     "sourceStatus": {
       "rss:BK Häcken": "ok",
       "rss:Sportbladet": "ok",
@@ -1197,22 +1197,24 @@
     "publicSite": "allsvenskan.se",
     "provenance": "SportoMedia data service used by allsvenskan.se (Svensk Elitfotboll)",
     "sourceUrl": "https://gql.sportomedia.se/graphql",
-    "retrievedAt": "2027-01-02T10:44:43.768Z",
+    "retrievedAt": "2027-01-02T10:55:45.672Z",
     "season": "2026",
     "competition": "Allsvenskan",
     "dataStatus": "current",
     "queryVersion": "sm-2026-09-25"
   },
   "nextMatch": {
-    "id": 6530061,
+    "id": -2027001,
     "competition": "allsvenskan",
-    "season": "2026",
-    "date": "2026-11-29T14:00:00.000Z",
+    "season": "2027",
+    "date": "2027-04-03T12:00:00.000Z",
     "homeAway": "away",
-    "opponent": "Djurgårdens IF",
-    "opponentAbbrv": "DIF",
+    "opponent": "Mjällby AIF",
     "status": "scheduled",
-    "venue": "3Arena "
+    "dateWindow": {
+      "start": "2027-04-03",
+      "end": "2027-04-04"
+    }
   },
   "lastResult": {
     "id": 6530061,
@@ -1229,15 +1231,394 @@
   },
   "upcoming": [
     {
-      "id": 6530061,
+      "id": -2027001,
       "competition": "allsvenskan",
-      "season": "2026",
-      "date": "2026-11-29T14:00:00.000Z",
+      "season": "2027",
+      "date": "2027-04-03T12:00:00.000Z",
       "homeAway": "away",
-      "opponent": "Djurgårdens IF",
-      "opponentAbbrv": "DIF",
+      "opponent": "Mjällby AIF",
       "status": "scheduled",
-      "venue": "3Arena "
+      "dateWindow": {
+        "start": "2027-04-03",
+        "end": "2027-04-04"
+      }
+    },
+    {
+      "id": -2027002,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-10T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IF Elfsborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-10",
+        "end": "2027-04-11"
+      }
+    },
+    {
+      "id": -2027003,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-17T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IFK Göteborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-17",
+        "end": "2027-04-18"
+      }
+    },
+    {
+      "id": -2027004,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-24T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IF Brommapojkarna",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-24",
+        "end": "2027-04-25"
+      }
+    },
+    {
+      "id": -2027005,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-01T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Hammarby",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-01",
+        "end": "2027-05-02"
+      }
+    },
+    {
+      "id": -2027006,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-08T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Djurgården",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-08",
+        "end": "2027-05-09"
+      }
+    },
+    {
+      "id": -2027007,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-15T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Kalmar FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-15",
+        "end": "2027-05-16"
+      }
+    },
+    {
+      "id": -2027008,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-22T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Falkenbergs FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-22",
+        "end": "2027-05-23"
+      }
+    },
+    {
+      "id": -2027009,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-29T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Malmö FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-29",
+        "end": "2027-05-30"
+      }
+    },
+    {
+      "id": -2027010,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-06-05T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IK Sirius FK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-06-05",
+        "end": "2027-06-06"
+      }
+    },
+    {
+      "id": -2027011,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-03T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IFK Norrköping",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-03",
+        "end": "2027-07-04"
+      }
+    },
+    {
+      "id": -2027012,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-10T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Örgryte IS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-10",
+        "end": "2027-07-11"
+      }
+    },
+    {
+      "id": -2027013,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-17T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Västerås SK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-17",
+        "end": "2027-07-18"
+      }
+    },
+    {
+      "id": -2027014,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-24T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "AIK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-24",
+        "end": "2027-07-25"
+      }
+    },
+    {
+      "id": -2027015,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-31T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "GAIS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-31",
+        "end": "2027-08-01"
+      }
+    },
+    {
+      "id": -2027016,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-07T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Västerås SK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-07",
+        "end": "2027-08-08"
+      }
+    },
+    {
+      "id": -2027017,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-14T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Falkenbergs FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-14",
+        "end": "2027-08-15"
+      }
+    },
+    {
+      "id": -2027018,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-21T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IFK Göteborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-21",
+        "end": "2027-08-22"
+      }
+    },
+    {
+      "id": -2027019,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-28T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "AIK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-28",
+        "end": "2027-08-29"
+      }
+    },
+    {
+      "id": -2027020,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-09-04T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IFK Norrköping",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-09-04",
+        "end": "2027-09-05"
+      }
+    },
+    {
+      "id": -2027021,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-09-11T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IF Elfsborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-09-11",
+        "end": "2027-09-12"
+      }
+    },
+    {
+      "id": -2027022,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-09-18T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Mjällby AIF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-09-18",
+        "end": "2027-09-19"
+      }
+    },
+    {
+      "id": -2027023,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-09T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "GAIS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-09",
+        "end": "2027-10-10"
+      }
+    },
+    {
+      "id": -2027024,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-16T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Kalmar FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-16",
+        "end": "2027-10-17"
+      }
+    },
+    {
+      "id": -2027025,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-20T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IK Sirius FK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-20",
+        "end": "2027-10-21"
+      }
+    },
+    {
+      "id": -2027026,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-23T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Malmö FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-23",
+        "end": "2027-10-24"
+      }
+    },
+    {
+      "id": -2027027,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-30T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Örgryte IS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-30",
+        "end": "2027-10-31"
+      }
+    },
+    {
+      "id": -2027028,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-11-06T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Djurgården",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-11-06",
+        "end": "2027-11-07"
+      }
+    },
+    {
+      "id": -2027029,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-11-20T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Hammarby",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-11-20",
+        "end": "2027-11-21"
+      }
+    },
+    {
+      "id": -2027030,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-11-28T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IF Brommapojkarna",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-11-28",
+        "end": "2027-11-28"
+      }
     }
   ],
   "recent": [
@@ -1801,6 +2182,396 @@
       "scoreHome": 1,
       "scoreAway": 0,
       "venue": "3Arena "
+    },
+    {
+      "id": -2027001,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-03T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Mjällby AIF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-03",
+        "end": "2027-04-04"
+      }
+    },
+    {
+      "id": -2027002,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-10T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IF Elfsborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-10",
+        "end": "2027-04-11"
+      }
+    },
+    {
+      "id": -2027003,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-17T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IFK Göteborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-17",
+        "end": "2027-04-18"
+      }
+    },
+    {
+      "id": -2027004,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-04-24T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IF Brommapojkarna",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-04-24",
+        "end": "2027-04-25"
+      }
+    },
+    {
+      "id": -2027005,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-01T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Hammarby",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-01",
+        "end": "2027-05-02"
+      }
+    },
+    {
+      "id": -2027006,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-08T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Djurgården",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-08",
+        "end": "2027-05-09"
+      }
+    },
+    {
+      "id": -2027007,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-15T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Kalmar FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-15",
+        "end": "2027-05-16"
+      }
+    },
+    {
+      "id": -2027008,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-22T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Falkenbergs FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-22",
+        "end": "2027-05-23"
+      }
+    },
+    {
+      "id": -2027009,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-05-29T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Malmö FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-05-29",
+        "end": "2027-05-30"
+      }
+    },
+    {
+      "id": -2027010,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-06-05T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IK Sirius FK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-06-05",
+        "end": "2027-06-06"
+      }
+    },
+    {
+      "id": -2027011,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-03T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IFK Norrköping",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-03",
+        "end": "2027-07-04"
+      }
+    },
+    {
+      "id": -2027012,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-10T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Örgryte IS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-10",
+        "end": "2027-07-11"
+      }
+    },
+    {
+      "id": -2027013,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-17T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Västerås SK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-17",
+        "end": "2027-07-18"
+      }
+    },
+    {
+      "id": -2027014,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-24T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "AIK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-24",
+        "end": "2027-07-25"
+      }
+    },
+    {
+      "id": -2027015,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-07-31T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "GAIS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-07-31",
+        "end": "2027-08-01"
+      }
+    },
+    {
+      "id": -2027016,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-07T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Västerås SK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-07",
+        "end": "2027-08-08"
+      }
+    },
+    {
+      "id": -2027017,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-14T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Falkenbergs FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-14",
+        "end": "2027-08-15"
+      }
+    },
+    {
+      "id": -2027018,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-21T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "IFK Göteborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-21",
+        "end": "2027-08-22"
+      }
+    },
+    {
+      "id": -2027019,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-08-28T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "AIK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-08-28",
+        "end": "2027-08-29"
+      }
+    },
+    {
+      "id": -2027020,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-09-04T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IFK Norrköping",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-09-04",
+        "end": "2027-09-05"
+      }
+    },
+    {
+      "id": -2027021,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-09-11T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IF Elfsborg",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-09-11",
+        "end": "2027-09-12"
+      }
+    },
+    {
+      "id": -2027022,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-09-18T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Mjällby AIF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-09-18",
+        "end": "2027-09-19"
+      }
+    },
+    {
+      "id": -2027023,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-09T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "GAIS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-09",
+        "end": "2027-10-10"
+      }
+    },
+    {
+      "id": -2027024,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-16T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Kalmar FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-16",
+        "end": "2027-10-17"
+      }
+    },
+    {
+      "id": -2027025,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-20T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IK Sirius FK",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-20",
+        "end": "2027-10-21"
+      }
+    },
+    {
+      "id": -2027026,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-23T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Malmö FF",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-23",
+        "end": "2027-10-24"
+      }
+    },
+    {
+      "id": -2027027,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-10-30T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Örgryte IS",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-10-30",
+        "end": "2027-10-31"
+      }
+    },
+    {
+      "id": -2027028,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-11-06T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "Djurgården",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-11-06",
+        "end": "2027-11-07"
+      }
+    },
+    {
+      "id": -2027029,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-11-20T12:00:00.000Z",
+      "homeAway": "home",
+      "opponent": "Hammarby",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-11-20",
+        "end": "2027-11-21"
+      }
+    },
+    {
+      "id": -2027030,
+      "competition": "allsvenskan",
+      "season": "2027",
+      "date": "2027-11-28T12:00:00.000Z",
+      "homeAway": "away",
+      "opponent": "IF Brommapojkarna",
+      "status": "scheduled",
+      "dateWindow": {
+        "start": "2027-11-28",
+        "end": "2027-11-28"
+      }
     }
   ],
   "lastMatchDetail": {
