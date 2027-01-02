@@ -2245,6 +2245,18 @@ html[data-podcast-player] .update-banner {
   flex-wrap: wrap;
   gap: var(--s2);
 }
+.lt-date-toggle {
+  width: 34px;
+  justify-content: center;
+  padding: 0;
+  flex: 0 0 34px;
+}
+.lt-date-toggle svg {
+  transition: transform var(--dur-tap) ease;
+}
+.lt-date-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
 .lt-asof label {
   font-size: var(--t-label);
   font-weight: 700;

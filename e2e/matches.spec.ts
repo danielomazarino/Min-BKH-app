@@ -217,6 +217,11 @@ test("the table has Totalt/Hemma/Borta/Senaste 5/10, Efter speldag and Form", as
     .locator(".lt-modes .lt-pill")
     .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(pillTops).size).toBe(1);
+  const [lastModeRight, dateToggleLeft] = await Promise.all([
+    page.getByTestId("table-mode-10").evaluate((el) => el.getBoundingClientRect().right),
+    page.getByTestId("table-date-toggle").evaluate((el) => el.getBoundingClientRect().left),
+  ]);
+  expect(dateToggleLeft).toBeGreaterThanOrEqual(lastModeRight);
 
   // A small gap between the MS numbers and the form squares.
   const formPad = await page
@@ -263,6 +268,11 @@ test("the table has Totalt/Hemma/Borta/Senaste 5/10, Efter speldag and Form", as
   // restores the latest table and disables itself again.
   await page.getByTestId("table-mode-all").click();
   const asOf = page.getByTestId("table-asof");
+  await expect(page.getByTestId("table-date-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect(asOf).toHaveCount(0);
+  await page.getByTestId("table-date-toggle").click();
+  await expect(page.getByTestId("table-date-toggle")).toHaveAttribute("aria-expanded", "true");
+  await expect(asOf).toBeVisible();
   const min = await asOf.getAttribute("min");
   const max = await asOf.getAttribute("max");
   expect(min).toBeTruthy();
@@ -280,6 +290,8 @@ test("the table has Totalt/Hemma/Borta/Senaste 5/10, Efter speldag and Form", as
   await page.getByTestId("table-latest").click();
   await expect(asOf).toHaveValue(max!);
   await expect(cell("played")).toHaveText(String(expected.all.played));
+  await page.getByTestId("table-date-toggle").click();
+  await expect(asOf).toHaveCount(0);
 });
 
 test("a form badge opens the match — full sheet for Häcken, facts sheet otherwise", async ({ page }) => {

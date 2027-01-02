@@ -18,7 +18,7 @@
  * an old cached payload never renders an empty table.
  */
 import { useMemo, useState } from "react";
-import { History } from "lucide-react";
+import { ChevronDown, History } from "lucide-react";
 import type { LeagueMatch, LeagueTableRow, MatchDetail } from "../../pipeline/src/types";
 import { Sheet } from "./Sheet";
 import { fmtDateTime, fmtDay } from "./format";
@@ -60,6 +60,7 @@ export function LeagueTable({
   const [mode, setMode] = useState<TableMode>("all");
   // null means "latest" — the default, and what "Senaste" restores.
   const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const [dateFilterOpen, setDateFilterOpen] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<LeagueMatch | null>(null);
 
   const matches = leagueMatches ?? NO_MATCHES;
@@ -123,8 +124,21 @@ export function LeagueTable({
                   </button>
                 );
               })}
+              {bounds && played && (
+                <button
+                  type="button"
+                  className="lt-pill lt-date-toggle"
+                  aria-label={dateFilterOpen ? "Dölj datumval" : "Visa datumval"}
+                  aria-expanded={dateFilterOpen}
+                  aria-controls={dateFilterOpen ? "table-asof" : undefined}
+                  onClick={() => setDateFilterOpen((open) => !open)}
+                  data-testid="table-date-toggle"
+                >
+                  <ChevronDown aria-hidden width={16} height={16} />
+                </button>
+              )}
             </div>
-            {bounds && played && (
+            {bounds && played && dateFilterOpen && (
               <div className="lt-asof">
                 <label htmlFor="table-asof">Efter speldag</label>
                 <input
