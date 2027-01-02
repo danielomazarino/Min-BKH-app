@@ -27,8 +27,14 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ## E-032 · Next match no longer shows the last game; the 2027 schedule is in the app — DONE
 
-**Status: DONE — built, verified locally and deployed 2027-01-02** (see the
-deploy note below for the commit and served build).
+**Status: DONE — deployed and verified 2027-01-02.** App code commit `a9fdf8a`,
+data commit `05e9205` (on top of the 2027-01-02 nightly `4be071b`). CI run
+`53288005580` green (Chromium and WebKit); deploy run `53288005664` green.
+Served build `05e9205.0d58a54`; served `app.json` is byte-identical to the
+committed data (`6b26f136…`) and serves `nextMatch` Mjällby AIF – BK Häcken
+(away, 3–4 apr. 2027) with 30 upcoming fixtures; served JS and CSS are
+byte-identical to the local build (`34bf9c9b…` / `c59c639d…`). **Not yet
+confirmed on the iPhone** (AGENTS.md §12).
 
 ### What a supporter saw
 
