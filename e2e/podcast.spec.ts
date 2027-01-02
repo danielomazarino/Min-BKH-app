@@ -326,6 +326,15 @@ test.describe("Medelålders Häckenpodd", () => {
     await expect.poll(async () => (await audioState(page)).duration).toBeGreaterThan(80);
 
     const scan = async () => {
+      // axe samples the composited page. The player rises in with an 80ms
+      // fade; scanning mid-animation sees the text blended toward the page
+      // background (same lesson as the sheet backdrop in a11y.spec.ts), which
+      // in the light kit collapses contrast. Wait for animations to finish.
+      await page.waitForFunction(
+        () => document.getAnimations().every((a) => a.playState !== "running"),
+        undefined,
+        { timeout: 5000 },
+      );
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
       return results.violations
         .filter((v) => ["critical", "serious"].includes(v.impact ?? ""))

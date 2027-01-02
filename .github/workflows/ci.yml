@@ -86,7 +86,9 @@ jobs:
               for (const t of spec.tests ?? []) {
                 if (t.status !== "unexpected") continue;
                 const failed = (t.results ?? []).find((r) => r.status !== "passed" && r.status !== "skipped") ?? {};
-                const msg = clean((failed.errors?.[0]?.message ?? failed.status ?? "failed").split("\n")[0]).slice(0, 300);
+                // Keep the whole expect diff (violation lists, expected vs
+                // received), not only the first line.
+                const msg = clean(failed.errors?.[0]?.message ?? failed.status ?? "failed").slice(0, 900);
                 const where = clean(`${spec.file ?? suite.file ?? ""}:${spec.line ?? ""}`);
                 console.log(`::error title=${clean(t.projectName)} ${clean(spec.title)}::${where} — ${msg}`);
                 count += 1;
