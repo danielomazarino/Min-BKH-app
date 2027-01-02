@@ -27,8 +27,14 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ## E-031 · Medelålders Häckenpodd: one-tap latest episode, mini-player and seek slider — DONE
 
-**Status: DONE — built and verified locally 2027-01-01; not yet deployed.**
-Deployment and the iPhone check are still owed (AGENTS.md §12).
+**Status: DONE — deployed and verified 2027-01-02.** App code commits
+`c6ff9e7` (search clear, E-030), `7cd3931` (podcast feature), `15066f8` and
+`f5e2bd7` (WebKit fixes), plus `ee5675b` and `1f03fe8` (CI diagnostics and the
+axe animation wait). CI run `53282068747` green (Chromium and WebKit); deploy
+run `53282068777` green. Served build `1f03fe8.6206811`; served JS and CSS are
+byte-identical to the local build (`6fa0b47…` / `c59c639…`); served `app.json`
+is unchanged (`826d5ad9…`). **Not yet confirmed on the iPhone**: the device
+check is still owed (AGENTS.md §12).
 
 ### What a supporter saw
 
@@ -70,39 +76,68 @@ The Apple iTunes lookup Min Radio uses for external podcasts was blocked by
 CORS from the deployed origin in the same test, so the feed is the reliable
 source. The show publishes around 03:30–05:11 UTC, after the 03:30 nightly, so
 fetching it in the app keeps the latest episode fresh instead of up to a day
-late through the pipeline. The feed is cached 30 minutes per session; a failed
-fetch is not cached, so a later load retries.
+late through the pipeline. The feed is loaded lazily when the podcast row
+mounts (Hem) — no other page fetches it — and cached 30 minutes per session; a
+failed fetch is not cached, so a later load retries.
 
 ### Verification
 
 - `npm run lint`, `npm run typecheck`, `npm run build`: clean.
 - `npm test`: 777/777, including 15 new tests for the feed parser, duration
   parsing, clock/length formatting and saved-position storage.
-- `e2e/podcast.spec.ts` (Chromium): 8/8 — the row under the last result, one
-  tap starting playback and showing the player, pause/resume/±15 s/close
-  (including a tap on the bottom edge of play/pause, which the slider's
-  invisible hit overlay used to cover), the player surviving navigation,
-  slider tap + drag preview/commit + vertical cancel, keyboard Home/End/arrows,
+- `e2e/podcast.spec.ts`: 8/8 in Chromium and 8/8 in WebKit (three consecutive
+  WebKit runs) — the row under the last result, one tap starting playback and
+  showing the player, pause/resume/±15 s/close (including a tap on the bottom
+  edge of play/pause, which the slider's invisible hit overlay used to cover),
+  the player surviving navigation, slider tap + drag preview/commit + vertical
+  cancel, keyboard Home/End/arrows (End must stop at the end and stay there),
   resume after reload, feed failure hiding the row, and axe (no
   serious/critical) with the player open in both kits.
-- Full Chromium e2e: 251 passed, 3 skipped. One layout test failed first: Hem
-  now grows asynchronously when the podcast row arrives (77px with margin), and
-  the test's scroll-to-bottom raced that insertion. The test now re-scrolls
-  until `scrollHeight` is stable; podcast + layout re-ran 30/30.
+- Full Chromium e2e: 253 passed, 2 skipped (after all fixes). One layout test
+  failed first: Hem grows asynchronously when the podcast row arrives (77px
+  with margin), and the test's scroll-to-bottom raced that insertion. The test
+  now re-scrolls until `scrollHeight` is stable.
+- WebKit was made to run locally by supplying Playwright's missing older
+  system libraries (libicu74, libxml2, libevent, libavif16, libmanette and
+  their deps) from the Ubuntu 24.04 archive into the WebKit bundle's own
+  `sys/lib`. That found four real WebKit behaviours, all fixed:
+  1. Seeking to exactly the episode duration while playing fired
+     `seeking 90 → seeked 0.00 → pause → ended → play 0.00`, restarting the
+     episode from the beginning. `seekTo`/Media Session seek now pause first
+     when the target is the end.
+  2. After a vertical gesture that cancels the drag, WebKit still dispatched a
+     click to the pointer-captured slider, seeking to where the gesture
+     started. A cancelled gesture now suppresses the following click.
+  3. axe on Hem flagged `aria-prohibited-attr` on the loading skeleton
+     (`aria-label` on a plain `div`), caught when the scan lands while
+     `app.json` is still loading. All four loading skeletons now carry
+     `role="status"`.
+  4. The podcast feed was fetched on every page load, delaying first paint on
+     pages with no podcast UI (the News layout e2e timed out in WebKit). The
+     feed now loads lazily from the row.
+  WebKit specs run locally after the fixes: podcast 8/8, a11y 16/16, news 23
+  passed / 3 skipped, plus layout, brief, touch, squad, navigation,
+  former-players, pwa, offline, matches and sourceCounts all passing.
+- CI diagnostics: the E2E step now writes the Playwright JSON report and a
+  failure step turns each failed test into a check-run annotation (project,
+  title, file:line, expect diff) — the job log itself is not downloadable
+  without admin rights, and annotations are public. The podcast axe scan waits
+  for running animations before scanning (the light-kit scan once landed
+  mid-fade and reported a contrast failure that did not exist).
 - Measured in the rendered app at 390×844 and 1280×900: the player is 82×374
   at x=8 and the tab bar is 78×374 at x=8 (8px gap between them); on desktop
   both are 480 wide at x=400. `--podcast-player-h: 82px` matches the real
   height, so the layer padding and banner offset agree with the control.
-- Not verified: WebKit could not run locally (the host is missing Playwright's
-  system libraries: libicu74, libxml2, libevent, libavif16, libmanette), so
-  the first WebKit run is CI. Real playback of the real 50+ MB CloudFront MP3
-  on an iPhone, lock-screen controls and background audio need the device.
+- Not verified: real playback of the real 50+ MB CloudFront MP3 on an iPhone,
+  lock-screen controls and background audio need the device.
 
 ---
 
 ## E-030 · Search clear control is inline, not a floating header button — DONE
 
-**Status: DONE — built and verified locally 2027-01-01; not yet deployed.**
+**Status: DONE — deployed and verified 2027-01-02.** App code commit `c6ff9e7`;
+deploy run `53282068777` and CI run `53282068747` green. Served build
+`1f03fe8.6206811`; served CSS byte-identical to the local build.
 
 ### What a supporter saw
 
