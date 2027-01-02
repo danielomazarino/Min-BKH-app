@@ -59,7 +59,44 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: E2E + accessibility tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/report.json
+
+      # A failed run's job log needs admin rights to download, but check-run
+      # annotations are public. Turn each failed Playwright test into an
+      # ::error:: annotation so a red run names the failing test and its first
+      # error line in the Checks API instead of only "Process completed with
+      # exit code 1".
+      - name: Annotate failing e2e tests
+        if: failure()
+        run: |
+          node - <<'NODE'
+          const fs = require("fs");
+          const file = "test-results/report.json";
+          if (!fs.existsSync(file)) {
+            console.log("no Playwright JSON report at " + file);
+            process.exit(0);
+          }
+          const report = JSON.parse(fs.readFileSync(file, "utf8"));
+          const clean = (s) => String(s ?? "").replace(/[%\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+          let count = 0;
+          const visit = (suite) => {
+            for (const spec of suite.specs ?? []) {
+              for (const t of spec.tests ?? []) {
+                if (t.status !== "unexpected") continue;
+                const failed = (t.results ?? []).find((r) => r.status !== "passed" && r.status !== "skipped") ?? {};
+                const msg = clean((failed.errors?.[0]?.message ?? failed.status ?? "failed").split("\n")[0]).slice(0, 300);
+                const where = clean(`${spec.file ?? suite.file ?? ""}:${spec.line ?? ""}`);
+                console.log(`::error title=${clean(t.projectName)} ${clean(spec.title)}::${where} — ${msg}`);
+                count += 1;
+              }
+            }
+            for (const child of suite.suites ?? []) visit(child);
+          };
+          for (const s of report.suites ?? []) visit(s);
+          console.log(`Annotated ${count} failing e2e test(s).`);
+          NODE
 
       - uses: actions/upload-artifact@v4
         if: always()
