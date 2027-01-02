@@ -49,6 +49,31 @@ const RESUME_MIN_SECONDS = 5;
 const RESUME_END_GUARD_SECONDS = 10;
 const SAVE_EVERY_MS = 5000;
 
+/**
+ * Seek the media element, pausing first when the target is the very end.
+ *
+ * Measured in WebKit (the WebKit e2e project): a seek to exactly `duration`
+ * on a PLAYING element fires `seeking 90 → seeked 0.00 → pause → ended →
+ * play 0.00`, i.e. the episode visibly restarts from the beginning instead of
+ * finishing. Pausing first makes the same seek land at the end and fire
+ * `ended` cleanly. Chromium is unaffected either way.
+ */
+function applyMediaSeek(audio: HTMLAudioElement, target: number) {
+  const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+  if (d > 0 && target >= d) {
+    try {
+      audio.pause();
+    } catch {
+      /* ignore */
+    }
+  }
+  try {
+    audio.currentTime = target;
+  } catch {
+    /* metadata not ready yet */
+  }
+}
+
 type PlayerStatus = "idle" | "playing" | "paused" | "ended" | "error";
 
 interface PodcastContextValue {
@@ -224,11 +249,7 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
     const seekBy = (delta: number) => {
       const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : durationRef.current;
       const target = Math.max(0, Math.min(d || 0, (audio.currentTime || 0) + delta));
-      try {
-        audio.currentTime = target;
-      } catch {
-        /* not ready */
-      }
+      applyMediaSeek(audio, target);
       setCurrentTime(target);
     };
     safeHandler("play", () => {
@@ -301,11 +322,7 @@ export function PodcastProvider({ children }: { children: ReactNode }) {
     if (!audio) return;
     const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : durationRef.current;
     const target = Math.max(0, Math.min(d || 0, seconds));
-    try {
-      audio.currentTime = target;
-    } catch {
-      /* metadata not ready yet */
-    }
+    applyMediaSeek(audio, target);
     setCurrentTime(target);
   }, []);
 

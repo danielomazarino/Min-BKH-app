@@ -99,7 +99,7 @@ function audio(page: Page) {
 async function audioState(page: Page) {
   return audio(page).evaluate((el) => {
     const a = el as HTMLAudioElement;
-    return { paused: a.paused, currentTime: a.currentTime, duration: a.duration };
+    return { paused: a.paused, ended: a.ended, currentTime: a.currentTime, duration: a.duration };
   });
 }
 
@@ -263,9 +263,15 @@ test.describe("Medelålders Häckenpodd", () => {
     const slider = page.getByTestId("podcast-slider");
     await slider.focus();
 
+    // End seeks to the end and STOPS there. WebKit used to seek to 90 while
+    // playing and then restart from 0.00 (seeked 0.00 → pause → ended → play),
+    // which this pins: after End the position must stay at the end.
     await page.keyboard.press("End");
     await expect.poll(async () => (await audioState(page)).currentTime).toBeGreaterThan(85);
+    await expect.poll(async () => (await audioState(page)).paused).toBe(true);
     await expect(page.getByTestId("podcast-time-current")).toHaveText("1:30");
+    await page.waitForTimeout(400);
+    expect((await audioState(page)).currentTime).toBeGreaterThan(85);
 
     await page.keyboard.press("Home");
     await expect.poll(async () => (await audioState(page)).currentTime).toBeLessThan(1);

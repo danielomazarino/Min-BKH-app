@@ -55,6 +55,11 @@ export function installPodcastSeekPointerHandlers(bar: HTMLElement, opts: Podcas
 
   const restore = (pointerId?: number) => {
     if (activePointerId == null) return;
+    // A cancelled gesture can still be followed by a click in some engines:
+    // WebKit dispatches it to the pointer-captured slider even when the
+    // pointer was released outside (measured in the WebKit e2e project). The
+    // click must not seek to where the cancelled gesture started.
+    suppressClickUntil = Date.now() + 400;
     clear(pointerId);
     onRestore();
   };
