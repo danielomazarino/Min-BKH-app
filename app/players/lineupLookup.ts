@@ -36,10 +36,14 @@ export type LineupOutcome =
 
 export async function fetchLineupOnDemand(
   matchId: number,
+  season?: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<LineupOutcome> {
+  // The lineup query is scoped by season; a fixture from a later season must
+  // ask for that season (defaults to the current one).
+  const seasonStart = Number(season) || SEASON_START;
   const query = `{
-  lineups(configLeagueName: "${LEAGUE}", configSeasonStartYear: ${SEASON_START}, id: ${matchId}) {
+  lineups(configLeagueName: "${LEAGUE}", configSeasonStartYear: ${seasonStart}, id: ${matchId}) {
     ... on Lineups {
       homeTeam { abbrv formation starting { givenName surName position shirtNumber } substitutes { givenName surName } }
       visitingTeam { abbrv formation starting { givenName surName position shirtNumber } substitutes { givenName surName } }

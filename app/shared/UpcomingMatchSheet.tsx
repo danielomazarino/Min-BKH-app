@@ -22,7 +22,7 @@
 import type { MatchRef } from "../../pipeline/src/types";
 import { Sheet } from "./Sheet";
 import { LineupSection } from "./MatchSheet";
-import { competitionLabel, fmtDateTime, matchTeams } from "./format";
+import { competitionLabel, fmtDateWindow, fmtDateTime, matchTeams } from "./format";
 
 export function UpcomingMatchSheet({
   match,
@@ -54,13 +54,27 @@ export function UpcomingMatchSheet({
             </span>
           </div>
           <p className="small dim" style={{ margin: 0 }} data-testid="fixture-meta">
-            {competitionLabel(match.competition)} · {fmtDateTime(match.date)}
+            {competitionLabel(match.competition)} ·{" "}
+            {match.dateWindow
+              ? `${fmtDateWindow(match.dateWindow)} · tid ej fastställd`
+              : fmtDateTime(match.date)}
             {match.venue ? ` · ${match.venue.trim()}` : ""}
           </p>
         </div>
 
         {/* ---- 2. the eleven, on demand ---- */}
-        <LineupSection matchId={match.id} />
+        {match.dateWindow ? (
+          // A round-window fixture (published schedule, no SportoMedia id
+          // yet): there is nothing to look up — say so instead of querying.
+          <div>
+            <div className="mod-label">Uppställning</div>
+            <p className="small dim" style={{ margin: "4px 0 0" }} data-testid="lineup-not-published">
+              Startelva ej tillgänglig — speldag och tid är inte fastställda än.
+            </p>
+          </div>
+        ) : (
+          <LineupSection matchId={match.id} season={match.season} />
+        )}
       </div>
     </Sheet>
   );

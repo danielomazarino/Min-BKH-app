@@ -56,6 +56,37 @@ export function fmtDateTime(iso: string): string {
   return `${dt.format(d)} ${timeOnly.format(d)}`;
 }
 
+/** Parse a date-only ISO string (YYYY-MM-DD) as a LOCAL date: `new Date("2027-04-03")`
+ *  is UTC midnight and lands on 2 April west of UTC. */
+function parseDay(iso: string): Date | null {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * A round's date window when the exact kickoff is not fixed yet:
+ * "3–4 apr." / "31 juli–1 aug." / "28 nov." — never a clock time, because
+ * none has been set (see MatchRef.dateWindow).
+ */
+export function fmtDateWindow(w: { start: string; end: string }): string {
+  const a = parseDay(w.start);
+  const b = parseDay(w.end);
+  if (!a || !b) return w.start === w.end ? w.start : `${w.start}–${w.end}`;
+  if (w.start === w.end) return dOnly.format(a);
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
+    return `${a.getDate()}–${dOnly.format(b)}`;
+  }
+  return `${dOnly.format(a)}–${dOnly.format(b)}`;
+}
+
+/** When a match is played: the round window when the kickoff is not fixed yet,
+ *  otherwise date + time. */
+export function fmtMatchWhen(m: { date: string; dateWindow?: { start: string; end: string } }): string {
+  return m.dateWindow ? fmtDateWindow(m.dateWindow) : fmtDateTime(m.date);
+}
+
 /** "3 min sedan" / "5 h sedan" / "22 sep." */
 export function fmtWhen(iso: string, now = Date.now()): string {
   const d = parse(iso);

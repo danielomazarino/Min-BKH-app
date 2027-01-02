@@ -25,6 +25,101 @@ Status keys: `OPEN` · `IN PROGRESS` · `DONE` · `BLOCKED` · `NEEDS DECISION`
 
 ---
 
+## E-032 · Next match no longer shows the last game; the 2027 schedule is in the app — DONE
+
+**Status: DONE — built, verified locally and deployed 2027-01-02** (see the
+deploy note below for the commit and served build).
+
+### What a supporter saw
+
+The next-match card on Hem and Matcher showed the LAST match of 2026 —
+Djurgårdens IF – Häcken, 29 Nov, 1–0 — the same game as the result right
+below it. The Kommande list contained that one finished match, and the
+published 2027 schedule was nowhere in the app.
+
+### Why the card showed the last game
+
+`mergeAppData` carried `nextMatch` and `upcoming` over from the previous
+`app.json` whenever the new run had none (`next.nextMatch ?? prev.nextMatch`).
+Every other field being empty means "the fetch failed", so that fallback is
+right for them — but for `nextMatch`/`upcoming`, empty is also the LEGITIMATE
+state when the season is over. The 29 Nov match was the last fixture of 2026;
+the first run after it had `nextMatch: null`, and the merge resurrected the
+previous run's "scheduled" copy of that same match. It was served as both
+`nextMatch` and `lastResult` in every data commit from 2026-12-22 through
+2027-01-02.
+
+### Fix
+
+- **Merge (pipeline/src/appMerge.ts)**: when a run produced fresh football
+  data (a last result, recent matches or a next match), its `nextMatch` and
+  `upcoming` are authoritative — including when they are `null`/empty. Only a
+  run with NO football data falls back to the previous values, and even then a
+  match already recorded as finished is dropped.
+- **Kommande is the whole remaining schedule**: `pickNextAndLast` no longer
+  caps `upcoming` at 10; the list is the rest of the season (30 fixtures for
+  2027).
+- **Next season's fixtures (pipeline/src/seasonSchedule.ts)**: when the
+  current season has no upcoming match, the pipeline asks SportoMedia for the
+  next season first. SportoMedia has the 2027 season record
+  (`allsvenskan-2027`) but no matches or standings yet
+  (`matchesForTeam(2027) = []`, `matchesForLeague(2027) = []`, measured
+  2027-01-02), so it falls back to the official published schedule: the
+  allsvenskan.se post "Spelordningen klar för Allsvenskan 2027" (published
+  2026-12-22), read through the site's WordPress REST API (one request,
+  robots.txt allows it). The parser takes each round's date range and
+  BK Häcken's fixture from it — 30 fixtures, verified against the live post.
+  When SportoMedia later publishes 2027 fixtures with real ids and kickoff
+  times, they take precedence automatically and the fallback is not used.
+- **Round dates, never invented kickoff times**: the schedule gives each round
+  a weekend range ("3–4 april", "31 juli–1 augusti", "28 november"), not a
+  kickoff time. Provisional fixtures carry `dateWindow { start, end }` (ISO
+  dates) and a negative deterministic id (`-(year * 1000 + round)`, never a
+  SportoMedia id). `date` is the window start at midday UTC so the calendar
+  day is the same in every Swedish timezone.
+- **App**: the next-match banner shows the window ("3–4 apr.") and counts
+  days to it — no clock time, no match-day claim until the date is fixed.
+  Kommande rows show the same window. The upcoming-match sheet says
+  "3–4 apr. · tid ej fastställd" and, because a provisional fixture has no
+  SportoMedia id, shows "Startelva ej tillgänglig — speldag och tid är inte
+  fastställda än" instead of querying lineups. `LineupSection` now passes the
+  match's season to the lineup query, so 2027 fixtures use 2027 when real ones
+  arrive.
+- The Data & källor sheet describes the new source (`allsvenskan-schedule`).
+
+### The update routine — checked 2027-01-02
+
+The nightly data routine itself is healthy; its SCHEDULE is late, not broken.
+`data-update.yml` asks for 03:30 UTC, but GitHub ran the scheduled job at
+11:41, 11:27, 11:08, 11:29 and 12:12 UTC on 28 Dec–1 Jan and 10:43 UTC on
+2 Jan — a 7–8.7 hour delay from GitHub's scheduler (a known behaviour for
+scheduled workflows, outside our control). Every run completed successfully,
+committed its data, dispatched `deploy.yml` pinned to that data commit, and
+the guard verified the served `app.json` bytes. So data updates once a day,
+around late morning UTC, not at 03:30.
+
+### Verification
+
+- `npm test`: 797/797 (20 new tests: schedule parsing incl. cross-month and
+  single-day rounds, post selection, provisional ids, the merge cases, the
+  date-window formatter).
+- `npm run lint`, `npm run typecheck`, `npm run build`,
+  `npm run pipeline:validate`: clean.
+- Regenerated data locally with the fixed pipeline on top of the 2027-01-02
+  nightly: `nextMatch` is Mjällby AIF – BK Häcken (away, 3–4 apr. 2027),
+  `lastResult` is the finished 29 Nov game, `upcoming` has all 30 fixtures,
+  `seasonMatches` 63, table/leagueMatches/news/squad unchanged in count.
+- e2e (Chromium 73 passed / 2 skipped, WebKit 51 passed / 2 skipped) across
+  brief, matches, a11y and layout; the Matcher banner test now checks the
+  round window and "tid ej fastställd" and that no clock time is shown.
+- Rendered check at 390×844: banner "Om 91 dagar · 3–4 apr. · Allsvenskan ·
+  Mjällby AIF – Häcken"; Kommande lists 30 rows from 3–4 apr. to 28 nov.;
+  the upcoming sheet shows "Allsvenskan · 3–4 apr. · tid ej fastställd" and
+  the provisional lineup note.
+- Not verified on the device yet (iPhone check owed, AGENTS.md §12).
+
+---
+
 ## E-031 · Medelålders Häckenpodd: one-tap latest episode, mini-player and seek slider — DONE
 
 **Status: DONE — deployed and verified 2027-01-02.** App code commits

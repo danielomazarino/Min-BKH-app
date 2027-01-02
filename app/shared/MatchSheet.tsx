@@ -101,7 +101,7 @@ export function MatchSheet({ detail, onClose }: { detail: MatchDetail; onClose: 
         )}
 
         {/* ---- 4. the starting eleven, ON DEMAND ---- */}
-        <LineupSection matchId={detail.id} />
+        <LineupSection matchId={detail.id} season={detail.season} />
 
         {/* ---- 5. real statistics, or an honest gap ---- */}
         <div>
@@ -176,17 +176,17 @@ function TimelineRow({ item }: { item: TlItem }) {
  * sheet) and upcoming ones (the upcoming-match sheet), which have no
  * MatchDetail yet but do have an id.
  */
-export function LineupSection({ matchId }: { matchId: number }) {
+export function LineupSection({ matchId, season }: { matchId: number; season?: string }) {
   const [state, setState] = useState<
     { phase: "loading" } | { phase: "done"; outcome: LineupOutcome }
   >({ phase: "loading" });
-  const requestRef = useRef<{ matchId: number; promise: Promise<LineupOutcome> } | null>(null);
+  const requestRef = useRef<{ matchId: number; season?: string; promise: Promise<LineupOutcome> } | null>(null);
 
   useEffect(() => {
     let active = true;
     setState({ phase: "loading" });
-    if (requestRef.current?.matchId !== matchId) {
-      requestRef.current = { matchId, promise: fetchLineupOnDemand(matchId) };
+    if (requestRef.current?.matchId !== matchId || requestRef.current?.season !== season) {
+      requestRef.current = { matchId, season, promise: fetchLineupOnDemand(matchId, season) };
     }
     void requestRef.current.promise.then((outcome) => {
       if (active) setState({ phase: "done", outcome });
@@ -194,7 +194,7 @@ export function LineupSection({ matchId }: { matchId: number }) {
     return () => {
       active = false;
     };
-  }, [matchId]);
+  }, [matchId, season]);
 
   if (state.phase === "loading") {
     return (

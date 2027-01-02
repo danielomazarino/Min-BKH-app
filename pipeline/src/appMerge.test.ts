@@ -249,4 +249,84 @@ describe("mergeAppData", () => {
     expect(merged.leagueMatches).toHaveLength(1);
     expect(merged.leagueMatches![0].id).toBe(2);
   });
+
+  // nextMatch/upcoming (2027-01-02): empty is a LEGITIMATE state when the
+  // season is over, not a failed fetch. `next.nextMatch ?? prev.nextMatch`
+  // resurrected the final match as "next" for a month (29 Nov Djurgården was
+  // served as both nextMatch and lastResult). A run with fresh football data
+  // is authoritative — including when it has no upcoming match.
+  const match = (id: number, status: "scheduled" | "finished", date = "2026-11-29T14:00:00.000Z") =>
+    ({ id, competition: "allsvenskan", season: "2026", date, homeAway: "away", opponent: "Djurgårdens IF", status }) as never;
+
+  it("a finished season does NOT keep the last match as nextMatch", () => {
+    const prev = base();
+    prev.nextMatch = match(6530061, "scheduled");
+    prev.upcoming = [match(6530061, "scheduled")];
+    prev.lastResult = match(6530061, "finished");
+    prev.seasonMatches = [match(6530061, "finished")];
+    prev.recent = [match(6530061, "finished")];
+
+    const next = base();
+    next.nextMatch = null;
+    next.upcoming = [];
+    next.lastResult = match(6530061, "finished");
+    next.seasonMatches = [match(6530061, "finished")];
+    next.recent = [match(6530061, "finished")];
+
+    const merged = mergeAppData(prev, next);
+    expect(merged.nextMatch).toBeNull();
+    expect(merged.upcoming).toEqual([]);
+    expect(merged.lastResult?.id).toBe(6530061);
+  });
+
+  it("fresh next-season fixtures replace an empty previous upcoming", () => {
+    const prev = base();
+    prev.nextMatch = null;
+    prev.upcoming = [];
+    prev.lastResult = match(6530061, "finished");
+
+    const nextSeason = {
+      id: -2027001,
+      competition: "allsvenskan",
+      season: "2027",
+      date: "2027-04-03T12:00:00.000Z",
+      homeAway: "away",
+      opponent: "Mjällby AIF",
+      status: "scheduled",
+      dateWindow: { start: "2027-04-03", end: "2027-04-04" },
+    } as never;
+    const next = base();
+    next.nextMatch = nextSeason;
+    next.upcoming = [nextSeason];
+    next.lastResult = match(6530061, "finished");
+
+    const merged = mergeAppData(prev, next);
+    expect(merged.nextMatch?.id).toBe(-2027001);
+    expect(merged.upcoming).toHaveLength(1);
+    expect(merged.upcoming[0].dateWindow).toEqual({ start: "2027-04-03", end: "2027-04-04" });
+  });
+
+  it("a failed run keeps the previous upcoming match", () => {
+    const prev = base();
+    const future = match(7000001, "scheduled", "2027-04-03T12:00:00.000Z");
+    prev.nextMatch = future;
+    prev.upcoming = [future];
+    prev.lastResult = match(6530061, "finished");
+
+    const merged = mergeAppData(prev, base());
+    expect(merged.nextMatch?.id).toBe(7000001);
+    expect(merged.upcoming.map((m) => m.id)).toEqual([7000001]);
+  });
+
+  it("a failed run does not resurrect a finished match as next", () => {
+    const prev = base();
+    prev.nextMatch = match(6530061, "scheduled");
+    prev.upcoming = [match(6530061, "scheduled")];
+    prev.lastResult = match(6530061, "finished");
+    prev.seasonMatches = [match(6530061, "finished")];
+
+    const merged = mergeAppData(prev, base());
+    expect(merged.nextMatch).toBeNull();
+    expect(merged.upcoming).toEqual([]);
+  });
 });

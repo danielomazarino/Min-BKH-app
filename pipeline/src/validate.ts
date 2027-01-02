@@ -13,6 +13,7 @@ const MatchRef = z.object({
   scoreHome: z.number().optional(),
   scoreAway: z.number().optional(),
   venue: z.string().optional(),
+  dateWindow: z.object({ start: z.string(), end: z.string() }).optional(),
 });
 
 const PlayerWarning = z.object({

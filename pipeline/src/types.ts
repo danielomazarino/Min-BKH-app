@@ -174,6 +174,16 @@ export interface MatchRef {
   scoreHome?: number;
   scoreAway?: number;
   venue?: string;
+  /**
+   * Round date window when the exact kickoff is not fixed yet.
+   *
+   * The published Allsvenskan schedule gives each round a weekend range
+   * ("3–4 april") before SvFF fixes the exact day and time. `date` then
+   * carries the window start (midday UTC so the calendar day is the same in
+   * every Swedish timezone) and the UI shows the range instead of inventing
+   * a kickoff time. Absent once a real fixture date exists.
+   */
+  dateWindow?: { start: string; end: string };
 }
 
 export interface PlayerMatchStat {

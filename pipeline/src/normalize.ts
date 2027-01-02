@@ -53,7 +53,10 @@ export function pickNextAndLast(matches: MatchRef[]): { next: MatchRef | null; l
   const finished = sortMatches(matches.filter((m) => m.status === "finished" && m.date <= now));
   const next = upcoming[0] ?? null;
   const last = finished[finished.length - 1] ?? null;
-  return { next, last, upcoming: upcoming.slice(0, 10), recent: finished.slice(-10).reverse() };
+  // All upcoming matches, not a 10-match window: the Kommande list is the
+  // season's remaining schedule (30 rounds at the start of a season, and the
+  // whole published 2027 schedule before it).
+  return { next, last, upcoming, recent: finished.slice(-10).reverse() };
 }
 
 export interface StandingRow {

@@ -48,7 +48,7 @@ describe("LineupSection", () => {
     });
 
     expect(fetchLineupOnDemand).toHaveBeenCalledTimes(1);
-    expect(fetchLineupOnDemand).toHaveBeenCalledWith(6530023);
+    expect(fetchLineupOnDemand).toHaveBeenCalledWith(6530023, undefined);
     expect(container.textContent).toContain("Test Player");
     expect(container.textContent).toContain("Bortalag: Startelva ej tillgänglig");
     expect(container.querySelector("button")).toBeNull();
@@ -62,7 +62,7 @@ describe("LineupSection", () => {
     });
 
     expect(fetchLineupOnDemand).toHaveBeenCalledTimes(1);
-    expect(fetchLineupOnDemand).toHaveBeenCalledWith(6530023);
+    expect(fetchLineupOnDemand).toHaveBeenCalledWith(6530023, undefined);
     expect(container.textContent).toContain("Startelva ej tillgänglig");
   });
 

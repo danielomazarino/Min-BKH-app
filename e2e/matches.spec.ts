@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const appData = JSON.parse(readFileSync("public/data/app.json", "utf8"));
 
-test("Matcher opens the shared next-match card with kickoff time", async ({ page }) => {
+test("Matcher opens the shared next-match card with its date", async ({ page }) => {
   await page.goto("/#/matcher");
   await expect(page.getByTestId("matches-page")).toBeAttached({ timeout: 20_000 });
 
@@ -12,6 +12,31 @@ test("Matcher opens the shared next-match card with kickoff time", async ({ page
 
   const banner = page.getByTestId("next-match");
   await expect(banner).toBeVisible();
+
+  if (match.dateWindow) {
+    // Round window from the published schedule: the card shows the window
+    // ("3–4 apr.") and never invents a kickoff time.
+    const dOnly = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short" });
+    const a = new Date(`${match.dateWindow.start}T12:00:00`);
+    const b = new Date(`${match.dateWindow.end}T12:00:00`);
+    const expected =
+      match.dateWindow.start === match.dateWindow.end
+        ? dOnly.format(a)
+        : a.getMonth() === b.getMonth()
+          ? `${a.getDate()}–${dOnly.format(b)}`
+          : `${dOnly.format(a)}–${dOnly.format(b)}`;
+    await expect(banner.locator(".strip-when > span")).toContainText(expected);
+    await expect(banner).not.toContainText(/\d{2}:\d{2}/);
+
+    await banner.click();
+    await expect(page.getByTestId("upcoming-sheet")).toBeVisible();
+    await expect(page.getByTestId("fixture-meta")).toContainText(expected);
+    await expect(page.getByTestId("fixture-meta")).toContainText("tid ej fastställd");
+    // A provisional fixture has no SportoMedia id yet: no lineup lookup.
+    await expect(page.getByTestId("lineup-not-published")).toBeVisible();
+    return;
+  }
+
   const expectedTime = await page.evaluate(
     (date: string) => new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit" }).format(new Date(date)),
     match.date,

@@ -125,9 +125,9 @@ const STANDINGS_QUERY = `{
   }
 }`;
 
-function matchesQuery(from: string, to: string): string {
+function matchesQuery(from: string, to: string, season: number = CURRENT_SEASON): string {
   return `{
-  matchesForTeam(abbrv: "${BKH_ABBRV}", configSeasonStartYear: ${CURRENT_SEASON}, startDate: "${from}", endDate: "${to}") {
+  matchesForTeam(abbrv: "${BKH_ABBRV}", configSeasonStartYear: ${season}, startDate: "${from}", endDate: "${to}") {
     matches {
       id startDate homeTeamName visitingTeamName homeTeamScore visitingTeamScore
       status round arenaName homeTeamAbbrv visitingTeamAbbrv
@@ -192,8 +192,12 @@ export async function fetchStandingsSm(): Promise<{ rows: SmStandingsRow[] | nul
   return { rows, status };
 }
 
-export async function fetchMatchesSm(from: string, to: string): Promise<{ matches: SmMatch[] | null; status: SportoMediaStatus }> {
-  const { data, status } = await gql<{ matchesForTeam: { matches: SmMatch[] } }>(matchesQuery(from, to));
+export async function fetchMatchesSm(
+  from: string,
+  to: string,
+  season: number = CURRENT_SEASON,
+): Promise<{ matches: SmMatch[] | null; status: SportoMediaStatus }> {
+  const { data, status } = await gql<{ matchesForTeam: { matches: SmMatch[] } }>(matchesQuery(from, to, season));
   return { matches: data?.matchesForTeam?.matches ?? null, status };
 }
 

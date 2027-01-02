@@ -106,12 +106,43 @@ export function mergeAppData(prev: AppData, next: AppData): AppData {
     // Logged by the caller; surfaced here as a return value so this module
     // stays pure and testable.
   }
+  // nextMatch/upcoming are DIFFERENT from the other last-known-good fields.
+  //
+  // Every other field being empty means "the fetch failed" — so falling back
+  // to yesterday's value is right. For nextMatch/upcoming, empty is also the
+  // LEGITIMATE state when the season is over: the last match has been played
+  // and the next one is not known yet. `?? prev` then resurrected the final
+  // match as "next" forever (measured 2027-01-02: the 29 Nov Djurgården match
+  // was served as both nextMatch and lastResult for a month).
+  //
+  // So: when the run produced fresh football data, its nextMatch and upcoming
+  // are authoritative — including when they are null/empty. Only a run that
+  // failed to retrieve any football data falls back to the previous values,
+  // and even then a match that is already finished is dropped.
+  const freshFootball = nextHasFootballData(next);
+  const finishedIds = new Set<number>();
+  for (const m of [
+    ...(prev.seasonMatches ?? []),
+    ...(next.seasonMatches ?? []),
+    ...(prev.recent ?? []),
+    ...(next.recent ?? []),
+    prev.lastResult,
+    next.lastResult,
+  ]) {
+    if (m && m.status === "finished") finishedIds.add(m.id);
+  }
+  const upcomingNext = freshFootball ? next.upcoming : next.upcoming.length ? next.upcoming : prev.upcoming;
+  const upcoming = upcomingNext.filter((m) => !finishedIds.has(m.id));
+  const nextMatch = freshFootball
+    ? next.nextMatch
+    : next.nextMatch ?? (prev.nextMatch && !finishedIds.has(prev.nextMatch.id) ? prev.nextMatch : null);
+
   return {
     freshness: next.freshness,
     footballSource: next.footballSource ?? prev.footballSource,
-    nextMatch: next.nextMatch ?? prev.nextMatch,
+    nextMatch,
     lastResult: next.lastResult ?? prev.lastResult,
-    upcoming: next.upcoming.length ? next.upcoming : prev.upcoming,
+    upcoming,
     recent: next.recent.length ? next.recent : prev.recent,
     // Full season fixture list (team-sheet head-to-head). Same last-known-good
     // rule as recent/upcoming: an empty fetch must not erase the season.

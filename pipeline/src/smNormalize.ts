@@ -57,7 +57,7 @@ export function smStatusToMatchStatus(status: string): MatchRef["status"] {
   }
 }
 
-export function normalizeSmMatch(m: SmMatch): MatchRef {
+export function normalizeSmMatch(m: SmMatch, season: string = "2026"): MatchRef {
   assertMatchBelongsToHäcken(m.homeTeamAbbrv, m.visitingTeamAbbrv);
   const homeAway: MatchRef["homeAway"] = m.homeTeamAbbrv === BKH_ABBRV ? "home" : "away";
   const opponent = homeAway === "home" ? m.visitingTeamName : m.homeTeamName;
@@ -66,7 +66,7 @@ export function normalizeSmMatch(m: SmMatch): MatchRef {
   return {
     id: m.id,
     competition: "allsvenskan",
-    season: "2026",
+    season,
     date: m.startDate,
     homeAway,
     opponent,

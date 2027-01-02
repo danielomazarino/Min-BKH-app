@@ -31,6 +31,7 @@ import {
   type GeminiArticleInput,
 } from "./gemini";
 import { pickNextAndLast } from "./normalize";
+import { fetchPublishedSchedule } from "./seasonSchedule";
 import { normalizeSearch } from "./search";
 import {
   BKH_ABBRV,
@@ -328,9 +329,38 @@ async function collectCurrentFootballData(): Promise<FootballData> {
     .map(normalizeSmLeagueMatch)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 
-  const matches = fx.matches.map(normalizeSmMatch);
+  let matches = fx.matches.map((m) => normalizeSmMatch(m));
   const table = normalizeSmStandings(st.rows);
-  const { last, upcoming } = pickNextAndLast(matches);
+  let { last, upcoming } = pickNextAndLast(matches);
+
+  // Season over (no upcoming fixtures left in the current season): look at
+  // NEXT season so the next-match card never goes stale. SportoMedia first;
+  // until it publishes the fixtures, the official published schedule
+  // (allsvenskan.se) is the source — with round date windows, no kickoff
+  // times. See seasonSchedule.ts.
+  if (upcoming.length === 0) {
+    const nextSeason = CURRENT_SEASON + 1;
+    const nextFx = await fetchMatchesSm(`${nextSeason}-01-01`, `${nextSeason}-12-31`, nextSeason);
+    let nextSeasonMatches: MatchRef[] = [];
+    if (nextFx.status.ok && nextFx.matches && nextFx.matches.length > 0) {
+      nextSeasonMatches = nextFx.matches.map((m) => normalizeSmMatch(m, String(nextSeason)));
+      console.log(`Next season ${nextSeason}: ${nextSeasonMatches.length} fixtures from SportoMedia`);
+    } else {
+      const published = await fetchPublishedSchedule(nextSeason);
+      if (published.fixtures.length > 0) {
+        nextSeasonMatches = published.fixtures;
+        console.log(
+          `Next season ${nextSeason}: ${nextSeasonMatches.length} fixtures from the published schedule (${published.source ?? "allsvenskan.se"})`,
+        );
+      } else {
+        console.log(`Next season ${nextSeason}: no fixtures available yet (${published.error ?? "unknown"})`);
+      }
+    }
+    if (nextSeasonMatches.length > 0) {
+      matches = [...matches, ...nextSeasonMatches];
+      ({ last, upcoming } = pickNextAndLast(matches));
+    }
+  }
 
   // Canonical identity map: squad players get fogisId-based canonical ids.
   // Event player names are mapped to canonical ids via normalized name match

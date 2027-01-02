@@ -19,7 +19,7 @@
  *   Swedish convention) already states it — same rule as the match rows.
  */
 import type { MatchRef } from "../../pipeline/src/types";
-import { competitionLabel, daysUntil, fmtDay, fmtTime, matchTeams } from "./format";
+import { competitionLabel, daysUntil, fmtDateWindow, fmtDay, fmtTime, matchTeams } from "./format";
 
 export function NextMatchBanner({
   next,
@@ -28,33 +28,43 @@ export function NextMatchBanner({
   next: MatchRef;
   onOpen: () => void;
 }) {
+  const window = next.dateWindow;
   const days = daysUntil(next.date);
   const teams = matchTeams(next);
-  const matchDay = days === 0;
+  // A round window ("3–4 april") is not a kickoff time: no match-day claim
+  // and no clock time until the exact date is fixed.
+  const matchDay = days === 0 && !window;
+  const whenLabel = window ? fmtDateWindow(window) : `${fmtDay(next.date)} · ${fmtTime(next.date)}`;
+  const whenSpoken = window
+    ? fmtDateWindow(window)
+    : `${fmtDay(next.date)} klockan ${fmtTime(next.date)}`;
+  const countdown = matchDay ? (
+    <>
+      <span className="matchday-label">Matchdag</span>
+      <span className="matchday-action">Klicka för startelva</span>
+    </>
+  ) : days === 1 ? (
+    "Imorgon"
+  ) : days != null && days > 0 ? (
+    `Om ${days} dagar`
+  ) : window ? (
+    window.start === window.end ? "I dag" : "Speldag i helgen"
+  ) : (
+    "—"
+  );
   return (
     <button
       type="button"
       className="strip strip-tap"
       onClick={onOpen}
       data-testid="next-match"
-      aria-label={`Nästa match ${teams.left} mot ${teams.right}, ${fmtDay(next.date)} klockan ${fmtTime(next.date)}.${
-        matchDay ? " Matchdag, klicka för startelva." : ""
-      }`}
+      aria-label={`Nästa match ${teams.left} mot ${teams.right}, ${whenSpoken}${
+        whenSpoken.endsWith(".") ? "" : "."
+      }${matchDay ? " Matchdag, klicka för startelva." : ""}`}
     >
       <span className="strip-when">
-        <b data-testid="countdown">
-          {matchDay
-            ? <>
-                <span className="matchday-label">Matchdag</span>
-                <span className="matchday-action">Klicka för startelva</span>
-              </>
-            : days === 1
-              ? "Imorgon"
-              : days != null
-                ? `Om ${days} dagar`
-                : "—"}
-        </b>
-        <span>{fmtDay(next.date)} · {fmtTime(next.date)}</span>
+        <b data-testid="countdown">{countdown}</b>
+        <span>{whenLabel}</span>
       </span>
       <span className="strip-teams">
         <span className="dim">{competitionLabel(next.competition)}</span>

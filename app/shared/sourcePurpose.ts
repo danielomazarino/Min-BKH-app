@@ -61,6 +61,10 @@ const SERVICES: Record<string, SourcePurpose> = {
     what: "Klubbens egen matchdataserver. Härifrån kommer truppen, spelschemat, resultat och tabellen — allt om själva fotbollen.",
     ifBroken: "Match- och truppdata står kvar från senaste körning som fungerade. Nyhetsflödena påverkas inte.",
   },
+  "allsvenskan-schedule": {
+    what: "Allsvenskans publicerade spelordning. Används bara för nästa säsong innan matcherna har lagts in i matchdatasystemet, så att nästa match och hela spelschemat syns i förväg — med omgångens datumintervall, utan exakt tid.",
+    ifBroken: "Ingen påverkan på pågående säsong — nästa säsongs spelschema visas inte förrän matcherna finns i matchdatasystemet.",
+  },
   gemini: {
     what: "En AI-tjänst från Google som läser artiklarna och föreslår vilka som handlar om samma sak, så att fem artiklar om ett byte kan visas som ett enda nyhetsuppdrag.",
     ifBroken: "Ingen påverkan just nu. Tjänsten är avstängd och nyheterna grupperas utan AI:n.",

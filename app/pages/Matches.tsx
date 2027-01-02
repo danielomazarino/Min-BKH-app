@@ -22,6 +22,7 @@ import { TeamSheet } from "../shared/TeamSheet";
 import { UpcomingMatchSheet } from "../shared/UpcomingMatchSheet";
 import {
   competitionLabel,
+  fmtDateWindow,
   fmtDateTime,
   fmtDay,
   matchTeams,
@@ -215,7 +216,7 @@ function MatchRow({ m, onOpen }: { m: MatchRef; onOpen?: () => void }) {
           {teams.left} – {teams.right}
         </span>
         <span className="meta">
-          {fmtDateTime(m.date)} · {competitionLabel(m.competition)}
+          {m.dateWindow ? fmtDateWindow(m.dateWindow) : fmtDateTime(m.date)} · {competitionLabel(m.competition)}
         </span>
       </span>
     </>
@@ -233,9 +234,10 @@ function MatchRow({ m, onOpen }: { m: MatchRef; onOpen?: () => void }) {
   //      REMAINS in the row's accessible name, so screen-reader users keep
   //      the explicit cue; sighted readers read it off the team order.
 
+  const whenLabel = m.dateWindow ? fmtDateWindow(m.dateWindow) : fmtDay(m.date);
   const label = `${isHome ? "Hemma" : "Borta"}: ${teams.left} mot ${teams.right}, ${
     score ?? "inget resultat"
-  } ${fmtDay(m.date)}${
+  } ${whenLabel}${
     res ? `, ${res === "w" ? "seger" : res === "d" ? "oavgjort" : "förlust"}` : ""
   }`;
 

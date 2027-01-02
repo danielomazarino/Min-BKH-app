@@ -29,7 +29,7 @@ const LIVE_PUBLISHERS = [
 ];
 
 /** The non-feed services that appear in a real run's measurement log. */
-const LIVE_SERVICES = ["article-text", "sportomedia", "gemini", "openrouter"];
+const LIVE_SERVICES = ["article-text", "sportomedia", "allsvenskan-schedule", "gemini", "openrouter"];
 
 describe("sourcePurpose", () => {
   it("describes every feed the pipeline actually fetches", () => {

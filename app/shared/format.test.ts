@@ -14,6 +14,8 @@ import {
   groupLabel,
   fmtWhen,
   fmtDay,
+  fmtDateWindow,
+  fmtMatchWhen,
   type TimelineRowItem,
 } from "./format";
 import type { MatchEvents, PlayerDiscipline, SeasonPlayerStat } from "../../pipeline/src/types";
@@ -521,6 +523,25 @@ describe("time helpers", () => {
     // Older than the relative window: no heading, because the row's own date
     // carries it. Silence here is the fix, not a regression.
     expect(groupLabel("2026-06-01T08:00:00Z", now)).toBe("");
+  });
+
+  it("fmtDateWindow prints the round window without a clock time", () => {
+    // Same-month range: "3–4 apr."
+    expect(fmtDateWindow({ start: "2027-04-03", end: "2027-04-04" })).toBe("3–4 apr.");
+    // Cross-month range: both months are printed.
+    expect(fmtDateWindow({ start: "2027-07-31", end: "2027-08-01" })).toBe("31 juli–1 aug.");
+    // Single-day round: one date.
+    expect(fmtDateWindow({ start: "2027-11-28", end: "2027-11-28" })).toBe("28 nov.");
+    // Never a clock time — the date is not fixed yet.
+    expect(fmtDateWindow({ start: "2027-04-03", end: "2027-04-04" })).not.toMatch(/\d{2}:\d{2}/);
+  });
+
+  it("fmtMatchWhen uses the window when present, otherwise date + time", () => {
+    const windowed = { date: "2027-04-03T12:00:00.000Z", dateWindow: { start: "2027-04-03", end: "2027-04-04" } };
+    expect(fmtMatchWhen(windowed)).toBe("3–4 apr.");
+    const exact = { date: "2026-11-29T14:00:00.000Z" };
+    expect(fmtMatchWhen(exact)).toMatch(/29 nov\./);
+    expect(fmtMatchWhen(exact)).toMatch(/\d{2}:\d{2}/);
   });
 });
 
